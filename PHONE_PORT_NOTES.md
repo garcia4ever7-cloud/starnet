@@ -1,6 +1,6 @@
 # Phone port notes: upstream v0.15.4 on Termux (Fold 8)
 
-Base: upstream tag v0.15.4 (`124b20a6b`). [2026-11-28: COMMITTED + PUSHED on branch `phone-port-v0.15.4`: `3c9c1fac3` (port), `0c10e9dd6` (QC JPEG + Fable 5.2 price), `93abce2bd` (retired page key). LIVE on the station since 2026-11-26 22:38; state in `~/starnet/handoff.md` CURRENT STATE. Section headings below that say "uncommitted" describe the tree before those commits.]
+Base: upstream tag v0.15.4 (`124b20a6b`). [2026-11-28: COMMITTED + PUSHED on branch `phone-port-v0.15.4`: `3c9c1fac3` (port), `0c10e9dd6` (QC JPEG + Fable 5.2 price), `93abce2bd` (retired page key). LIVE on the station since 2026-11-26 22:38; state in `~/starnet/handoff.md` CURRENT STATE. Section headings below that say "uncommitted" describe the tree before those commits. LiteDesignz Outbox state (59 images in both views, byte-verified 2026-11-28): `~/starnet/docs/LITEDESIGNZ.md`.]
 Work files live outside this repo, in `~/starnet-next-work/`. The test workspace is `~/starnet-testws/`.
 
 ## 1. Termux fixes (applied, uncommitted)
