@@ -2,6 +2,16 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Slideshow team (2026-11-30) — LiteDesignz Garden of Memories memorial videos
+
+Built and tested 2026-11-30 (nothing to Etsy, $0). Start at `handoff.md` "CURRENT STATE" (the 2026-11-30 block), then:
+- **Record:** `docs/litedesignz/SLIDESHOW.md` — tool, options, timing rules, text cards, tests, registrations, open items, MemoryMotionCo.
+- **Tool:** `~/.local/share/StarNet/workspaces/webdesigner/slideshow/gom_build.py` (v3) + `slideshow/bgs/00–56.jpg` (00 = intro);
+  checker `webdesigner/workshop/gom-slideshow/verify_gom.py`.
+- **Skill:** `~/.claude/skills/garden-of-memories-slideshow/SKILL.md` (customer-order procedure).
+- **Images + goals:** `docs/LITEDESIGNZ.md` (137 images in both Outbox views; goals 2 of 3 met — downloads and slideshow videos; reels next).
+- **Open (owner):** royalty-free default song; the 33 missing DELIVERABLES cards decision.
+
 ## Where we left off — 2026-11-28 (end of session c2fcd585; owner will /clear) — START AT `handoff.md` "CURRENT STATE"
 
 - **Live:** v0.15.4 from `~/starnet-next` (`phone-port-v0.15.4`, code `93abce2bd`, docs tip `ae58a3312`, pushed; `~/starnet` notes `d227b5908`), sidecar 8820 / launcher 8798, ARMED, save

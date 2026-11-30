@@ -1,4 +1,4 @@
-# LiteDesignz — flagship product line "Garden of Memories" (record, updated 2026-11-28)
+# LiteDesignz — flagship product line "Garden of Memories" (record, updated 2026-11-30)
 
 This is the one place that holds the LiteDesignz facts. `handoff.md` and `CLAUDE.md` point here. Live paths are under
 `~/.local/share/StarNet/workspaces/` (W).
@@ -23,7 +23,8 @@ This is the one place that holds the LiteDesignz facts. `handoff.md` and `CLAUDE
   - Icon v4: `W/webdesigner/outbox/litedesignz/icon-500x500-v4.png`.
   - Older banners v1–v4 and icons v1–v5 are kept.
 - **Etsy:** uploading to Etsy is blocked by a sign-in error, so the owner uploads by phone. Agents never upload to Etsy.
-- **Products:** digital downloads first. Slideshows versus digital downloads is not decided yet.
+- **Products:** digital downloads first. ~~Slideshows versus digital downloads is not decided yet.~~ [2026-11-30: both are
+  done — downloads and memorial slideshow videos; reels next. See "Goals" and "Slideshow team" below.]
 
 ## Master images (owner's Higgsfield jobs)
 | Image | Original job | 4K / widened job |
@@ -71,6 +72,56 @@ The sources are in `W/webdesigner/workshop/hf-litedesignz-redo/`, along with `cr
 
 ## Outbox check (2026-11-28)
 **Higgsfield-vs-Outbox check (2026-11-28 ~08:50 PST, $0): 59 LiteDesignz images in BOTH CENTRAL OUTBOX and DELIVERABLES, byte-verified by page-style ticketed fetch, no duplicates.** 8 added: garden master `f961bb96` and its 4K `98f074fa`, peony "Eternal Love" `ed347807` and its 4K `85c562e9`, banner v5 source `9e9c5ccf`, icon v3 base `33a0bd39` and its 4K `a05ad363` (each registered in BOTH views), and icon v3's DELIVERABLES card re-added as `litedesignz-icon-500x500-v3-card2` (the old card was cleared 11-27 10:44 and a cleared ID stays hidden). Left out on purpose: the 25 Higgsfield 2K drafts made before each upscale and the 2 widening (outpaint) steps — the same pictures at lower resolution; the style file is a note, not an image (exists, not registered). Backups `.deliverables/manifest.jsonl`, `deliverables.library.jsonl`, `deliverables.store` `.bak-20261128-hfcheck`. Check script + result: `docs/litedesignz/verify/` (`check-all.mjs`, `final.txt`).
+
+## 2026-11-30 additions — 137 LiteDesignz images in both views
+- **Saved from Higgsfield ($0, downloads only):** 36 backgrounds `bg-gom-r4-01..36.png` (4096x2323, unaltered 4K upscale jobs)
+  and 6 mockups `gom-mockup-1..6.jpg` (3840x2160; #4 portrait 2160x3840; owner's Higgsfield uploads) in
+  `W/webdesigner/workshop/hf-litedesignz-gom-r4/`. Job and media IDs: the table below and the DELIVERABLES
+  card summaries (`litedesignz-gom-r4-bg-NN`, `litedesignz-gom-mockup-N`). An off-style batch in the same day's Higgsfield
+  history was left out on purpose (owner).
+
+| r4 # | Higgsfield 4K job | r4 # | Higgsfield 4K job |
+|---|---|---|---|
+| 01 | `012f2dc5-c200-4fc3-96ca-8ac99df2cd37` | 19 | `ba5bc3f0-9068-4f4f-b3c7-c020fe4833fe` |
+| 02 | `617c2681-9323-46f7-bae9-547a28ac5822` | 20 | `6304fd86-ffe6-44ca-9b3c-967818573b80` |
+| 03 | `73b7c3c3-ef64-4f30-aca0-bcfa9cca90dd` | 21 | `df297c23-6f64-403d-98c6-a283ff3fe618` |
+| 04 | `1d1495ea-c7e4-4fa9-98b1-7520df3562fe` | 22 | `cfec4e64-b485-40c4-8bef-4e8b1ecc455f` |
+| 05 | `9e1341b9-5371-4102-aa28-ccefa91bc883` | 23 | `b848dec1-4d16-444e-a2ed-ace237054dda` |
+| 06 | `4c02cb14-268c-4a76-b550-e392fcb0f908` | 24 | `4ec30566-d43f-4c9c-a98c-fb8f45468135` |
+| 07 | `3d273317-0639-46bc-b94c-4fdc53b1052d` | 25 | `35c82ee1-ec86-41f0-a153-49f23db66ec7` |
+| 08 | `eeccbe6c-ed77-43a7-b907-f401e6e24c60` | 26 | `36dd1507-af5b-48f0-9e05-6dd278b149ef` |
+| 09 | `2cdfd457-7c83-498e-a85e-3fa591de5390` | 27 | `97ecd5bc-14e8-4437-8ed7-687d83516965` |
+| 10 | `d1089d70-5275-435a-a793-3e0528900f5b` | 28 | `44a24be8-78b0-414c-9238-0c5e68b30705` |
+| 11 | `93a10d1f-d140-47ab-9dd4-4d3f59ded64b` | 29 | `9b813517-207b-4e5f-9299-f6e4faea55ee` |
+| 12 | `36f9bbc4-8624-430a-905b-a5573bfe5c10` | 30 | `21deff2b-9b37-4f9e-b3f8-a67a62494baa` |
+| 13 | `af063d31-b417-495d-bb74-70729b2d32d4` | 31 | `4dce008f-a36d-455c-a86f-a4c747e964e0` |
+| 14 | `bfd7cf21-7911-49a2-ae3c-aa2908cc7972` | 32 | `6288d310-ea3c-4d52-bb4f-17611d5fa510` |
+| 15 | `0e94394f-8c66-4742-bf9e-c53212d69e20` | 33 | `aa387fd3-c9ec-4698-995f-b60e62fe0e81` |
+| 16 | `aa2bb1c7-e3f1-4c66-925d-39cc5f9cae71` | 34 | `ced6a17c-156f-493f-b5a8-514c84f2cac5` |
+| 17 | `6177135f-c058-4915-9e82-7725307fad2e` | 35 | `668f6874-6e82-4014-b2d4-d7bac34fd561` |
+| 18 | `9559bbe9-c6aa-48f8-a660-9979d7a9210a` | 36 | `c62767c9-7378-4c08-9d9c-668f26181455` |
+
+Mockups (Higgsfield upload media IDs): gom-mockup-1 `3752ccc6-ede9-4be4-9604-1962c2c8661b`, gom-mockup-2 `1ddb823e-47d7-4c46-b0f3-ced7a7a021d6`, gom-mockup-3 `4c853a9f-58de-474f-b4ca-3f51915baa4f`, gom-mockup-4 `7078aabf-93bd-4336-af51-a4083adf6859`, gom-mockup-5 `6d4cbed5-8be3-4a5a-912b-d8ac1421fb21`, gom-mockup-6 `b90955de-f3f5-482a-be84-e24b9ace7e82`.
+
+- **36 separate crops** `W/webdesigner/outbox/litedesignz/gom-r4/bg-gom-r4-NN-3840x2160.png` (centred 16:9, Lanczos; identical
+  DELIVERABLES copies in `workshop/hf-litedesignz-gom-r4/crops/`, cards `litedesignz-gom-r4-crop-NN`). Originals unchanged
+  (sha256 checked before/after).
+- **Count:** 59 + 36 + 6 + 36 = **137 LiteDesignz images in BOTH CENTRAL OUTBOX and DELIVERABLES**, byte-verified by
+  page-style ticketed fetch, no duplicates (`docs/litedesignz/verify/check-all.mjs` with the gom-r4 folders added).
+  Backups `*.bak-20261130-gomr4`, `*.bak-20261130-gomr4-crops`.
+- **Missing DELIVERABLES cards (owner decision pending):** 33 non-LiteDesignz cards vanished after 16 conversations were deleted
+  from the page on 11-28 (5:29–7:09 PM) — see `docs/litedesignz/SLIDESHOW.md` "Open".
+
+## Goals (owner, 2026-11-30)
+2 of 3 met: **digital downloads** (this line's images) and **memorial slideshow videos** are done. **Reels are next.**
+
+## Slideshow team (memorial videos) — 2026-11-30
+Full record: **`docs/litedesignz/SLIDESHOW.md`**. In short: `W/webdesigner/slideshow/gom_build.py` v3 builds a Garden of
+Memories memorial video from 1–60 customer photos, every video ≥ 5:00, all 57 backgrounds (`slideshow/bgs/00–56.jpg`,
+00 = intro) once each, photos up to 14 s, garden-only scenes fill the rest, customer text (`--text`) as timed cards on garden
+scenes only (never over a face), copied exactly. Checker `W/webdesigner/workshop/gom-slideshow/verify_gom.py`; Claude Code
+skill `~/.claude/skills/garden-of-memories-slideshow/SKILL.md`. Competitor to beat: MemoryMotionCo (research pointers in
+SLIDESHOW.md). Still open: royalty-free default song; the missing-cards decision.
 
 ## Rules for this line
 - Everything goes through StarNet and the Outbox, registered in both CENTRAL OUTBOX and DELIVERABLES.

@@ -3,7 +3,38 @@
 Phone station (Galaxy Z Fold 8, Termux, F-Droid build). Live data: `~/.local/share/StarNet/workspaces/` (W).
 Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that push. Never print keys or tokens.
 
-## CURRENT STATE (2026-11-28 ~08:40 PST — re-check live before acting; read-only checks listed under "Verify")
+## CURRENT STATE (updated 2026-11-30 ~14:40 PST — re-check live before acting; read-only checks listed under "Verify")
+
+### 2026-11-30 — slideshow team built; 137 LiteDesignz images (read this block first)
+- **Goals (owner):** 2 of 3 met — **digital downloads** and **memorial slideshow videos** are done. **Reels are next.**
+- **Slideshow tool — DONE and tested, nothing to Etsy, $0 spent.** Full record: **`docs/litedesignz/SLIDESHOW.md`**.
+  Builder `W/webdesigner/slideshow/gom_build.py` **v3** (`PHOTOS_DIR OUT.mp4 [--music] [--name] [--dates] [--text FILE] [--size WxH]`);
+  57 backgrounds `W/webdesigner/slideshow/bgs/00–56.jpg` (00 = intro); checker `W/webdesigner/workshop/gom-slideshow/verify_gom.py`
+  v3; skill `~/.claude/skills/garden-of-memories-slideshow/SKILL.md`. Rules: any 1–60 photos ≥ 5:00; photos up to 14 s; garden-only
+  scenes fill the rest; all 57 backgrounds in every video once each; customer text as timed cards on garden scenes only (never over a
+  face), copied exactly. Backups of v1/v2 beside the files (`.bak-20261130-v1`, `-v2`).
+- **Test results (all verified frame by frame by verify_gom.py, pass everywhere):** v3 **20 photos + 403-word made-up text →
+  6:14.867**, 14 cards (174.9 s), 5.0 s/photo, 22 plain garden scenes × 5 s, all 57 backgrounds, 403/403 words exact, 2 captions
+  exact, 0 cards over a photo; v3 **60 photos → 5:00.000**, 5.633 s/photo, all 57. v2 (before the all-57 rule): 60/20/10/3 photos all
+  5:00.000 (5.63 / 14 / 14 / 14 s). v1 1080p 60 photos 5:20.000 (old timing; it is the registered 1080p test video). Refusals: 61
+  photos (exit 2), exact and near duplicate (exit 3). Combined report `W/webdesigner/workshop/gom-slideshow/test-v3/gom-v3-tests.report.json`.
+- **Registered (DESIGNER, runId `gom-slideshow`, project litedesignz):** DELIVERABLES `litedesignz-gom-slideshow-tool` (v1),
+  `-test60-video`, `-test60-report`, `-tool-v3`, `-tests-v3`, `-notes-20261130`; CENTRAL OUTBOX the test video, both reports and the
+  notes. `.py` files go to DELIVERABLES only (CENTRAL OUTBOX refuses .py by rule).
+- **LiteDesignz images: 137 in BOTH CENTRAL OUTBOX and DELIVERABLES** (59 + 36 r4 backgrounds + 6 mockups + 36 separate crops),
+  byte-verified. Detail + IDs: `docs/LITEDESIGNZ.md` "2026-11-30 additions".
+- **Mon 11-30 03:00 chain ran (read-only look, not analysed further):** lead + SCOUT/DESIGNER/QC_EDITOR workers, **$4.76 total**
+  (under the $5 cap); QC_EDITOR stopped on its $1 worker cap ($1.14); PUBLISHER was not dispatched; routine state ok, next 12-07 03:00.
+  Save `_saveRevision` **5936**, integrity CONSISTENT, 0 receipts (14:3x PST).
+- **Still open (owner):** (1) pick a **royalty-free song** for the default music; (2) the **missing-cards decision** — 33 DELIVERABLES
+  cards (not LiteDesignz) vanished because 16 conversations were deleted from the page on 11-28 5:29–7:09 PM (34 cards from
+  NIGHT4CHRIST's Faith Journal v8 chat and one SCOUT routine thread; 23 of 24 files still on disk) — Option 1 re-register the files as new
+  cards (recommended) or Option 2 hand-undo the deletes (not advised); was the delete intended?; (3) light vs dark text-card lettering
+  (dark name-card look used); (4) optional fresh 1080p v3 test render (~10 min).
+- **Next steps:** reels (goal 3); answer the open items above; first real customer order through the skill (360p preview, then 1080p,
+  verify, register both views).
+
+### 2026-11-28 state (below; superseded where the block above differs: save rev, image count, chain ran)
 - **Station:** v0.15.4 from `~/starnet-next`, branch `phone-port-v0.15.4`, code `93abce2bd`, tip `ae58a3312` (docs only; = GitHub). Launcher 8798, sidecar
   **8820** (since 2026-11-27 ~00:25). Production ARMED (persisted, 2026-11-21, unattributed). Save `_saveRevision` **5764**,
   integrity CONSISTENT. `.spend-pending/` 0. Env has `STARNET_TRUST_LOCAL_PEERS=1`, `STARNET_DESK_CODE_TO_LOG=1`,
@@ -48,14 +79,16 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 1. SETTINGS ▸ PROVIDERS: remove the browser's saved **ANTHROPIC** and **GEMINI** keys (row ✕ REMOVE -> ✕ CONFIRM within 5 s). Harmless
    since 11-27 (station drops them for page runs), but they are old keys.
 2. Tap **MY WORK ▸ CENTRAL OUTBOX** once (owner's own open step; LiteDesignz rows: filter Project = litedesignz).
-3. After **Mon 11-30 03:00**: check the chain's cost against the $5 cap (`runs.jsonl`, lead `ebc4f07d`). PUBLISHER (Fable) may need more
+3. [11-30: it ran, $4.76 under the $5 cap; QC_EDITOR hit its $1 worker cap ($1.14); PUBLISHER not dispatched — owner to decide whether to raise the per-worker cap.] After **Mon 11-30 03:00**: check the chain's cost against the $5 cap (`runs.jsonl`, lead `ebc4f07d`). PUBLISHER (Fable) may need more
    than the $1 per-worker cap — raising `STARNET_BUDGET_PER_WORKER` needs the owner's yes and a restart (receipts 0, not within 12 h of 03:00).
 4. Delete `W/.secrets/provider-keys.json.bak-20261126-pre-remove` (holds the two OLD keys, mode 600) once satisfied.
 5. **RESTORE question:** at 22:43 on 11-26 three boot-offer RESTOREs ran (additive: 17 old conversations came back incl. "(restored copy)"
    duplicates, 2× General). Did the owner press RESTORE, and keep or delete the duplicates?
 6. **Repo private?** `~/starnet` is public; the notes name the shops, job IDs and station layout (no secrets). Owner's call.
 7. Opus price: no action on live (see Models); only relevant if the station is rolled back to 0.12.5.
-8. Older open items still stand (below): approve/reject Outbox items, "Verses for Hard Days" publish, Commander-dossier cd_32, two
+8. **[11-30] Royalty-free song** for the slideshow default music — not picked yet.
+9. **[11-30] Missing DELIVERABLES cards** (33, hidden by the 11-28 conversation deletes) — Option 1 / Option 2, see the 11-30 block.
+10. Older open items still stand (below): approve/reject Outbox items, "Verses for Hard Days" publish, Commander-dossier cd_32, two
    withheld skills, `shell.exec` jail, $60 capital ceiling vs ledger.
 
 ## NEXT STEPS (for the next session)
