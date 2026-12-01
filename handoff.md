@@ -3,7 +3,17 @@
 Phone station (Galaxy Z Fold 8, Termux, F-Droid build). Live data: `~/.local/share/StarNet/workspaces/` (W).
 Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that push. Never print keys or tokens.
 
-## CURRENT STATE (updated 2026-11-30 ~14:40 PST — re-check live before acting; read-only checks listed under "Verify")
+## CURRENT STATE (updated 2026-12-01 ~22:50 PST — re-check live before acting; read-only checks listed under "Verify")
+
+### 2026-12-01 — photo styles added (read with the 11-30 block below)
+- **gom_build.py v4 / verify_gom.py v4: `--style original|soft-edge`, default original.** original = crisp cream frame + shadow
+  (proven byte-identical to v3 output); soft-edge = no frame, edges feathered into the garden over the outer 6% of the photo's
+  short side only (faces never faded). Text cards, captions, timing identical. Skill updated: "Style: original|soft-edge" in the
+  starter prompt → `--style`; none named → original, said in the report. Record: `docs/litedesignz/SLIDESHOW.md` "Photo styles".
+- **Tests ($0, 10 photos, 1080p, verified):** style original **5:00.000**, style soft-edge **5:00.000** (9.98 s/photo, 2 text cards,
+  all 57 backgrounds, style check 10/10 each; an original video checked as soft-edge fails 0/10). Stills + report registered in
+  DELIVERABLES and CENTRAL OUTBOX (`litedesignz-gom-style-still-original`, `-still-soft-edge`, `litedesignz-gom-style-tests-report`);
+  CENTRAL OUTBOX 285 rows, DELIVERABLES 327 cards. Notes committed locally, NOT pushed (owner asked).
 
 ### 2026-11-30 — slideshow team built; 137 LiteDesignz images (read this block first)
 - **Goals (owner):** 2 of 3 met — **digital downloads** and **memorial slideshow videos** are done. **Reels are next.**

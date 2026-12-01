@@ -1,4 +1,4 @@
-# LiteDesignz "Garden of Memories" slideshow team — record (2026-11-30)
+# LiteDesignz "Garden of Memories" slideshow team — record (2026-11-30, photo styles added 2026-12-01)
 
 The memorial slideshow video builder for LiteDesignz. Everything lives in DESIGNER's StarNet workspace
 (`W = ~/.local/share/StarNet/workspaces`, so `W/webdesigner/...`). Nothing has gone to Etsy; nothing was spent building it.
@@ -10,9 +10,9 @@ The memorial slideshow video builder for LiteDesignz. Everything lives in DESIGN
 ## Files
 | What | Where |
 |---|---|
-| Builder (live, v3) | `W/webdesigner/slideshow/gom_build.py` (backups `.bak-20261130-v1`, `.bak-20261130-v2` beside it) |
+| Builder (live, v4) | `W/webdesigner/slideshow/gom_build.py` (backups `.bak-20261130-v1`, `.bak-20261130-v2`, `.bak-20261201-v3` beside it) |
 | 57 backgrounds | `W/webdesigner/slideshow/bgs/00.jpg`–`56.jpg` (00 = intro) + `bgs/SOURCES.json` (Higgsfield job + source per file) |
-| Checker (v3) | `W/webdesigner/workshop/gom-slideshow/verify_gom.py` (backups `.bak-20261130-v1`, `-v2`) |
+| Checker (v4) | `W/webdesigner/workshop/gom-slideshow/verify_gom.py` (backups `.bak-20261130-v1`, `-v2`, `.bak-20261201-v3`) |
 | Tests, test photos, sample text | `W/webdesigner/workshop/gom-slideshow/` (`test-photos-60/20/10/3`, `refuse-*`, `sample-text-400.txt`, `test-60/` 1080p v1, `test-v2/`, `test-v3/`, `test-music/`) |
 | Test report v2+v3 | `W/webdesigner/workshop/gom-slideshow/test-v3/gom-v3-tests.report.json` |
 | Claude Code skill | `~/.claude/skills/garden-of-memories-slideshow/SKILL.md` |
@@ -30,8 +30,8 @@ The memorial slideshow video builder for LiteDesignz. Everything lives in DESIGN
   4dce008f 36f9bbc4 af063d31 b2ce6860 0e94394f afc2536c 70346366 aa2bb1c7 9cbbf326 c62767c9 9b813517
   (full IDs: `docs/LITEDESIGNZ.md` tables).
 
-## gom_build.py v3 — usage
-`python3 gom_build.py PHOTOS_DIR OUT.mp4 [--music SONG] [--name "Name"] [--dates "1941 – 2026"] [--text FILE] [--bgs DIR] [--preset P] [--size WxH]`
+## gom_build.py v4 — usage
+`python3 gom_build.py PHOTOS_DIR OUT.mp4 [--music SONG] [--name "Name"] [--dates "1941 – 2026"] [--text FILE] [--style original|soft-edge] [--bgs DIR] [--preset P] [--size WxH]`
 - Photos: 1–60, sorted by filename; 61+ refused (exit 2). Duplicates stop the build (exit 3): same sha256, or 256-bit dHash
   within 20 bits. Short side < 1000 px is flagged (still used). EXIF rotation applied.
 - Output 1920x1080 30 fps H.264 crf 18 yuv420p + AAC 192k; `--size 640x360` for quick tests. Music looped, 2 s fade in,
@@ -41,6 +41,17 @@ The memorial slideshow video builder for LiteDesignz. Everything lives in DESIGN
   fades; photo scenes zoom 10%; garden-only scenes drift sideways; 1 s crossfade into every scene; intro 8 s on 00; the
   last scene runs 10 s more and fades to black over the last 5 s. Name/dates (Cormorant Garamond, dark brown on a cream
   glow) on intro + outro only when given.
+
+## Photo styles (v4, 2026-12-01) — `--style original|soft-edge`, default original
+- **original** (default): the photo in a crisp cream frame with a soft drop shadow — the v3 look. Proven unchanged: at 360p
+  the v3 backup and v4 `--style original` made a byte-identical MP4 (same sha256, same frame md5s) from the same inputs.
+- **soft-edge**: no frame and no shadow; the photo gets an alpha mask whose outer band — 6% of the displayed photo's short
+  side (`FEATHER_FRAC = 0.06`, 32–43 px at 1080p) — is a Gaussian-blurred ramp (step at half the band, sigma = band/6) from 0
+  at the edge to full at the band's inner line; inside the band the photo is forced fully opaque, so faces are never faded.
+- Photo size and place, captions (still under where the frame sits), text cards, timing and backgrounds are identical in
+  both styles (checked: the two test reports' schedules match exactly).
+- Customer orders: the skill's starter prompt says "Style: original" or "Style: soft-edge"; no style named → original, and
+  the delivery report says so.
 
 ## Timing rules (v3)
 - **Any count 1–60 makes at least 5:00** (target = max(5:00, song length)). **All 57 backgrounds appear in every video,
@@ -67,12 +78,17 @@ The memorial slideshow video builder for LiteDesignz. Everything lives in DESIGN
   centres, so the name-card look was kept — owner may still choose light lettering. Captions: Medium 44 px (italic 40 px was
   too faint).
 
-## verify_gom.py v3
-`python3 verify_gom.py VIDEO REPORT PHOTOS_DIR BGS_DIR OUT_JSON [TEXT_FILE]` — independent of the build report's claims:
+## verify_gom.py v4
+`python3 verify_gom.py VIDEO REPORT PHOTOS_DIR BGS_DIR OUT_JSON [TEXT_FILE] [--style original|soft-edge]` — independent of the build report's claims:
 reads frames back out of the MP4 and matches by pixels: each photo slot vs every input photo; each photo scene's
 left strip vs every background at the scheduled zoom; each garden scene's whole frame (proves no photo); each text scene
 outside the card box (background) and inside it (card really on screen). Re-reads the text file itself and compares every
 word in order; captions exact; no card overlaps a photo; ffprobe facts; end black; ≥ 5:00; all 57 backgrounds (v3).
+**Style check (v4):** at every photo slot, full-resolution pixels vs the photo and vs the background behind it, on the
+photo's outer 1–2 px ring, 3–4 px outside it, a band just inside the feather, and the centre. original passes when the ring
+matches the photo and the cream frame is outside (hard edge); soft-edge passes when the ring is nearer the garden than the
+photo and the garden is outside, while the inner band and centre are still the untouched photo. Without `--style` it checks
+the style the report names. An original video checked as soft-edge fails 0/10, so the check really tells them apart.
 
 ## Test results (all verified frame by frame; `pass: true` everywhere)
 | Test | Size | Length | s/photo | Garden-only | Text cards | Backgrounds |
@@ -85,17 +101,25 @@ word in order; captions exact; no card overlaps a photo; ffprobe facts; end blac
 | v2 3 photos | 360p | 5:00.000 | 14.0 | 53 × 5.58 s | 0 | 57 |
 | **v3 20 photos + 403-word text** | 360p | **6:14.867** | 5.0 | 22 × 5.0 s (+14 text scenes) | **14** (174.9 s) | **57** |
 | **v3 60 photos, no text** | 360p | **5:00.000** | 5.633 | 0 | 0 | **57** |
+| **v4 10 photos, style original** (+ short text, 1 caption) | 1080p | **5:00.000** | 9.98 | 44 × 5.0 s (+2 text scenes) | 2 | **57** |
+| **v4 10 photos, style soft-edge** (same inputs) | 1080p | **5:00.000** | 9.98 | 44 × 5.0 s (+2 text scenes) | 2 | **57** |
 - v3 text test: 403/403 words exact in order, 2 captions exact, 0 cards overlapping a photo, 1 long-sentence card (54 words,
   5 lines). Sample text is made up ("Eleanor May Whitfield"), in `sample-text-400.txt`.
 - Refusals proven: 61 photos (exit 2), exact copy and resized re-save (dHash 7 bits) (exit 3); no output written.
+- v4 style tests (2026-12-01, `W/webdesigner/workshop/gom-slideshow/test-style/`, report `gom-style-tests.report.json`): both pass
+  every check, style 10/10. Pixel means (0–255): original ring vs photo 1.4–2.4, outside vs cream 0.7–1.1; soft-edge ring vs
+  garden 0.9–1.2, outside vs garden 0.9–1.1; inner band and centre vs photo 0.2–0.9 in both. Stills of photo 04 at 109.9 s:
+  `still-original-test04.png` (crisp cream frame + shadow) and `still-soft-edge-test04.png` (no frame, edges fade into the
+  garden; centre and caption unchanged). Render 10 min (original) / 12 min (soft-edge) at 1080p.
 - Speed on this phone: 1080p ~25 fps render (60 photos ≈ 10 min); 360p 60 photos ≈ 1–2.5 min.
 - The registered 1080p test video is v1 (5:20). A fresh 1080p v3 render (~10 min) has not been made yet.
 
 ## Registered in StarNet (DESIGNER, runId `gom-slideshow`, project litedesignz)
 - DELIVERABLES: `litedesignz-gom-slideshow-tool` (v1 script), `-test60-video` (v1 1080p, 163 MB), `-test60-report`,
   `-tool-v3` (v3 script), `-tests-v3` (v2+v3 test report), `-notes-20261130` (copy of this record) and
-  `litedesignz-record-notes-20261130` (copy of `docs/LITEDESIGNZ.md`); copies in `W/webdesigner/workshop/gom-slideshow/notes/`.
-- CENTRAL OUTBOX: the v1 test video + report, the v2/v3 test report, both note copies. `.py` files are refused there by
+  `litedesignz-record-notes-20261130` (copy of `docs/LITEDESIGNZ.md`); copies in `W/webdesigner/workshop/gom-slideshow/notes/`;
+  2026-12-01: `litedesignz-gom-style-still-original`, `-still-soft-edge`, `litedesignz-gom-style-tests-report`.
+- CENTRAL OUTBOX: the v1 test video + report, the v2/v3 test report, both note copies, the two style stills + style report. `.py` files are refused there by
   station rule (`deliverable-manifest.js`: .py/.sh/.ipynb = scratch helpers), so scripts are in DELIVERABLES only.
 
 ## Open (owner)
