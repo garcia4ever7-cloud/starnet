@@ -10,9 +10,9 @@ The memorial slideshow video builder for LiteDesignz. Everything lives in DESIGN
 ## Files
 | What | Where |
 |---|---|
-| Builder (live, v4) | `W/webdesigner/slideshow/gom_build.py` (backups `.bak-20261130-v1`, `.bak-20261130-v2`, `.bak-20261201-v3` beside it) |
+| Builder (live, v5) | `W/webdesigner/slideshow/gom_build.py` (backups `.bak-20261130-v1`, `.bak-20261130-v2`, `.bak-20261201-v3` beside it) |
 | 57 backgrounds | `W/webdesigner/slideshow/bgs/00.jpg`–`56.jpg` (00 = intro) + `bgs/SOURCES.json` (Higgsfield job + source per file) |
-| Checker (v4) | `W/webdesigner/workshop/gom-slideshow/verify_gom.py` (backups `.bak-20261130-v1`, `-v2`, `.bak-20261201-v3`) |
+| Checker (v5) | `W/webdesigner/workshop/gom-slideshow/verify_gom.py` (backups `.bak-20261130-v1`, `-v2`, `.bak-20261201-v3`) |
 | Tests, test photos, sample text | `W/webdesigner/workshop/gom-slideshow/` (`test-photos-60/20/10/3`, `refuse-*`, `sample-text-400.txt`, `test-60/` 1080p v1, `test-v2/`, `test-v3/`, `test-music/`) |
 | Test report v2+v3 | `W/webdesigner/workshop/gom-slideshow/test-v3/gom-v3-tests.report.json` |
 | Claude Code skill | `~/.claude/skills/garden-of-memories-slideshow/SKILL.md` |
@@ -52,6 +52,30 @@ The memorial slideshow video builder for LiteDesignz. Everything lives in DESIGN
   both styles (checked: the two test reports' schedules match exactly).
 - Customer orders: the skill's starter prompt says "Style: original" or "Style: soft-edge"; no style named → original, and
   the delivery report says so.
+
+## Photo size and place (v5, 2026-12-07)
+Why: in the first customer video (order1, v4) tall phone shots and photos with baked-in bars filled only ~65% of the
+height in a narrow strip; frames pulled from the video confirmed it.
+- **Plain-bar trim:** black letterbox / screenshot borders / flat padding baked into a photo are trimmed before sizing
+  (`trim_bars`: edge lines >= 97% within 16 levels of one colour, gentle gradients OK, thin marks like status-bar text
+  crossed (2.5%), 1-45% of the side, must end in a hard edge, rounded toward the bar). Report: `trim_px` per photo.
+  A plain sky or wall that fades into the picture is never cut. order1: 8 photos trimmed.
+- **Size:** base fit 50% x 70% (as v4); a photo shorter than **75%** of the frame height grows, shape kept, never
+  cropped, to **82% of the height or 46% of the width**, whichever first. Bigger photos stay (wide 4:3 landscapes keep
+  ~64%). order1: 49 of 58 grown; tall shots went from 720 to 886 px high.
+- **Place:** centred at **62%** across (was 56.5%), where the garden blurs out. `slideshow/bgs/LAYOUT.json` holds each
+  background's building edge (fraction of width, read by eye from crops with a 2% grid; 55 corrected 0.47 -> 0.51
+  after a frame showed the gate pillar). A photo moves right only as far as needed to clear edge + 2%, and stays 2%
+  inside the right edge (shrinks only if both cannot hold). order1: 19 shifted right. Text cards and name card stay
+  at 56.5%. Captions follow the photo, kept on screen.
+- **verify_gom.py v5** adds a layout check per photo: trimmed strips really are plain bars meeting the picture at a
+  hard edge (line medians, 16 px edge window), size recomputed from the rule, shape kept, left edge clear of the
+  LAYOUT.json building edge, inside the frame, and in the video frame the whole area left of the photo is still the
+  bare background (MSE <= 60). Tamper test: moving a photo onto the building or changing its size fails.
+- Backups: `gom_build.py.bak-20261207-v4`, `verify_gom.py.bak-20261207-v4`. Versioned copies of the scripts, the
+  layout table, the crop helper and the skill: `docs/litedesignz/gom-tools/`.
+- Not changed: timing, backgrounds, text cards, styles. Known leftover: a gradient app band on
+  `Screenshot_..._103507` (only 83-93% one colour per line) is not trimmed, by design.
 
 ## Timing rules (v3)
 - **Any count 1–60 makes at least 5:00** (target = max(5:00, song length)). **All 57 backgrounds appear in every video,
@@ -144,3 +168,10 @@ Etsy shop selling custom funeral slideshow videos (listing 4582291650; template 
 - Lessons that apply to this builder: judge by "do the first 10 seconds beat their listing video?"; the title card is what a
   buyer sees first (gom_build's intro is a name card on the cottage background — no hero portrait or script write-on yet,
   which the 11-25 research ranked #1); keep it model-free; Higgsfield `upscale_image` repaints — never use it on customer photos.
+
+## Customer orders
+| Order | Date | Photos | Style | Length | Result | Registered (runId `gom-order1`) |
+|---|---|---|---|---|---|---|
+| order1 v4 | 2026-12-07 | 58 (60 sent: 2 duplicates dropped, 10 HEIC converted, 33 screenshots cropped) | soft-edge | 7:12.533 | pass; 15 text cards, silent (no song chosen), no name card | `litedesignz-gom-order1-video` / `-report` / `-verify` |
+| order1 v5 | 2026-12-07 | same 58 | soft-edge | 7:12.533 | pass incl. layout 58/58; 49 grown, 19 shifted right, 8 bars trimmed | `litedesignz-gom-order1-video-v5` / `-report-v5` / `-verify-v5` |
+Order files: `W/webdesigner/slideshow/orders/order1/` (raw/, photos/, text.txt, out/; first v5 draft with bg 55 at 0.47 kept in out/draft-v5/).
