@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """LiteDesignz Garden of Memories - "HOW IT WORKS" Etsy listing image (2000x2000 PNG).
 
-make_how_it_works.py FRAME.png OUT.png [PHOTO_X0 Y0 X1 Y1 in frame px, to put the Sample image label under it]
+make_how_it_works.py [--garden BG.jpg] FRAME.png OUT.png [PHOTO_X0 Y0 X1 Y1 in frame px, to put the Sample image label under it]
 FRAME = a real 1920x1080 frame pulled from a gom_build.py video (sample photos only).
 Everything else is drawn here: TV, type, badges, steps. Fonts: Cormorant Garamond (OFL, workspace fonts/),
 Roboto (Apache 2.0, Android system font). Top-right 320x320 is kept clear for Etsy's heart/share icons.
@@ -9,6 +9,9 @@ Only claims the slideshow really delivers (owner's list, 2026-12-08)."""
 import sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+GARDEN = None                          # --garden BG.jpg: put the whole design on a cream card over a soft garden
+if '--garden' in sys.argv:
+    i = sys.argv.index('--garden'); GARDEN = sys.argv[i + 1]; del sys.argv[i:i + 2]
 FRAME, OUT = sys.argv[1], sys.argv[2]
 S = 2000
 FONTS = '/data/data/com.termux/files/home/.local/share/StarNet/workspaces/webdesigner/fonts/'
@@ -142,7 +145,7 @@ for row in rows:
 
 # ---- steps (5 columns)
 steps = [('Order on Etsy', 'Choose this listing and check out.'),
-         ('Upload your photos', 'We send a private Dropbox link after checkout. Up to 60 photos.'),
+         ('Upload your photos', 'We send a private Google Drive or Dropbox link after checkout. Up to 60 photos.'),
          ('Share your words', 'Names, dates and your own words, used exactly as written.'),
          ('We create your tribute', 'About 5 minutes, set among over 50 of our own garden scenes, with music.'),
          ('Receive your video', 'High definition MP4, ready for the service or to share with family.')]
@@ -181,6 +184,26 @@ fw = d.textlength(ft, font=f_f)
 d.text((S / 2 - fw / 2, S - 96), ft, font=f_f, fill=GOLD)
 texts.append((S / 2 - fw / 2, S - 96, S / 2 + fw / 2, S - 44))
 
+if GARDEN:
+    M = 84                              # garden margin around the card
+    k = (S - 2 * M) / S
+    card = img.resize((S - 2 * M, S - 2 * M), Image.LANCZOS)
+    gb = Image.open(GARDEN).convert('RGB')
+    sc = max(S / gb.width, S / gb.height)
+    gb = gb.resize((round(gb.width * sc), round(gb.height * sc)), Image.LANCZOS)
+    gx, gy = int((gb.width - S) * 0.85), (gb.height - S) // 2   # right part of the scene: soft flowers, no building
+    gb = gb.crop((gx, gy, gx + S, gy + S)).filter(ImageFilter.GaussianBlur(10))
+    gb = Image.blend(gb, Image.new('RGB', (S, S), (255, 251, 244)), 0.22)
+    shadow = Image.new('L', (S, S), 0)
+    ImageDraw.Draw(shadow).rounded_rectangle([M + 6, M + 18, S - M + 6, S - M + 22], 44, fill=120)
+    gb.paste(Image.new('RGB', (S, S), (96, 74, 58)), (0, 0), shadow.filter(ImageFilter.GaussianBlur(22)))
+    mask = Image.new('L', card.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, card.width - 1, card.height - 1], 40, fill=255)
+    gb.paste(card, (M, M), mask)
+    ImageDraw.Draw(gb).rounded_rectangle([M, M, S - M - 1, S - M - 1], 40, outline=(255, 253, 248), width=4)
+    img = gb
+    texts = [(M + a * k, M + b * k, M + c * k, M + d * k) for a, b, c, d in texts]
+    SCREEN = tuple(round(M + v * k) for v in SCREEN)
 img.save(OUT, optimize=True)
 bad = [t for t in texts if t[2] > CLEAR[0] and t[1] < CLEAR[3]]
 print('saved', OUT, img.size, 'steps bottom', round(bottom), 'icon-zone text:', bad or 'none',
