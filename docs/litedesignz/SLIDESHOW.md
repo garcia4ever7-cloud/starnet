@@ -53,6 +53,11 @@ The memorial slideshow video builder for LiteDesignz. Everything lives in DESIGN
 - Customer orders: the skill's starter prompt says "Style: original" or "Style: soft-edge"; no style named → original, and
   the delivery report says so.
 
+## LOCKED STANDARD (2026-12-08)
+Owner approved order1 v5 ("It came out perfect. I loved everything about it"). v5 + soft-edge is the standard for every
+order; `--style` now defaults to **soft-edge** (was original), so a new order needs no extra flags. Dry check: 3 photos + text,
+no flags → v5, soft-edge, LAYOUT.json loaded, verify pass. Changing defaults, layout numbers or LAYOUT.json needs the owner's OK.
+
 ## Photo size and place (v5, 2026-12-07)
 Why: in the first customer video (order1, v4) tall phone shots and photos with baked-in bars filled only ~65% of the
 height in a narrow strip; frames pulled from the video confirmed it.

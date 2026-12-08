@@ -3,7 +3,26 @@
 Phone station (Galaxy Z Fold 8, Termux, F-Droid build). Live data: `~/.local/share/StarNet/workspaces/` (W).
 Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that push. Never print keys or tokens.
 
-## CURRENT STATE (updated 2026-12-01 ~22:50 PST — re-check live before acting; read-only checks listed under "Verify")
+## CURRENT STATE (updated 2026-12-08 — re-check live before acting; read-only checks listed under "Verify")
+
+### 2026-12-08 — Garden of Memories slideshow v5 = LOCKED STANDARD (owner-approved) (read this block first)
+- **Owner on order1 v5: "It came out perfect. I loved everything about it."** v5 is the standard for every future order.
+  Defaults ARE the standard — a new order builds the approved way with **no extra flags**:
+  `python3 W/webdesigner/slideshow/gom_build.py PHOTOS OUT.mp4 [--music] [--name] [--dates] [--text FILE]` →
+  v5 layout (plain-bar trim; photos under 75% H grow to 82% H / 46% W; centred 62% across; clear of each building via
+  `slideshow/bgs/LAYOUT.json` + 2% gap) and **soft-edge** style (default changed from original on 2026-12-08; `--style original`
+  still available). Check with `verify_gom.py` v5 (style + layout check). Don't change defaults/numbers/LAYOUT.json without the owner.
+- Dry check 2026-12-08: a new order folder (3 photos + text, no flags, 640x360) → v5, soft-edge, layout file loaded, verify pass.
+- Saved: workspace files (backups `gom_build.py.bak-20261207-v4`, `.bak-20261208-pre-lock`); versioned copies
+  `docs/litedesignz/gom-tools/` (gom_build.py, verify_gom.py, LAYOUT.json, order_crop.py, skill copy); skill
+  `~/.claude/skills/garden-of-memories-slideshow/SKILL.md` (LOCKED STANDARD section). Record: `docs/litedesignz/SLIDESHOW.md`.
+- order1 (first customer order): v5 video `gom-order1-soft-edge-v5.mp4` 7:12.533, 58 photos, 15 text cards, verify pass incl.
+  layout 58/58 — DELIVERABLES `litedesignz-gom-order1-video-v5` (+ `-report-v5`, `-verify-v5`) and CENTRAL OUTBOX (runId `gom-order1`).
+- Listing image: "HOW IT WORKS" 2000x2000 (`litedesignz-gom-listing-how-it-works`, runId `gom-listing-how`), owner-approved claims only.
+- **Open:** order1 is silent (no song chosen; no royalty-free default track picked yet). Square/near-square photos at full
+  size can touch the bottom-right corner flowers on some backgrounds (rule caps width at 46%; owner may lower it). Wide 4:3
+  landscapes stay ~64% height by the rule.
+
 
 ### 2026-12-01 — photo styles added (read with the 11-30 block below)
 - **gom_build.py v4 / verify_gom.py v4: `--style original|soft-edge`, default original.** original = crisp cream frame + shadow

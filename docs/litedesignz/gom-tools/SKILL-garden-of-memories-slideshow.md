@@ -4,7 +4,9 @@ description: Use when a LiteDesignz customer sends photos (and their own text) f
 ---
 Tools (StarNet DESIGNER, workspace ~/.local/share/StarNet/workspaces/webdesigner): slideshow/bgs/00-56.jpg (00 = intro) + bgs/LAYOUT.json (each background's building edge), slideshow/gom_build.py (v5) PHOTOS_DIR OUT.mp4 [--music] [--name] [--dates] [--text FILE] [--style original|soft-edge], workshop/gom-slideshow/verify_gom.py (v5) VIDEO REPORT PHOTOS_DIR BGS_DIR OUT_JSON [TEXT_FILE] [--style original|soft-edge]. Read the script first.
 
-Photo style: the starter prompt may say "Style: original" or "Style: soft-edge"; pass it as --style to gom_build.py and to verify_gom.py. original = crisp cream frame + soft shadow; soft-edge = no frame, edges feathered into the garden (outer 6% of the photo's short side only, so faces are never faded). If the prompt names no style, use original and say so in the report.
+LOCKED STANDARD (owner-approved 2026-12-08, order1 v5: "It came out perfect. I loved everything about it"): gom_build.py v5 + verify_gom.py v5 + bgs/LAYOUT.json, soft-edge style. Its defaults ARE the standard: a new order builds the approved way with no extra flags. Do not change the defaults, the layout numbers or LAYOUT.json without the owner's OK. Versioned copies: ~/starnet/docs/litedesignz/gom-tools/.
+
+Photo style: soft-edge is the default (the approved look). The starter prompt may say "Style: original" or "Style: soft-edge"; pass it as --style to gom_build.py and to verify_gom.py. original = crisp cream frame + soft shadow; soft-edge = no frame, edges feathered into the garden (outer 6% of the photo's short side only, so faces are never faded). If the prompt names no style, build with the default (soft-edge) and say so in the report.
 
 Photo size and place (v5, automatic): plain bars baked into a photo (black letterbox, screenshot borders, flat padding with a hard edge) are trimmed; real picture is never cut and every trim is in the report (trim_px). A photo shorter than 75% of the frame height grows, shape kept, never cropped, to 82% of the height or 46% of the width, whichever comes first; bigger photos stay as they are (so wide 4:3 landscapes keep about 64% height). Photos centre at 62% across, where the garden blurs out; if that would touch the building on the left (bgs/LAYOUT.json + 2% gap) the photo moves right only as far as needed and stays 2% inside the right edge. Text cards and the name card stay centred at 56.5%. If a new background is added, add its building edge to LAYOUT.json (fraction of width, read by eye).
 
@@ -20,4 +22,4 @@ Steps:
 5. Render with the order's --style (~10 min for 60).
 6. Verify length, each photo and background once, the style (verify_gom.py --style), the layout (layout_ok: size rule, shape kept, trims only plain bars, clear of every building, frame left of the photo is bare background), text letter for letter, no text on faces, clean audio fade. Pull 3+ frames and look: tall phone shots should fill most of the height.
 7. Register video and report in DELIVERABLES and OUTBOX named for the order.
-8. Report length, photo count, style (and "no style named, used original" when that applies), location and anything flagged.
+8. Report length, photo count, style (and "no style named, used soft-edge (standard)" when that applies), location and anything flagged.

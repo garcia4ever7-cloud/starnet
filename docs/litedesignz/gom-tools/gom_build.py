@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """gom_build.py v5 - LiteDesignz "Garden of Memories" photo slideshow builder (DESIGNER, StarNet).
 
+LOCKED STANDARD (owner-approved 2026-12-08 after order1 v5: "It came out perfect"): v5 layout + soft-edge are the
+defaults - a new order needs no extra flags. Change these defaults only with the owner's OK.
+
 Usage:
   python3 gom_build.py PHOTOS_DIR OUT.mp4 [--music SONG] [--name "Name"] [--dates "1941 - 2026"] [--text FILE]
                        [--style original|soft-edge] [--bgs DIR] [--preset P] [--size WxH]
@@ -10,7 +13,7 @@ Photos
   * Stops on duplicates: identical bytes (sha256) or a 256-bit dHash within 20 bits. Flags photos whose short side
     is under 1000 px (still used; listed in the report).
 
-Photo style (--style, default original)
+Photo style (--style, default soft-edge since 2026-12-08)
   * original: the photo with a crisp cream frame and a soft drop shadow (the look before v4, unchanged).
   * soft-edge: no frame or shadow; the photo gets an alpha mask whose outer band (6% of the photo's short side) is a
     Gaussian-blurred ramp, so the edges fade smoothly into the garden. Only that outer band fades - the middle of the
@@ -567,8 +570,8 @@ def main():
     ap.add_argument('--text', help='customer text file (UTF-8): story, optional @opening/@closing/@caption lines')
     ap.add_argument('--bgs', default=os.path.join(HERE, 'bgs'))
     ap.add_argument('--preset', default='medium', help='libx264 preset (default medium)')
-    ap.add_argument('--style', choices=STYLES, default='original',
-                    help='photo style: original (crisp cream frame + shadow, default) or soft-edge (feathered edges)')
+    ap.add_argument('--style', choices=STYLES, default='soft-edge',
+                    help='photo style: soft-edge (feathered edges, default - the approved standard) or original (crisp cream frame + shadow)')
     ap.add_argument('--size', default='1920x1080', help='frame size, e.g. 640x360 for a quick test (default 1920x1080)')
     a = ap.parse_args()
     t_start = time.time()

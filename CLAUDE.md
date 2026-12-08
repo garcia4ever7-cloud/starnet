@@ -12,6 +12,13 @@ Built and tested 2026-11-30 (nothing to Etsy, $0). Start at `handoff.md` "CURREN
 - **Images + goals:** `docs/LITEDESIGNZ.md` (137 images in both Outbox views; goals 2 of 3 met — downloads and slideshow videos; reels next).
 - **Open (owner):** royalty-free default song; the 33 missing DELIVERABLES cards decision.
 
+## Where we left off — 2026-12-08: Garden of Memories slideshow v5 is the LOCKED STANDARD — START AT `handoff.md` "CURRENT STATE"
+
+- Owner approved order1 v5 ("It came out perfect"). `W/webdesigner/slideshow/gom_build.py` v5 defaults = the standard
+  (v5 layout + soft-edge, no flags needed); `verify_gom.py` v5; `slideshow/bgs/LAYOUT.json`; skill
+  `~/.claude/skills/garden-of-memories-slideshow`; versioned copies `docs/litedesignz/gom-tools/`. Don't change without the owner.
+- Open: default royalty-free song not picked; square photos can touch bottom-right corner flowers on some backgrounds.
+
 ## Where we left off — 2026-11-28 (end of session c2fcd585; owner will /clear) — START AT `handoff.md` "CURRENT STATE"
 
 - **Live:** v0.15.4 from `~/starnet-next` (`phone-port-v0.15.4`, code `93abce2bd`, docs tip `ae58a3312`, pushed; `~/starnet` notes `d227b5908`), sidecar 8820 / launcher 8798, ARMED, save
