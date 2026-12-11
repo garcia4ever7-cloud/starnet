@@ -17,17 +17,10 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
   `W/webdesigner/slideshow/music/gom-music-nostalgic-long.mp3`. MP3s are never committed (`*.mp3` ignored). Record:
   `docs/litedesignz/SLIDESHOW.md` "Theme music", `docs/litedesignz/MUSIC-PICKS.md`; skill
   `~/.claude/skills/garden-of-memories-slideshow` (THEME MUSIC); tool copy `docs/litedesignz/gom-tools/gom_music_fit.py`.
-- **Git (2026-12-11, latest):** the song switch is committed on `feat/harness-backend` too. If `git log
-  origin/feat/harness-backend-station-20261124..HEAD` lists commits, the push is still pending: run in Termux
-  `cd ~/starnet && git push origin feat/harness-backend:feat/harness-backend-station-20261124 && git push origin
-  phone-port-v0.15.4:phone-port-v0.15.4` (GitHub username + a personal access token as the password).
-- **Git (2026-12-11): COMMITTED, PUSH PENDING.** This work is committed on `feat/harness-backend` (on top of the
-  12-08 commits `05c17b40a`, `bd7d25eed`), but the push failed: GitHub rejected the saved login ("Invalid username or
-  token") and git emptied `~/.git-credentials`. Needs a new GitHub token from the owner, then:
-  `git push origin feat/harness-backend:feat/harness-backend-station-20261124` and
-  `git push origin phone-port-v0.15.4:phone-port-v0.15.4`. GitHub tips on 12-11: station branch `2b5c6523e`;
-  `phone-port-v0.15.4` `93abce2bd` (the 11-28 notes said `ae58a3312` was pushed — it was not; `ae58a3312` +
-  `1e0273f28`, docs only, are local). Secret scan before commit: gitleaks, no leaks. Running code unchanged.
+- **Git (2026-12-11): PUSHED and verified with `git ls-remote`.** `feat/harness-backend` ->
+  `origin/feat/harness-backend-station-20261124` includes `05c17b40a`, `bd7d25eed`, `b6cf189fb` (test2 theme) and
+  `23c7df7f2` (gom-music-nostalgic-long = the automatic song). `phone-port-v0.15.4` on GitHub = `1e0273f28`
+  (docs; the 11-28 notes wrongly said `ae58a3312` had been pushed then). Gitleaks: no leaks. Running code unchanged.
 
 
 ### 2026-12-08 — Garden of Memories slideshow v5 = LOCKED STANDARD (owner-approved) (read this block first)
