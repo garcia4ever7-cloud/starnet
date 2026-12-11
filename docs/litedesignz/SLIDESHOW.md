@@ -180,3 +180,23 @@ Etsy shop selling custom funeral slideshow videos (listing 4582291650; template 
 | order1 v4 | 2026-12-07 | 58 (60 sent: 2 duplicates dropped, 10 HEIC converted, 33 screenshots cropped) | soft-edge | 7:12.533 | pass; 15 text cards, silent (no song chosen), no name card | `litedesignz-gom-order1-video` / `-report` / `-verify` |
 | order1 v5 | 2026-12-07 | same 58 | soft-edge | 7:12.533 | pass incl. layout 58/58; 49 grown, 19 shifted right, 8 bars trimmed | `litedesignz-gom-order1-video-v5` / `-report-v5` / `-verify-v5` |
 Order files: `W/webdesigner/slideshow/orders/order1/` (raw/, photos/, text.txt, out/; first v5 draft with bg 55 at 0.47 kept in out/draft-v5/).
+
+## Theme music (2026-12-11) — test2 is THE song for every customer order (owner)
+- **Chosen:** `gom-music-test2.mp3` (6:56.6). Owner liked it; test3 (a reworked first join) was rejected and test1 is
+  superseded — both are unused tests. The customer's own song replaces the theme only if they send one.
+- **Tool:** `W/webdesigner/slideshow/gom_music_fit.py` (copy in `gom-tools/`); sources + licence `slideshow/music/src/`
+  (Pixabay Content License, no Content ID; the bare MP3s are never shared or committed — `*.mp3` is git-ignored).
+  Full theme = test2 sample for sample (36,747,912 samples, max difference 0).
+- **Every order:** `python3 gom_music_fit.py orders/<id>/theme.mp3 --order orders/<id>/photos [--text orders/<id>/text.txt]`
+  then `gom_build.py ... --music orders/<id>/theme.mp3`. The tool computes the length the photos and text need with
+  gom_build.py's own `plan()` (no music; checked on order1: 7:12.533 = its real video) and picks the SHORTEST theme
+  version that still covers it, so the video ends with the theme's fade-out and nothing loops.
+- **Owner's shortening rule:** cut only before the Nostalgic ending (3:42, fade-out kept), never inside it. Emotional
+  middle first ("drop" into the second transition sooner, not prolonged); the Cinematic opening only after Emotional is
+  at its shortest (one or two 4-bar phrases earlier, same first join as test2). Versions: 6:56.6 full, 6:36.1 (20.6 s
+  repeat instead of 41 s), 6:15.5 (no repeat), 5:54.9 (skip 0:56.75->1:17.32), 5:34.4 (skip 0:46.31->1:27.45),
+  5:24.3 (+opening to 0:30.5), 5:14.3 (+opening to 0:20.4). Cut points matched at corr 0.97-0.985. All 7 built and
+  checked 2026-12-11: -16.2 to -16.7 LUFS, no clicks, inner joins never below -23 dB.
+- **Open (owner):** orders needing more than 6:56.6 (text-heavy; order1 needed 7:12.5 for 15 text cards) are refused
+  (exit 5) — the owner must decide how to extend the theme (e.g. one more mellow Nostalgic pass). Never loop it.
+- Detail and history: `docs/litedesignz/MUSIC-PICKS.md`; build scripts `docs/litedesignz/music/`.

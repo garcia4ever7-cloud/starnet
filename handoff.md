@@ -3,7 +3,30 @@
 Phone station (Galaxy Z Fold 8, Termux, F-Droid build). Live data: `~/.local/share/StarNet/workspaces/` (W).
 Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that push. Never print keys or tokens.
 
-## CURRENT STATE (updated 2026-12-08 — re-check live before acting; read-only checks listed under "Verify")
+## CURRENT STATE (updated 2026-12-11 — re-check live before acting; read-only checks listed under "Verify")
+
+### 2026-12-11 — THEME MUSIC: gom-music-test2.mp3 is the main song for every Garden of Memories order (read this block first)
+- **Owner's choice:** `Download/gom-music-test2.mp3` (6:56.6; Cinematic opening 0:40 -> Emotional 2:36 -> Nostalgic
+  ending 3:41 with fade-out). test1 and test3 are unused tests. Customer's own song only if they send one.
+- **Every order:** `python3 W/webdesigner/slideshow/gom_music_fit.py orders/<id>/theme.mp3 --order orders/<id>/photos
+  [--text orders/<id>/text.txt]`, then `gom_build.py ... --music orders/<id>/theme.mp3`. It fits the theme to the
+  length the photos and text need (shortest version that covers it; video length then = song length).
+- **Shortening rule (owner):** cut only before the Nostalgic ending, never inside it; Emotional middle first ("drop"
+  sooner), Cinematic opening only after that. Versions 6:56.6 / 6:36.1 / 6:15.5 / 5:54.9 / 5:34.4 / 5:24.3 / 5:14.3.
+- **Open (owner):** an order needing more than 6:56.6 is refused (order1 needed 7:12.5: 15 text cards) — decide how
+  to extend the theme. Never loop it.
+- Sources + licence: `W/webdesigner/slideshow/music/src/` (Pixabay Content License, no Content ID). The MP3s are
+  never committed (repo is public; `*.mp3` ignored). Record: `docs/litedesignz/SLIDESHOW.md` "Theme music",
+  `docs/litedesignz/MUSIC-PICKS.md`; skill `~/.claude/skills/garden-of-memories-slideshow` (THEME MUSIC); tool copy
+  `docs/litedesignz/gom-tools/gom_music_fit.py`. Nothing has gone into a slideshow yet.
+- **Git (2026-12-11): COMMITTED, PUSH PENDING.** This work is committed on `feat/harness-backend` (on top of the
+  12-08 commits `05c17b40a`, `bd7d25eed`), but the push failed: GitHub rejected the saved login ("Invalid username or
+  token") and git emptied `~/.git-credentials`. Needs a new GitHub token from the owner, then:
+  `git push origin feat/harness-backend:feat/harness-backend-station-20261124` and
+  `git push origin phone-port-v0.15.4:phone-port-v0.15.4`. GitHub tips on 12-11: station branch `2b5c6523e`;
+  `phone-port-v0.15.4` `93abce2bd` (the 11-28 notes said `ae58a3312` was pushed — it was not; `ae58a3312` +
+  `1e0273f28`, docs only, are local). Secret scan before commit: gitleaks, no leaks. Running code unchanged.
+
 
 ### 2026-12-08 — Garden of Memories slideshow v5 = LOCKED STANDARD (owner-approved) (read this block first)
 - **Owner on order1 v5: "It came out perfect. I loved everything about it."** v5 is the standard for every future order.
@@ -115,7 +138,7 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
    duplicates, 2× General). Did the owner press RESTORE, and keep or delete the duplicates?
 6. **Repo private?** `~/starnet` is public; the notes name the shops, job IDs and station layout (no secrets). Owner's call.
 7. Opus price: no action on live (see Models); only relevant if the station is rolled back to 0.12.5.
-8. **[11-30] Royalty-free song** for the slideshow default music — not picked yet.
+8. ~~**[11-30] Royalty-free song** for the slideshow default music~~ DONE 2026-12-11: test2 theme (see CURRENT STATE).
 9. **[11-30] Missing DELIVERABLES cards** (33, hidden by the 11-28 conversation deletes) — Option 1 / Option 2, see the 11-30 block.
 10. Older open items still stand (below): approve/reject Outbox items, "Verses for Hard Days" publish, Commander-dossier cd_32, two
    withheld skills, `shell.exec` jail, $60 capital ceiling vs ledger.

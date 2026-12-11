@@ -253,3 +253,6 @@ pnpm-workspace.yaml
 # this file is one misconfiguration away from being writable inside the worktree. security:secrets scans
 # git history only and could never catch it.
 .git-credentials
+
+# Pixabay theme music: the licence forbids sharing the bare tracks; never commit audio (2026-12-11)
+*.mp3
