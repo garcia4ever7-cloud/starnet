@@ -152,7 +152,7 @@ the style the report names. An original video checked as soft-edge fails 0/10, s
   station rule (`deliverable-manifest.js`: .py/.sh/.ipynb = scratch helpers), so scripts are in DELIVERABLES only.
 
 ## Open (owner)
-- **Royalty-free song** still to pick for the default music (customer's song otherwise).
+- ~~**Royalty-free song** still to pick for the default music~~ DONE 2026-12-11: every order automatically gets gom-music-nostalgic-long.mp3 (see "Theme music").
 - **33 missing DELIVERABLES cards** (decision waiting on the owner): they were hidden when 16 conversations were deleted
   from the page on 11-28 5:29–7:09 PM (34 cards from two of them: NIGHT4CHRIST's Faith Journal v8 chat, Oct 27–30, and one
   SCOUT routine thread). 23 of 24 files are still on disk. Option 1 (recommended): re-register the surviving files as new
@@ -181,22 +181,25 @@ Etsy shop selling custom funeral slideshow videos (listing 4582291650; template 
 | order1 v5 | 2026-12-07 | same 58 | soft-edge | 7:12.533 | pass incl. layout 58/58; 49 grown, 19 shifted right, 8 bars trimmed | `litedesignz-gom-order1-video-v5` / `-report-v5` / `-verify-v5` |
 Order files: `W/webdesigner/slideshow/orders/order1/` (raw/, photos/, text.txt, out/; first v5 draft with bg 55 at 0.47 kept in out/draft-v5/).
 
-## Theme music (2026-12-11) — test2 is THE song for every customer order (owner)
-- **Chosen:** `gom-music-test2.mp3` (6:56.6). Owner liked it; test3 (a reworked first join) was rejected and test1 is
-  superseded — both are unused tests. The customer's own song replaces the theme only if they send one.
-- **Tool:** `W/webdesigner/slideshow/gom_music_fit.py` (copy in `gom-tools/`); sources + licence `slideshow/music/src/`
-  (Pixabay Content License, no Content ID; the bare MP3s are never shared or committed — `*.mp3` is git-ignored).
-  Full theme = test2 sample for sample (36,747,912 samples, max difference 0).
-- **Every order:** `python3 gom_music_fit.py orders/<id>/theme.mp3 --order orders/<id>/photos [--text orders/<id>/text.txt]`
-  then `gom_build.py ... --music orders/<id>/theme.mp3`. The tool computes the length the photos and text need with
-  gom_build.py's own `plan()` (no music; checked on order1: 7:12.533 = its real video) and picks the SHORTEST theme
-  version that still covers it, so the video ends with the theme's fade-out and nothing loops.
-- **Owner's shortening rule:** cut only before the Nostalgic ending (3:42, fade-out kept), never inside it. Emotional
-  middle first ("drop" into the second transition sooner, not prolonged); the Cinematic opening only after Emotional is
-  at its shortest (one or two 4-bar phrases earlier, same first join as test2). Versions: 6:56.6 full, 6:36.1 (20.6 s
-  repeat instead of 41 s), 6:15.5 (no repeat), 5:54.9 (skip 0:56.75->1:17.32), 5:34.4 (skip 0:46.31->1:27.45),
-  5:24.3 (+opening to 0:30.5), 5:14.3 (+opening to 0:20.4). Cut points matched at corr 0.97-0.985. All 7 built and
-  checked 2026-12-11: -16.2 to -16.7 LUFS, no clicks, inner joins never below -23 dB.
-- **Open (owner):** orders needing more than 6:56.6 (text-heavy; order1 needed 7:12.5 for 15 text cards) are refused
-  (exit 5) — the owner must decide how to extend the theme (e.g. one more mellow Nostalgic pass). Never loop it.
-- Detail and history: `docs/litedesignz/MUSIC-PICKS.md`; build scripts `docs/litedesignz/music/`.
+## Theme music (2026-12-11) — gom-music-nostalgic-long.mp3 is AUTOMATIC for every order (owner)
+- **Every slideshow order and every customer request automatically gets `gom-music-nostalgic-long.mp3`, fitted to the video's
+  length. No "pick the song" step, no asking.** It is "Nostalgic violin and piano" (Icsilviu, Pixabay) built only from
+  its slow, mellow parts; the owner: "the winner". Earlier themes `gom-music-test5.mp3` and `gom-music-test2.mp3` (and
+  their scripts in `docs/litedesignz/music/`) are kept as backups only.
+- **Full song (7:19.5):** theme with the piano opening (orig 0:00-1:14.6) -> mellow A-minor passage (3:17-3:59) ->
+  theme again -> mellow passage flowing through the composer's own key change into the gentle B-minor build (to 4:53.37)
+  -> quiet B-minor passage (from 5:24.78) -> fuller D-major phrase -> the original's real ending (to 7:59.1). Left out:
+  1:15-3:16 (busy piano, violin E6-C7), 3:05-3:13 burst, 4:53-5:24 (loudest, D7 notes).
+- **Tool:** `W/webdesigner/slideshow/gom_music_fit.py OUT.mp3 --order PHOTOS [--text FILE]` (copy in `gom-tools/`; the
+  test5 tool is `gom_music_fit.py.bak-20261211-nostalgic`). It plans the length the photos and text need with
+  gom_build.py's own `plan()` and picks the SHORTEST version that covers it. Full version = the approved file sample
+  for sample (38,763,018 samples, max difference 0); the 5:12.9 version = `gom-music-nostalgic-short.mp3` exactly.
+- **Fitting rule (owner):** Every version keeps the piano opening and the original's real ending; shorter videos drop or trim the middle only at the natural joins (the music's own breaths, and the build leaving on an even bar line onto the quiet passage's 5:24.78 downbeat). Never a mid-phrase cut, never an early fade-out. 37 versions from 5:01.4 to 7:59.5 (about 3-6 s apart): shortest 5:01.4 covers the 5:00 minimum; full song 7:19.5; a video a little past 7:19.5 gets the song extended by repeating part of the quiet B-minor passage at its own downbeats (up to 7:59.5); only past 7:59.5 does the tool refuse (exit 5) and the owner is asked.
+- **Blend:** The song starts with the first scene; gom_build.py makes the video exactly as long as the song, so the song's real ending lands as the video fades out.
+- Version families (all keep the piano opening + real ending): full (6:33.8-7:19.5, build exit bars 2-18),
+  one-mellow (5:51.8-6:37.5, second mellow pass dropped), theme-twice (5:10.2-5:55.9, first mellow pass dropped),
+  short (5:01.4-5:24.3, as the 5:12.9 short version), extended (7:30.9-7:59.5, quiet-passage repeats of 4/6/8/10/14 bars).
+  Build exits: even bars from 4:07.67 to 4:53.37 (chord/level match 1.14-1.20 against the 5:24.78 entry).
+  Each version is levelled to -16 LUFS. Checks: see "Check results" in `docs/litedesignz/MUSIC-PICKS.md`.
+- Source + licence: `W/webdesigner/slideshow/music/src/` (Pixabay Content License, no Content ID); the MP3s are never
+  committed (`*.mp3` is git-ignored).

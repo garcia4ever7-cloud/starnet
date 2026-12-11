@@ -5,20 +5,22 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 
 ## CURRENT STATE (updated 2026-12-11 — re-check live before acting; read-only checks listed under "Verify")
 
-### 2026-12-11 — THEME MUSIC: gom-music-test2.mp3 is the main song for every Garden of Memories order (read this block first)
-- **Owner's choice:** `Download/gom-music-test2.mp3` (6:56.6; Cinematic opening 0:40 -> Emotional 2:36 -> Nostalgic
-  ending 3:41 with fade-out). test1 and test3 are unused tests. Customer's own song only if they send one.
-- **Every order:** `python3 W/webdesigner/slideshow/gom_music_fit.py orders/<id>/theme.mp3 --order orders/<id>/photos
-  [--text orders/<id>/text.txt]`, then `gom_build.py ... --music orders/<id>/theme.mp3`. It fits the theme to the
-  length the photos and text need (shortest version that covers it; video length then = song length).
-- **Shortening rule (owner):** cut only before the Nostalgic ending, never inside it; Emotional middle first ("drop"
-  sooner), Cinematic opening only after that. Versions 6:56.6 / 6:36.1 / 6:15.5 / 5:54.9 / 5:34.4 / 5:24.3 / 5:14.3.
-- **Open (owner):** an order needing more than 6:56.6 is refused (order1 needed 7:12.5: 15 text cards) — decide how
-  to extend the theme. Never loop it.
-- Sources + licence: `W/webdesigner/slideshow/music/src/` (Pixabay Content License, no Content ID). The MP3s are
-  never committed (repo is public; `*.mp3` ignored). Record: `docs/litedesignz/SLIDESHOW.md` "Theme music",
-  `docs/litedesignz/MUSIC-PICKS.md`; skill `~/.claude/skills/garden-of-memories-slideshow` (THEME MUSIC); tool copy
-  `docs/litedesignz/gom-tools/gom_music_fit.py`. Nothing has gone into a slideshow yet.
+### 2026-12-11 — SONG: gom-music-nostalgic-long.mp3 is AUTOMATIC for every Garden of Memories order (read this block first)
+- **Owner's final choice:** every slideshow order and customer request automatically gets
+  `gom-music-nostalgic-long.mp3` (Nostalgic violin and piano, slow/mellow parts only, 7:19.5), fitted to the video's length.
+  No "pick the song" step, no asking. test5 and test2 are kept as backups only (files + `docs/litedesignz/music/`).
+- **Every order:** `python3 W/webdesigner/slideshow/gom_music_fit.py orders/<id>/song.mp3 --order orders/<id>/photos
+  [--text orders/<id>/text.txt]`, then `gom_build.py ... --music orders/<id>/song.mp3`.
+- **Fitting rule (owner):** Every version keeps the piano opening and the original's real ending; shorter videos drop or trim the middle only at the natural joins (the music's own breaths, and the build leaving on an even bar line onto the quiet passage's 5:24.78 downbeat). Never a mid-phrase cut, never an early fade-out. 37 versions from 5:01.4 to 7:59.5 (about 3-6 s apart): shortest 5:01.4 covers the 5:00 minimum; full song 7:19.5; a video a little past 7:19.5 gets the song extended by repeating part of the quiet B-minor passage at its own downbeats (up to 7:59.5); only past 7:59.5 does the tool refuse (exit 5) and the owner is asked.
+- **Blend:** The song starts with the first scene; gom_build.py makes the video exactly as long as the song, so the song's real ending lands as the video fades out.
+- Source + licence: `W/webdesigner/slideshow/music/src/` (Pixabay Content License, no Content ID); reference copy
+  `W/webdesigner/slideshow/music/gom-music-nostalgic-long.mp3`. MP3s are never committed (`*.mp3` ignored). Record:
+  `docs/litedesignz/SLIDESHOW.md` "Theme music", `docs/litedesignz/MUSIC-PICKS.md`; skill
+  `~/.claude/skills/garden-of-memories-slideshow` (THEME MUSIC); tool copy `docs/litedesignz/gom-tools/gom_music_fit.py`.
+- **Git (2026-12-11, latest):** the song switch is committed on `feat/harness-backend` too. If `git log
+  origin/feat/harness-backend-station-20261124..HEAD` lists commits, the push is still pending: run in Termux
+  `cd ~/starnet && git push origin feat/harness-backend:feat/harness-backend-station-20261124 && git push origin
+  phone-port-v0.15.4:phone-port-v0.15.4` (GitHub username + a personal access token as the password).
 - **Git (2026-12-11): COMMITTED, PUSH PENDING.** This work is committed on `feat/harness-backend` (on top of the
   12-08 commits `05c17b40a`, `bd7d25eed`), but the push failed: GitHub rejected the saved login ("Invalid username or
   token") and git emptied `~/.git-credentials`. Needs a new GitHub token from the owner, then:
@@ -78,7 +80,7 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 - **Mon 11-30 03:00 chain ran (read-only look, not analysed further):** lead + SCOUT/DESIGNER/QC_EDITOR workers, **$4.76 total**
   (under the $5 cap); QC_EDITOR stopped on its $1 worker cap ($1.14); PUBLISHER was not dispatched; routine state ok, next 12-07 03:00.
   Save `_saveRevision` **5936**, integrity CONSISTENT, 0 receipts (14:3x PST).
-- **Still open (owner):** (1) pick a **royalty-free song** for the default music; (2) the **missing-cards decision** — 33 DELIVERABLES
+- **Still open (owner):** (1) ~~pick a **royalty-free song**~~ DONE 2026-12-11 (gom-music-nostalgic-long, automatic); (2) the **missing-cards decision** — 33 DELIVERABLES
   cards (not LiteDesignz) vanished because 16 conversations were deleted from the page on 11-28 5:29–7:09 PM (34 cards from
   NIGHT4CHRIST's Faith Journal v8 chat and one SCOUT routine thread; 23 of 24 files still on disk) — Option 1 re-register the files as new
   cards (recommended) or Option 2 hand-undo the deletes (not advised); was the delete intended?; (3) light vs dark text-card lettering
@@ -138,7 +140,7 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
    duplicates, 2× General). Did the owner press RESTORE, and keep or delete the duplicates?
 6. **Repo private?** `~/starnet` is public; the notes name the shops, job IDs and station layout (no secrets). Owner's call.
 7. Opus price: no action on live (see Models); only relevant if the station is rolled back to 0.12.5.
-8. ~~**[11-30] Royalty-free song** for the slideshow default music~~ DONE 2026-12-11: test2 theme (see CURRENT STATE).
+8. ~~**[11-30] Royalty-free song** for the slideshow default music~~ DONE 2026-12-11: gom-music-nostalgic-long.mp3, automatic for every order (see CURRENT STATE).
 9. **[11-30] Missing DELIVERABLES cards** (33, hidden by the 11-28 conversation deletes) — Option 1 / Option 2, see the 11-30 block.
 10. Older open items still stand (below): approve/reject Outbox items, "Verses for Hard Days" publish, Commander-dossier cd_32, two
    withheld skills, `shell.exec` jail, $60 capital ceiling vs ledger.

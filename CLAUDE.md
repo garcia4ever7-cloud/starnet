@@ -2,13 +2,14 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Where we left off — 2026-12-11: THEME MUSIC chosen — START AT `handoff.md` "CURRENT STATE" (12-11 block)
+## Where we left off — 2026-12-11: SONG chosen — START AT `handoff.md` "CURRENT STATE" (12-11 block)
 
-- **gom-music-test2.mp3 is the main song for every Garden of Memories order** (owner). Fit it per order with
-  `W/webdesigner/slideshow/gom_music_fit.py OUT.mp3 --order PHOTOS_DIR [--text FILE]` (shortest version covering the
-  planned length), then `gom_build.py --music OUT.mp3`. Shortening rule: Emotional middle first, then the opening,
-  never the Nostalgic ending. Orders over 6:56.6 are refused — ask the owner. Record `docs/litedesignz/SLIDESHOW.md`
-  "Theme music". MP3s are never committed (Pixabay licence; `*.mp3` ignored).
+- **Every Garden of Memories order automatically gets `gom-music-nostalgic-long.mp3`** (Nostalgic violin and piano, 7:19.5),
+  fitted to the video's length — no "pick the song" step, no asking. `W/webdesigner/slideshow/gom_music_fit.py OUT.mp3
+  --order PHOTOS_DIR [--text FILE]`, then `gom_build.py --music OUT.mp3`. Keeps the piano opening and the real ending;
+  shortens only at natural joins (5:01.4 minimum); extends past 7:19.5 by repeating the quiet passage (to 7:59.5);
+  refuses only beyond that. test5/test2 are backups. Record `docs/litedesignz/SLIDESHOW.md` "Theme music". MP3s are
+  never committed (Pixabay licence; `*.mp3` ignored).
 
 ## Slideshow team (2026-11-30) — LiteDesignz Garden of Memories memorial videos
 
@@ -18,14 +19,14 @@ Built and tested 2026-11-30 (nothing to Etsy, $0). Start at `handoff.md` "CURREN
   checker `webdesigner/workshop/gom-slideshow/verify_gom.py`.
 - **Skill:** `~/.claude/skills/garden-of-memories-slideshow/SKILL.md` (customer-order procedure).
 - **Images + goals:** `docs/LITEDESIGNZ.md` (137 images in both Outbox views; goals 2 of 3 met — downloads and slideshow videos; reels next).
-- **Open (owner):** the 33 missing DELIVERABLES cards decision. (Default song DONE 2026-12-11: test2 theme.)
+- **Open (owner):** the 33 missing DELIVERABLES cards decision. (Song DONE 2026-12-11: gom-music-nostalgic-long, automatic.)
 
 ## Where we left off — 2026-12-08: Garden of Memories slideshow v5 is the LOCKED STANDARD — START AT `handoff.md` "CURRENT STATE"
 
 - Owner approved order1 v5 ("It came out perfect"). `W/webdesigner/slideshow/gom_build.py` v5 defaults = the standard
   (v5 layout + soft-edge, no flags needed); `verify_gom.py` v5; `slideshow/bgs/LAYOUT.json`; skill
   `~/.claude/skills/garden-of-memories-slideshow`; versioned copies `docs/litedesignz/gom-tools/`. Don't change without the owner.
-- Open: square photos can touch bottom-right corner flowers on some backgrounds. (Song: test2 theme since 2026-12-11.)
+- Open: square photos can touch bottom-right corner flowers on some backgrounds. (Song: gom-music-nostalgic-long, automatic, since 2026-12-11.)
 
 ## Where we left off — 2026-11-28 (end of session c2fcd585; owner will /clear) — START AT `handoff.md` "CURRENT STATE"
 

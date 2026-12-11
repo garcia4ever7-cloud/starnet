@@ -1,87 +1,93 @@
 #!/usr/bin/env python3
-"""Garden of Memories theme music, fitted to a video length (owner-chosen theme = gom-music-test2.mp3, 2026-12-11).
+"""Garden of Memories song, fitted to a video's length (owner's choice 2026-12-11: gom-music-nostalgic-long.mp3).
 
-  python3 gom_music_fit.py OUT.mp3 --order PHOTOS_DIR [--text FILE]   # an order: fit to that video's planned length
+  python3 gom_music_fit.py OUT.mp3 --order PHOTOS_DIR [--text FILE]   # every order: fit to that video's planned length
   python3 gom_music_fit.py OUT.mp3 [--length SECONDS] [--list]
 
-Full theme = 6:56.6, sample-for-sample test2: Cinematic opening (0:40.5) -> Emotional (2:39, one in-key repeat) ->
-Nostalgic ending (3:42:
-its first 1:13, its mellow 3:04-3:59 passage, the first 1:13 again, then 3:04-3:28 with the fade-out).
+EVERY slideshow order gets this song automatically: no "pick the song" step, no asking. The song is "Nostalgic violin
+and piano" (Icsilviu, Pixabay) built only from its slow, mellow parts. Full version = 7:19.5, sample for sample the
+owner-approved Download/gom-music-nostalgic-long.mp3:
+  theme with the piano opening (0:00-1:14.6) -> mellow A-minor passage (3:17-3:59) -> theme again -> mellow passage
+  flowing through the composer's own key change into the gentle B-minor build (to 4:53.37) -> quiet B-minor passage
+  (from 5:24.78) -> fuller D-major phrase -> the original's real ending (to 7:59.1).
 
-Owner's shortening rule (2026-12-11): shorter videos lose music ONLY before the Nostalgic ending, never inside it.
-Trim the Emotional middle first, so it "drops" into the second transition sooner instead of being prolonged; only
-when Emotional is at its shortest, shorten the Cinematic opening. Every Emotional cut sits on a measured in-key
-matching point; a shorter opening ends exactly one or two 4-bar phrases (10.03 s) earlier with test2's same first join
-(4 s fade, 1.5 s overlap, Emotional from its start); the fade-out at the end never changes.
+Fitting rule (owner): every version keeps the piano opening and the real ending. Shorter videos drop or trim the
+middle at the same natural joins as the short version (theme/mellow joins in the music's own breaths; the build
+leaves on an even bar line, 2.856 s bars, straight onto the quiet passage's 5:24.78 downbeat). Never a mid-phrase cut,
+never an early fade-out. Shortest = 5:01.4 (covers the 5:00 minimum). A video a little past 7:19.5 gets the song
+extended by repeating part of the quiet B-minor passage at its own downbeats (+11.4 to +40.0 s, up to 7:59.5);
+only beyond that the tool refuses (exit 5): ask the owner.
 
-gom_build.py makes the video as long as the song (min 5:00), so pass the fitted file with --music and the video
-follows it. --order works out the length the order's photos and text need (gom_build.py's own plan, no music) and
-picks the SHORTEST option that still covers it (a song shorter than the video would be looped). If the order needs
-more than the full theme (6:56.6), it refuses (exit 5): ask the owner; never loop or stretch the theme. --length picks the option nearest the wanted length (ties -> shorter). Shortest option = 5:14.3.
-Never overwrites OUT. Sources + licence: music/src/ (Pixabay Content License, no Content ID).
+gom_build.py makes the video as long as the song (min 5:00), so the song starts with the first scene and its real
+ending lands as the video fades out. --order works out the length the photos and text need (gom_build.py's own
+plan, no music) and picks the SHORTEST version that still covers it (a song shorter than the video would loop).
+Each version is levelled to -16 LUFS (gain rounded to 0.1 dB). Never overwrites OUT.
+Source + licence: music/src/ (Pixabay Content License, no Content ID; never share or commit the bare track).
+The earlier three-song theme (test5/test2) lives on in gom_music_fit.py.bak-20261211-nostalgic.
 """
-import argparse, os, subprocess, sys
+import argparse, os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, 'music', 'src')
-CIN = os.path.join(SRC, 'universfield-cinematic-emotional-piano-amp-violin-179450.mp3')   # C minor, -24.1 LUFS
-EMO = os.path.join(SRC, 'universfield-emotional-piano-and-violin-217440.mp3')             # E minor -> E major
-NOS = os.path.join(SRC, 'icsilviu-nostalgic-violin-and-piano-367923.mp3')                 # A minor
-
-# Opening (test2's first join): ends at 40.5 s with a 4 s fade; shorter openings end one/two 4-bar phrases earlier.
-OPENINGS = {'open40': 40.5, 'open30': 30.47, 'open20': 20.44}
-OPEN_FADE = 4.0
-# Emotional: starts at 0 s, as in test2; segments are joined by 0.3 s crossfades centred on
-# matched points (corr 0.97-0.985): 87.45<->46.31, 77.32<->56.75 (both directions).
-EMOTIONAL = {
-    'emo-full':   [(0.0, 87.600), (46.157, 117.6)],          # one 41 s repeat (test2's middle)
-    'emo-rep20':  [(0.0, 77.470), (56.599, 117.6)],          # 20.6 s repeat instead
-    'emo-plain':  [(0.0, 117.6)],                            # no repeat
-    'emo-skip20': [(0.0, 56.900), (77.172, 117.6)],          # skips 56.75 -> 77.32
-    'emo-skip41': [(0.0, 46.457), (87.300, 117.6)],          # skips 46.31 -> 87.45 (shortest middle)
-}
-# Preference order: Emotional trimmed first, opening only after Emotional is at its shortest.
-LADDER = [('open40', 'emo-full'), ('open40', 'emo-rep20'), ('open40', 'emo-plain'), ('open40', 'emo-skip20'),
-          ('open40', 'emo-skip41'), ('open30', 'emo-skip41'), ('open20', 'emo-skip41')]
-# Nostalgic ending, fixed: (start, end, gain dB, fade-out (st, d) or None); joins sit in measured breaths.
-NOSTALGIC = [(0.0, 73.6, -3.8, None), (184.0, 239.1, -3.3, None), (0.0, 73.6, -3.8, None), (184.0, 208.1, -3.8, (14, 10.1))]
-NOS_XF = [(1.5, 'tri', 'qsin'), (1.0, 'tri', 'tri'), (1.5, 'tri', 'qsin')]
-JOIN_AB, JOIN_BN, SEG_XF = 1.5, 3.5, 0.3
+NOS = os.path.join(HERE, 'music', 'src', 'icsilviu-nostalgic-violin-and-piano-367923.mp3')
+BAR, G0 = 2.856, 241.96            # B-minor half: bar length and first downbeat (4:01.96)
+Q_IN = 324.78                      # quiet passage downbeat (5:24.78)
+END = 479.1                        # original's real ending
+T = (0.0, 74.6)                    # theme with the piano opening, cut inside its 1:13 breath
+C = (197.0, 239.6)                 # mellow A-minor passage: enters in its pause before 3:17.93, ends in the 3:59 breath
+C_START, B_START = 197.0, 239.0    # B = starts in the 3:59 breath, straight into the composer's key change at 4:00
+EXITS = [2, 4, 6, 8, 10, 12, 14, 16, 18]   # build leaves on even bars (all score 1.14-1.20 against the 5:24.78 entry)
+# quiet-passage repeats for videos past 7:19.5: (play to downbeat, jump back to downbeat), bar-aligned, same chords
+REPEATS = [(356.20, 344.78), (344.78, 327.64), (370.48, 347.63), (356.20, 327.64), (364.77, 324.78)]
+XF_BREATH, XF_QUIET, XF_LOOP = 1.0, 1.5, 0.5
 
 
-def length(op, emo):
-    a = OPENINGS[op]
-    b = sum(e - s for s, e in EMOTIONAL[emo]) - SEG_XF * (len(EMOTIONAL[emo]) - 1)
-    n = sum(e - s for s, e, _, _ in NOSTALGIC) - sum(x[0] for x in NOS_XF)
-    return a + b + n - JOIN_AB - JOIN_BN
+def exit_t(k):
+    return round(G0 + BAR * k, 2)
 
 
-def graph(op, emo):
+def versions():
+    """-> list of (name, pieces [(start, end)], crossfades [s])."""
+    v = []
+    for k in EXITS:
+        e = exit_t(k)
+        v.append(('full-b%d' % k, [T, C, T, (C_START, e + 1.5), (Q_IN, END)], [XF_BREATH] * 3 + [XF_QUIET]))
+        v.append(('one-mellow-b%d' % k, [T, C, T, (B_START, e + 1.5), (Q_IN, END)], [XF_BREATH] * 3 + [XF_QUIET]))
+        v.append(('theme-twice-b%d' % k, [T, T, (B_START, e + 1.5), (Q_IN, END)], [XF_BREATH] * 2 + [XF_QUIET]))
+        v.append(('short-b%d' % k, [T, (C_START, e + 1.5), (Q_IN, END)], [XF_BREATH, XF_QUIET]))
+    e = exit_t(18)
+    for to, back in REPEATS:
+        v.append(('extended+%.1f' % (to - back),
+                  [T, C, T, (C_START, e + 1.5), (Q_IN, to + XF_LOOP), (back, END)],
+                  [XF_BREATH] * 3 + [XF_QUIET, XF_LOOP]))
+    return v
+
+
+def length(pieces, xf):
+    return sum(b - a for a, b in pieces) - sum(xf)
+
+
+def graph(pieces, xf, gain):
     F = 'aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo'
-    a_end = OPENINGS[op]
-    g = ['[0:a]%s,volume=8.5dB,atrim=0:%.3f,asetpts=PTS-STARTPTS,afade=t=out:st=%.3f:d=%g[A]'
-         % (F, a_end, a_end - OPEN_FADE, OPEN_FADE)]
-    segs = EMOTIONAL[emo]
-    g.append('[1:a]%s,volume=-1.8dB,asplit=%d%s' % (F, len(segs), ''.join('[b%d]' % i for i in range(len(segs))))
-             if len(segs) > 1 else '[1:a]%s,volume=-1.8dB[b0]' % F)
-    for i, (s, e) in enumerate(segs):
-        g.append('[b%d]atrim=%.3f:%.3f,asetpts=PTS-STARTPTS[bs%d]' % (i, s, e, i))
-    cur = 'bs0'
-    for i in range(1, len(segs)):
-        g.append('[%s][bs%d]acrossfade=d=%.1f:c1=qsin:c2=qsin[bj%d]' % (cur, i, SEG_XF, i))
-        cur = 'bj%d' % i
-    g.append('[%s]anull[B]' % cur)
-    g.append('[2:a]%s,asplit=%d%s' % (F, len(NOSTALGIC), ''.join('[n%d]' % i for i in range(len(NOSTALGIC)))))
-    for i, (s, e, gain, fade) in enumerate(NOSTALGIC):
-        fo = ',afade=t=out:st=%g:d=%g' % fade if fade else ''
-        g.append('[n%d]volume=%gdB,atrim=%.3f:%.3f,asetpts=PTS-STARTPTS%s[N%d]' % (i, gain, s, e, fo, i))
-    g.append('[A][B]acrossfade=d=%.1f:c1=tri:c2=tri[x0]' % JOIN_AB)
-    g.append('[x0][N0]acrossfade=d=%.1f:c1=tri:c2=qsin[x1]' % JOIN_BN)
-    for i, (d, c1, c2) in enumerate(NOS_XF):
-        last = i == len(NOS_XF) - 1
-        g.append('[x%d][N%d]acrossfade=d=%.1f:c1=%s:c2=%s%s[%s]' % (i + 1, i + 1, d, c1, c2,
-                 ',alimiter=limit=0.89:level=false' if last else '', 'out' if last else 'x%d' % (i + 2)))
+    g = ['[0:a]%s,volume=%gdB,asplit=%d%s' % (F, gain, len(pieces), ''.join('[s%d]' % i for i in range(len(pieces))))]
+    for i, (a, b) in enumerate(pieces):
+        g.append('[s%d]atrim=%.3f:%.3f,asetpts=PTS-STARTPTS[p%d]' % (i, a, b, i))
+    cur = 'p0'
+    for i, d in enumerate(xf):
+        g.append('[%s][p%d]acrossfade=d=%.1f:c1=qsin:c2=qsin[j%d]' % (cur, i + 1, d, i))
+        cur = 'j%d' % i
+    g.append('[%s]afade=t=out:st=%.3f:d=4,alimiter=limit=0.89:level=false[out]' % (cur, length(pieces, xf) - 4))
     return ';\n'.join(g)
+
+
+def render(pieces, xf, gain, out, title):
+    subprocess.run(['ffmpeg', '-hide_banner', '-v', 'error', '-y', '-i', NOS, '-filter_complex', graph(pieces, xf, gain),
+                    '-map', '[out]', '-c:a', 'libmp3lame', '-b:a', '192k', '-metadata', 'title=' + title, out], check=True)
+
+
+def lufs(path):
+    err = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-af', 'ebur128', '-f', 'null', '-'],
+                         capture_output=True, text=True).stderr.split('Summary:')[-1]
+    return float(re.search(r'I:\s+(-?[\d.]+) LUFS', err).group(1))
 
 
 def order_length(photos_dir, text):
@@ -104,49 +110,49 @@ def mmss(s):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('out', nargs='?')
-    ap.add_argument('--length', type=float, help='wanted length in seconds (default: full theme)')
-    ap.add_argument('--list', action='store_true', help='show the options and exit')
+    ap.add_argument('--length', type=float, help='wanted length in seconds (default: the full 7:19.5 song)')
     ap.add_argument('--order', metavar='PHOTOS_DIR', help="fit to this order's planned video length")
     ap.add_argument('--text', metavar='FILE', help="the order's text.txt (with --order)")
+    ap.add_argument('--list', action='store_true', help='show the versions and exit')
     a = ap.parse_args()
-    opts = [(op, emo, length(op, emo)) for op, emo in LADDER]
+    vs = sorted(((n, p, x, length(p, x)) for n, p, x in versions()), key=lambda v: v[3])
+    usable = [v for v in vs if v[3] >= 300.0]                 # every version must cover the 5:00 minimum
+    full = [v for v in vs if v[0] == 'full-b18'][0]
+    normal = [v for v in usable if not v[0].startswith('extended')]
+    extended = [v for v in usable if v[0].startswith('extended')]
     if a.list or not a.out:
-        for op, emo, L in opts:
-            print('%-7s %-11s %s (%.1f s)' % (op, emo, mmss(L), L))
+        for n, p, x, L in usable:
+            print('%-16s %s (%.1f s)%s' % (n, mmss(L), L, '  <- the full song' if n == 'full-b18' else ''))
         return 0 if a.list else 2
     if os.path.exists(a.out):
         print('refusing to overwrite %s' % a.out, file=sys.stderr)
         return 3
-    for f in (CIN, EMO, NOS):
-        if not os.path.isfile(f):
-            print('missing source %s' % f, file=sys.stderr)
-            return 4
+    if not os.path.isfile(NOS):
+        print('missing source %s' % NOS, file=sys.stderr)
+        return 4
     if a.order:
         need, n, c = order_length(a.order, a.text)
-        fit = [o for o in opts if o[2] >= need - 0.05]
         print('order: %d photos, %d text cards -> planned video %s (%.3f s)' % (n, c, mmss(need), need))
-        if not fit:
-            print('refused: the order needs %s but the full theme is %s; ask the owner (never loop the theme)'
-                  % (mmss(need), mmss(opts[0][2])), file=sys.stderr)
-            return 5
-        op, emo, L = min(fit, key=lambda o: o[2])
-    elif a.length is None or a.length >= opts[0][2]:
-        op, emo, L = opts[0]
-        if a.length and a.length > L + 1:
-            print('note: wanted %s is longer than the full theme %s; the theme is not extended (ask the owner)'
-                  % (mmss(a.length), mmss(L)), file=sys.stderr)
     else:
-        op, emo, L = min(opts, key=lambda o: (abs(o[2] - a.length), o[2]))
-        if a.length < opts[-1][2] - 1:
-            print('note: wanted %s is shorter than the shortest fit %s' % (mmss(a.length), mmss(opts[-1][2])),
-                  file=sys.stderr)
-    cmd = ['ffmpeg', '-hide_banner', '-v', 'error', '-i', CIN, '-i', EMO, '-i', NOS, '-filter_complex', graph(op, emo),
-           '-map', '[out]', '-c:a', 'libmp3lame', '-b:a', '192k',
-           '-metadata', 'title=Garden of Memories theme (%s, %s)' % (op, emo), a.out]
-    subprocess.run(cmd, check=True)
+        need = a.length if a.length is not None else full[3]
+    if need <= full[3] + 0.05:
+        pick = min((v for v in normal if v[3] >= need - 0.05), key=lambda v: (v[3], len(v[1])))
+    else:
+        fit = [v for v in extended if v[3] >= need - 0.05]
+        if not fit:
+            print('refused: needs %s but the longest version is %s; ask the owner (never loop the song)'
+                  % (mmss(need), mmss(extended[-1][3])), file=sys.stderr)
+            return 5
+        pick = min(fit, key=lambda v: v[3])
+    name, pieces, xf, L = pick
+    with tempfile.TemporaryDirectory() as tmp:
+        probe = os.path.join(tmp, 'probe.mp3')
+        render(pieces, xf, 0.0, probe, 'probe')
+        gain = round(-16.0 - lufs(probe), 1)
+    render(pieces, xf, gain, a.out, 'Garden of Memories song (Nostalgic violin and piano, %s)' % name)
     d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of',
                               'default=nw=1:nk=1', a.out], capture_output=True, text=True).stdout)
-    print('%s  %s + %s  planned %s  measured %s (%.3f s)' % (a.out, op, emo, mmss(L), mmss(d), d))
+    print('%s  %s  planned %s  measured %s (%.3f s)  gain %+.1f dB' % (a.out, name, mmss(L), mmss(d), d, gain))
     return 0
 
 

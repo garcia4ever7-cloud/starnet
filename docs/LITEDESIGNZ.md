@@ -121,7 +121,7 @@ Memories memorial video from 1–60 customer photos, every video ≥ 5:00, all 5
 00 = intro) once each, photos up to 14 s, garden-only scenes fill the rest, customer text (`--text`) as timed cards on garden
 scenes only (never over a face), copied exactly. Checker `W/webdesigner/workshop/gom-slideshow/verify_gom.py`; Claude Code
 skill `~/.claude/skills/garden-of-memories-slideshow/SKILL.md`. Competitor to beat: MemoryMotionCo (research pointers in
-SLIDESHOW.md). Still open: royalty-free default song; the missing-cards decision.
+SLIDESHOW.md). Still open: the missing-cards decision. (Song DONE 2026-12-11: gom-music-nostalgic-long.mp3, automatic for every order — see SLIDESHOW.md "Theme music".)
 
 ## Rules for this line
 - Everything goes through StarNet and the Outbox, registered in both CENTRAL OUTBOX and DELIVERABLES.

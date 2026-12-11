@@ -1,48 +1,8 @@
 # Garden of Memories — theme music research (2026-12-11)
 
-**DECISION (owner, 2026-12-11): `gom-music-test2.mp3` is the main theme for every customer order, fitted per order
-with `slideshow/gom_music_fit.py --order` (see `SLIDESHOW.md` "Theme music"). test1 and test3 are unused tests.**
-
-Owner's reference sound: YouTube Short https://youtube.com/shorts/WxVMc7_o-4k —
-"Love Story X Golden Brown (Live)", Andy Morris with Rob Landes (live violin walking through a school
-cafeteria, piano accompaniment, crowd noise). Audio was pulled for analysis only; not used in any video.
-
-## Verdict: cannot be used in sold videos
-Mashup of two copyrighted songs: "Love Story" (Taylor Swift, 2008) and "Golden Brown" (The Stranglers, 1981),
-plus Morris/Landes' own recording. A sold video would need a sync license from both songs' publishers AND a
-master license for the recording. Not practical for Etsy; Etsy removes listings on IP complaints.
-
-## What the clip sounds like (measured)
-- Lead: solo violin (seen). Under it: piano chords (heard as low-band energy; title tags #piano; piano not in frame).
-  Live room: crowd chatter and cheers.
-- Pulse ~0.31 s (~190/min, i.e. ~95 BPM felt). Notes group in 3s and 4s by turns, the shifting waltz feel
-  that "Golden Brown" is known for.
-- Key centre: B-flat minor / D-flat major (notes Db Ab Bb F dominate; F minor flavour early).
-- Build: loudness flat (-17 to -21 dB). Brightness rises instead: the violin climbs about an octave after ~0:39
-  (centroid ~900 Hz -> ~1300 Hz, top notes Eb6-F6), ending high.
-- Mood: bittersweet and romantic. Wistful minor-key harmony under a singable, hopeful pop melody.
-
-## Brief for a free sound-alike
-Solo violin lead + acoustic grand piano only (no drums, synths or vocals). Lilting 3/4 waltz, ~90-100 BPM
-felt (or a 3+3+3+4 lilt), minor key (B-flat or F minor) that lifts to its relative major for the chorus.
-Piano plays broken-chord arpeggios like a harpsichord ostinato. The violin starts in its low-middle range and
-climbs an octave for the last third. Volume stays gentle and steady; the climb comes from register, not
-from getting louder. Warm, intimate, live-room feel.
-
-## Free candidates (Pixabay Content License; pages read 2026-12-11)
-License: commercial use OK, no credit required. Not allowed: selling the track on its own ("Standalone").
-A slideshow with photos and text counts as a new work. Ranked by page details only; not yet listened to.
-Avoid tracks marked "Content ID Registered": customers posting the video on YouTube/Facebook may get claims.
-
-| # | Track | Artist | Length | Notes | Page |
-|---|---|---|---|---|---|
-| 1 | Romantic Waltz - Warm Grand Piano and Strings | JuliusH | 3:00 | waltz, piano + violin tags, no Content ID, human-made | https://pixabay.com/music/modern-classical-romantic-waltz-warm-grand-piano-and-strings-8285/ |
-| 2 | Melancholy Piano and Violin | Universfield | 2:52 | minor, bittersweet, no Content ID | https://pixabay.com/music/chamber-music-melancholy-piano-and-violin-197926/ |
-| 3 | Nostalgic violin and piano | Icsilviu | 7:59 | covers 7 min alone; AI-generated; no Content ID | https://pixabay.com/music/chamber-music-nostalgic-violin-and-piano-367923/ |
-| 4 | Piano and violin waltz | Icsilviu | 2:32 | waltz; AI-generated; no Content ID | https://pixabay.com/music/modern-classical-piano-and-violin-waltz-435542/ |
-| 5 | Melancholy (piano and violin) | Surprising_Media | 3:26 | AI-generated; no Content ID | https://pixabay.com/music/nostalgia-melancholy-piano-and-violin-466697/ |
-| 6 | Romantic violin and piano song | Surprising_Media | 8:15 | covers 7 min alone; AI-generated; jazz/ambient tags | https://pixabay.com/music/modern-classical-romantic-violin-and-piano-song-501986/ |
-| — | The Way Home / Romantic Violin Waltz (3 min.) | Good_B_Music | 3:47 / 3:03 | close fit, but **Content ID Registered** | https://pixabay.com/music/modern-classical-the-way-home-6674/ |
+**DECISION (owner, 2026-12-11, final): `gom-music-nostalgic-long.mp3` (7:19.5) is THE song for every slideshow order, automatically,
+fitted to each video's length with `slideshow/gom_music_fit.py --order` — no "pick the song" step, no asking (see
+`SLIDESHOW.md` "Theme music"). test5 and test2 are kept as backups; test1 and test3 are unused tests.**Content ID Registered** | https://pixabay.com/music/modern-classical-the-way-home-6674/ |
 
 Other sources checked: incompetech (Kevin MacLeod, CC BY 4.0) allows sold videos only with an on-screen
 credit; its track list loads by script and could not be read. Free Music Archive violin+piano classical
@@ -79,3 +39,39 @@ Owner did not like test3; **test2 is the theme for every customer order**. gom_m
 exactly (full version) and keeps test2's first join in every shorter version; `--order PHOTOS_DIR [--text FILE]` fits
 it to each order's planned length (shortest version that covers it). Shortening rule unchanged: Emotional first, then
 the opening, never the Nostalgic ending. test3 and its build script stay as an unused test.
+
+## Decision 2 (2026-12-11): test5 replaces test2
+Owner on test2: the first transition "seems to stop, then start again". Research applied (Audacity manual, DJ.Studio,
+Sound on Sound, Pro Tools Expert): cut on the outgoing phrase end, no fade to silence, equal-power crossfade, enter on
+the incoming phrase downbeat, match loudness. test2's join broke all of these (4 s fade to silence, linear 1.5 s
+crossfade, Emotional's sparse first chord dying to -36 dB, opening 3.5 dB louder). test5 (`music/build_test5.sh`):
+opening to its phrase end 41.91 s, last phrase eased -3.5 dB, 2.5 s equal-power crossfade onto Emotional's phrase-2
+downbeat (14.027 s). Join region: lowest -31 dB and 1.5 s below -26 dB (test2: -37 dB, 5.5 s). Owner: "better".
+gom_music_fit.py now builds test5 exactly (full) and keeps test5's join in every shorter version (6:45.5 ... 5:03.2).
+
+## Option (2026-12-11, not the default): Nostalgic violin and piano only — long + short
+Files: `Download/gom-music-nostalgic-long.mp3` (7:19.5) and `gom-music-nostalgic-short.mp3` (5:12.9), -16.0 LUFS.
+Built by `docs/litedesignz/music/build_nostalgic.py long|short OUT --gain DB` from the original's slow, mellow parts only:
+- USED: 0:00-1:14.6 theme with the piano opening (A minor, ~97 BPM, violin <= D6); 3:17.0-3:59.1 mellow A-minor
+  passage (enters in its own pause before the 3:17.93 downbeat); 3:59-4:53 the composer's own key change into the
+  gentle B-minor build (piano 7-11 notes/s, low melody); 5:24.78-7:59.1 quiet B minor -> fuller D-major phrase -> the
+  original's own ending (piano 3-10 notes/s).
+- LEFT OUT: 1:15-3:16 (piano 18-46 notes/s, violin E6-C7), 3:05-3:13 burst, 4:53-5:24 (loudest, -8 dB, D7 notes).
+- Long: theme -> mellow -> theme -> mellow + key change + build -> quiet -> ending. Short: theme -> mellow + key
+  change + build (to 4:41.9) -> quiet -> ending. Breath joins sit in the music's own pauses (2.1 s / 1.2 s vs the
+  original's 2.6 s / 1.5 s); build -> quiet is a 1.5 s equal-power crossfade on both downbeats (same 2.856 s bar,
+  chords before/after 0.95 vs 0.81 typical). No clicks (the largest jump is the theme's own first piano note).
+Long covers order1's 7:12.5 (the test5 theme, 6:45.5, does not).
+
+## Decision 3 (2026-12-11, final): gom-music-nostalgic-long.mp3 is the song for every order
+Owner: "the winner". gom_music_fit.py now fits this song (37 versions, 5:01.4-7:59.5) and replaces the test5 theme.
+Every version keeps the piano opening and the original's real ending; shorter videos drop or trim the middle only at the natural joins (the music's own breaths, and the build leaving on an even bar line onto the quiet passage's 5:24.78 downbeat). Never a mid-phrase cut, never an early fade-out. 37 versions from 5:01.4 to 7:59.5 (about 3-6 s apart): shortest 5:01.4 covers the 5:00 minimum; full song 7:19.5; a video a little past 7:19.5 gets the song extended by repeating part of the quiet B-minor passage at its own downbeats (up to 7:59.5); only past 7:59.5 does the tool refuse (exit 5) and the owner is asked. The song starts with the first scene; gom_build.py makes the video exactly as long as the song, so the song's real ending lands as the video fades out.
+
+## Check results (2026-12-11): all 37 fitted versions of gom-music-nostalgic-long
+Built every version with gom_music_fit.py and measured: 37/37 OK. Loudness -16.0 LUFS each; durations = planned.
+Breath joins dip to -33..-38 dB (the music's own pauses; the original's are -35 and -48 dB); build -> quiet joins and
+quiet-passage repeats never drop below -25 dB (no pause). Largest sample jump near any join 0.117-0.121 = the theme's
+own first piano note returning (the original's opening has 0.154), so no clicks. Full and 5:12.9 versions are
+sample-identical to the approved Download files. --order: order1 7:12.5 -> full-b16 7:13.8; 3 photos (5:00) ->
+short-b10 5:01.4; 20 photos + 400-word text (6:14.9) -> one-mellow-b12 6:20.4; 7:25 -> extended+11.4 7:30.9;
+8:05 -> refused (exit 5).
