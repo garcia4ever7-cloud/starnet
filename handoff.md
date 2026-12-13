@@ -5,6 +5,19 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 
 ## CURRENT STATE (updated 2026-12-11 — re-check live before acting; read-only checks listed under "Verify")
 
+### 2026-12-13 ~08:55 PST — LiteDesignz growth kit (all outside this repo, in `~/litedesignz-leads/`, private)
+- **Skills installed** (`~/.claude/skills`, tested on Termux): `leads`, `lead-emails`, `humanizer`, `outcome`, `emails`,
+  `email-writer`, `email-sender` (from Downloads), `skill-finder` (basic tier — the git push token was NOT copied into its
+  key file; the classifier blocked it, correctly), `pinterest-organic`, `social-media-posts` (via skill-finder, files read).
+- **Funeral-home leads:** 939 SELECTED independent members in 47 states (robots-allowed public results, 10 s delay),
+  `out/funeral-homes-usa/`; `leads.py build` reading 659 sites in the background (started ~08:25). Nothing sent.
+- **Pinterest:** plan `pinterest/pinterest-plan.md` (verdict Test, decision date 2027-03-13); 6 pins in
+  Downloads/litedesignz-pinterest-pins/ (made from the 59 backgrounds, $0, checked by eye).
+- **Daily prep worker** `worker/ld_worker.py`, cron `30 7 * * *` (verified firing under cron 08:52): Etsy deltas,
+  next week's 7 pins + captions (Sundays), leads summary (rebuild on the 1st), email-queue count → Downloads/
+  litedesignz-daily-report.md. Never sends, posts or publishes; no Higgsfield (credits need a yes per job).
+- Termux:API app missing (termux-notification hangs) → report file only.
+
 ### 2026-12-13 — ETSY API connected (read works; drafts built, waiting on the owner's Etsy sign-in)
 - **App key saved** through StarNet's route (`POST /api/servicekeys {name:"Etsy"}`) as `ETSY_API_KEY`
   (`keystring:shared_secret`, the form Etsy v3 needs in `x-api-key`); in `connectors/servicekeys.json`. The owner pasted the
