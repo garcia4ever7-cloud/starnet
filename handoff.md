@@ -35,6 +35,11 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
   checked in /proc). A temporary every-minute line fired at 22:27:01 (sync.log `ok listings=3 … changes=0`), then
   removed. Boot: `~/.termux/boot/20-crond` starts crond if absent — NOT yet tested by a reboot. Undo: `crontab -r`,
   kill crond by PID, delete `20-crond`.
+- **PUBLISHER skill 2026-12-12 22:31 PST** (owner's request): custom skill "Etsy draft listings (API)" created for
+  `publisher` via `POST /api/agent-skills/manage` (active, not withheld; guard 'caution' = the Etsy editor URL only).
+  Steps: sync → read listings.md → spec JSON → `--dry-run` → draft → report id/link; never publish, never read keys.
+  PUBLISHER = full, trusted-project, has used shell.exec before. **NOT yet proven by a live PUBLISHER run** (paid —
+  needs the owner's yes). Cron/chain runs: unknown whether a headless run's shell reaches the script.
 
 ### 2026-12-11 — SONG: gom-music-nostalgic-long.mp3 is AUTOMATIC for every Garden of Memories order (read this block first)
 - **Owner's final choice:** every slideshow order and customer request automatically gets
