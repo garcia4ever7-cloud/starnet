@@ -1,0 +1,359 @@
+#!/usr/bin/env python3
+"""Etsy listing DRAFTS for LiteDesignz — OAuth 2.0 (PKCE) + createDraftListing + image/file upload.
+
+DRAFT ONLY. This tool never activates or publishes a listing: it has no updateListing call, refuses any 'state'
+field, and checks that Etsy's reply says state=draft. Publishing stays the owner's tap on etsy.com.
+
+Shapes come from Etsy's published spec (https://www.etsy.com/openapi/generated/oas/3.0.0.json, read 2026-12-13):
+  authorize  https://www.etsy.com/oauth/connect      token  https://openapi.etsy.com/v3/public/oauth/token
+  createDraftListing POST /v3/application/shops/{shop_id}/listings   (form; required quantity,title,description,
+     price,who_made,when_made,taxonomy_id; scope listings_w)
+  uploadListingImage POST .../listings/{id}/images (multipart 'image')   uploadListingFile POST .../listings/{id}/files
+     (multipart 'file' + 'name')   getMe GET /v3/application/users/me (scope shops_r)
+
+Keys: app key = StarNet saved key ETSY_API_KEY ("keystring:shared_secret"). The OAuth token is saved through StarNet's
+own route (POST /api/servicekeys) as the saved key "Etsy OAuth" (ETSY_OAUTH_API_KEY), one line of compact JSON,
+refreshed automatically. Nothing here prints a key or token.
+
+Usage (python3 -I scripts/etsy_draft.py ...):
+  login [--port 3003] [--timeout 900]   print the Etsy sign-in link, catch the redirect, save the token
+  finish "<redirected URL>"             fallback: paste the address the browser ended on (same login session)
+  status                                read-only: refresh if due, who am I, shop, draft count
+  draft SPEC.json [--dry-run]           create ONE draft listing, upload its images and digital files
+SPEC.json: {"title","description","price","tags":[..],"images":[path | {"path","alt_text"}],"files":[path],
+            optional "quantity","taxonomy_id","who_made","when_made","is_supply","type","materials",
+            "shop_section_id","should_auto_renew","is_taxable","is_customizable","return_policy_id"}
+Defaults copy the live LiteDesignz listing 4635920575 (digital download, i_did, 2020_2026, taxonomy 12486, qty 999).
+"""
+import base64, hashlib, json, mimetypes, os, secrets, socket, sys, threading, time, uuid
+import urllib.error, urllib.parse, urllib.request
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+API = "https://openapi.etsy.com/v3/application"
+AUTH_URL = "https://www.etsy.com/oauth/connect"
+TOKEN_URL = "https://openapi.etsy.com/v3/public/oauth/token"
+SCOPES = "listings_w listings_r shops_r"
+SHOP_ID = 68905930            # LiteDesignz (read live 2026-12-13)
+WS = os.path.expanduser("~/.local/share/StarNet/workspaces")
+KEYS_FILE = os.path.join(WS, "connectors", "servicekeys.json")
+PENDING = os.path.join(WS, "connectors", "etsy-oauth.pending.json")   # PKCE verifier between login and finish
+STATION = "http://127.0.0.1:8787"
+TOKEN_NAME, TOKEN_ENV = "Etsy OAuth", "ETSY_OAUTH_API_KEY"
+UA = "starnet-etsy-draft"
+
+DEFAULTS = {"quantity": 999, "who_made": "i_did", "when_made": "2020_2026", "taxonomy_id": 12486,
+            "is_supply": False, "type": "download", "should_auto_renew": True, "is_taxable": True,
+            "is_customizable": False}
+ALLOWED = set(DEFAULTS) | {"title", "description", "price", "tags", "materials", "shop_section_id", "return_policy_id",
+                           "styles", "image_ids"}
+FORBIDDEN = {"state"}   # a draft tool never sets state
+
+
+def die(msg):
+    sys.exit("etsy_draft: " + msg)
+
+
+def saved_key(env):
+    try:
+        for k in json.load(open(KEYS_FILE)).get("keys", []):
+            if k.get("envVar") == env and k.get("key") and k.get("enabled", True) is not False:
+                return str(k["key"]).strip()
+    except FileNotFoundError:
+        return None
+    return None
+
+
+def app_key():
+    k = saved_key("ETSY_API_KEY")
+    if not k or ":" not in k:
+        die("no ETSY_API_KEY (keystring:shared_secret) in StarNet's saved keys — add it in ABILITIES › CONNECTED › API KEYS")
+    return k
+
+
+def station_token():
+    for line in open(os.path.expanduser("~/.config/starnet/env")):
+        if line.startswith("STARNET_API_TOKEN="):
+            return line.split("=", 1)[1].strip().strip('"').strip("'")
+    die("STARNET_API_TOKEN not in ~/.config/starnet/env")
+
+
+def http(method, url, headers=None, data=None, timeout=60):
+    req = urllib.request.Request(url, method=method, headers=dict({"User-Agent": UA}, **(headers or {})), data=data)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            body = r.read()
+            return r.status, (json.loads(body) if body else {})
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", "replace")
+        try:
+            return e.code, json.loads(body)
+        except ValueError:
+            return e.code, {"error": body[:300]}
+
+
+# ---------- token storage (StarNet saved keys) ----------
+def save_token(tok):
+    """tok = Etsy token reply. Saved via StarNet's route so the running station holds it (a hand edit would be lost)."""
+    rec = {"access_token": tok["access_token"], "refresh_token": tok["refresh_token"],
+           "expires_at": int(time.time()) + int(tok.get("expires_in", 3600)), "saved_at": int(time.time())}
+    value = json.dumps(rec, separators=(",", ":"))
+    body = json.dumps({"name": TOKEN_NAME, "key": value,
+                       "docsUrl": "https://developers.etsy.com/documentation/essentials/oauth2"}).encode()
+    code, r = http("POST", STATION + "/api/servicekeys",
+                   {"x-starnet-token": station_token(), "Content-Type": "application/json"}, body, timeout=20)
+    if code != 200 or not r.get("saved"):
+        # Never lose a single-use grant: park it (mode 600) so `finish` can retry the save.
+        fd = os.open(PENDING + ".token", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f:
+            f.write(value)
+        die("StarNet did not save the token (HTTP %s: %s); parked in %s.token (mode 600)" % (code, r.get("error"), PENDING))
+    return rec
+
+
+def load_token():
+    raw = saved_key(TOKEN_ENV)
+    if not raw:
+        die("not signed in to Etsy yet — run: python3 -I scripts/etsy_draft.py login")
+    return json.loads(raw)
+
+
+def access_token():
+    rec = load_token()
+    if rec["expires_at"] - time.time() > 120:
+        return rec["access_token"]
+    code, r = http("POST", TOKEN_URL, {"Content-Type": "application/x-www-form-urlencoded"},
+                   urllib.parse.urlencode({"grant_type": "refresh_token", "client_id": app_key().split(":", 1)[0],
+                                           "refresh_token": rec["refresh_token"]}).encode())
+    if code != 200 or "access_token" not in r:
+        die("token refresh failed (HTTP %s: %s) — run login again" % (code, r.get("error_description") or r.get("error")))
+    if "refresh_token" not in r:
+        r["refresh_token"] = rec["refresh_token"]
+    return save_token(r)["access_token"]
+
+
+def api(method, path, data=None, headers=None):
+    h = {"x-api-key": app_key(), "Authorization": "Bearer " + access_token()}
+    h.update(headers or {})
+    return http(method, API + path, h, data, timeout=180)
+
+
+# ---------- OAuth login (PKCE S256) ----------
+def b64url(b):
+    return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+
+
+def redirect_uri(port):
+    return "http://localhost:%d/oauth/redirect" % port
+
+
+def exchange(code, pend):
+    code_, r = http("POST", TOKEN_URL, {"Content-Type": "application/x-www-form-urlencoded"},
+                    urllib.parse.urlencode({"grant_type": "authorization_code", "client_id": app_key().split(":", 1)[0],
+                                            "redirect_uri": pend["redirect_uri"], "code": code,
+                                            "code_verifier": pend["verifier"]}).encode())
+    if code_ != 200 or "access_token" not in r:
+        return False, "Etsy refused the code (HTTP %s: %s)" % (code_, r.get("error_description") or r.get("error"))
+    save_token(r)
+    try:
+        os.remove(PENDING)
+    except OSError:
+        pass
+    return True, "connected"
+
+
+def handle_redirect(query):
+    q = urllib.parse.parse_qs(query)
+    try:
+        pend = json.load(open(PENDING))
+    except FileNotFoundError:
+        return False, "no login in progress (run login first)"
+    if q.get("error"):
+        return False, "Etsy said: %s %s" % (q["error"][0], q.get("error_description", [""])[0])
+    if q.get("state", [""])[0] != pend["state"]:
+        return False, "state mismatch — ignored (not from this login)"
+    if not q.get("code"):
+        return False, "no code in the redirect"
+    return exchange(q["code"][0], pend)
+
+
+def cmd_login(port=3003, timeout=900):
+    app_key()
+    verifier = b64url(secrets.token_bytes(48))
+    pend = {"verifier": verifier, "state": b64url(secrets.token_bytes(16)), "redirect_uri": redirect_uri(port),
+            "created": int(time.time())}
+    fd = os.open(PENDING, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump(pend, f)
+    url = AUTH_URL + "?" + urllib.parse.urlencode({
+        "response_type": "code", "redirect_uri": pend["redirect_uri"], "scope": SCOPES,
+        "client_id": app_key().split(":", 1)[0], "state": pend["state"],
+        "code_challenge": b64url(hashlib.sha256(verifier.encode()).digest()), "code_challenge_method": "S256"},
+        quote_via=urllib.parse.quote)
+    done = threading.Event()
+    result = {}
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            p = urllib.parse.urlparse(self.path)
+            if p.path != "/oauth/redirect":
+                self.send_response(404); self.end_headers(); return
+            ok, msg = handle_redirect(p.query)
+            page = ("<h2>StarNet: Etsy connected. You can close this tab.</h2>" if ok
+                    else "<h2>StarNet: Etsy sign-in did not finish</h2><p>%s</p>" % msg.replace("<", "&lt;"))
+            self.send_response(200 if ok else 400)
+            self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers()
+            self.wfile.write(page.encode())
+            if ok or "state mismatch" not in msg:
+                result.update(ok=ok, msg=msg); done.set()
+
+    servers = []
+    for fam, host in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):   # 'localhost' may resolve either way
+        try:
+            cls = type("S", (HTTPServer,), {"address_family": fam})
+            s = cls((host, port), H)
+            threading.Thread(target=s.serve_forever, daemon=True).start()
+            servers.append(s)
+        except OSError as e:
+            print("note: could not listen on %s:%d (%s)" % (host, port, e))
+    if not servers:
+        die("could not listen on port %d" % port)
+    print("Sign-in link (open on this phone):\n" + url, flush=True)
+    print("Waiting up to %d s for Etsy to send you back to %s ..." % (timeout, pend["redirect_uri"]), flush=True)
+    if not done.wait(timeout):
+        die("timed out; the login is still open — if the browser shows a localhost address, run: finish \"<that address>\"")
+    for s in servers:
+        s.shutdown()
+    if not result["ok"]:
+        die(result["msg"])
+    print("Etsy connected; token saved as StarNet key '%s'." % TOKEN_NAME)
+    cmd_status()
+
+
+def cmd_finish(addr):
+    ok, msg = handle_redirect(urllib.parse.urlparse(addr.strip()).query)
+    if not ok:
+        die(msg)
+    print("Etsy connected; token saved as StarNet key '%s'." % TOKEN_NAME)
+    cmd_status()
+
+
+def cmd_status():
+    code, me = api("GET", "/users/me")
+    if code != 200:
+        die("getMe HTTP %s: %s" % (code, me.get("error")))
+    rec = load_token()
+    print("Signed in as Etsy user %s, shop %s; token valid ~%d min" % (me.get("user_id"), me.get("shop_id"),
+                                                                     (rec["expires_at"] - time.time()) // 60))
+    code, d = api("GET", "/shops/%d/listings?state=draft&limit=100" % SHOP_ID)
+    print("Draft listings in shop:", d.get("count") if code == 200 else "HTTP %s %s" % (code, d.get("error")))
+
+
+# ---------- draft ----------
+def multipart(fields, files):
+    boundary = "----starnet" + uuid.uuid4().hex
+    out = []
+    for k, v in fields.items():
+        out += [("--" + boundary).encode(), ('Content-Disposition: form-data; name="%s"' % k).encode(), b"", str(v).encode()]
+    for k, path in files.items():
+        name = os.path.basename(path)
+        ctype = mimetypes.guess_type(name)[0] or "application/octet-stream"
+        out += [("--" + boundary).encode(),
+                ('Content-Disposition: form-data; name="%s"; filename="%s"' % (k, name.replace('"', ""))).encode(),
+                ("Content-Type: " + ctype).encode(), b"", open(path, "rb").read()]
+    out += [("--" + boundary + "--").encode(), b""]
+    return b"\r\n".join(out), "multipart/form-data; boundary=" + boundary
+
+
+def build_payload(spec):
+    bad = FORBIDDEN & set(spec)
+    if bad:
+        die("refused: %s — this tool only makes drafts" % sorted(bad))
+    extra = set(spec) - ALLOWED - {"images", "files"}
+    if extra:
+        die("unknown fields %s (allowed: %s)" % (sorted(extra), sorted(ALLOWED | {"images", "files"})))
+    p = dict(DEFAULTS)
+    p.update({k: v for k, v in spec.items() if k in ALLOWED})
+    for req in ("title", "description", "price"):
+        if not p.get(req):
+            die("SPEC needs '%s'" % req)
+    if len(p.get("tags") or []) > 13:
+        die("Etsy allows at most 13 tags")
+    form = {}
+    for k, v in p.items():
+        if isinstance(v, bool):
+            form[k] = "true" if v else "false"
+        elif isinstance(v, list):
+            form[k] = ",".join(str(x) for x in v)
+        else:
+            form[k] = str(v)
+    images = [i if isinstance(i, dict) else {"path": i} for i in spec.get("images") or []]
+    files = list(spec.get("files") or [])
+    for f in [i["path"] for i in images] + files:
+        if not os.path.isfile(os.path.expanduser(f)):
+            die("missing file: " + f)
+    if len(images) > 20:
+        die("Etsy allows at most 20 images")
+    return form, images, files
+
+
+def cmd_draft(spec_path, dry=False):
+    spec = json.load(open(spec_path))
+    form, images, files = build_payload(spec)
+    print("Draft payload:", json.dumps({k: (v[:60] + "…" if len(v) > 60 else v) for k, v in form.items()}))
+    print("Images: %d, digital files: %d" % (len(images), len(files)))
+    if dry:
+        print("dry run — nothing sent to Etsy"); return
+    code, l = api("POST", "/shops/%d/listings" % SHOP_ID, urllib.parse.urlencode(form).encode(),
+                  {"Content-Type": "application/x-www-form-urlencoded"})
+    if code != 201:
+        die("createDraftListing HTTP %s: %s" % (code, l.get("error")))
+    lid = l["listing_id"]
+    if l.get("state") != "draft":
+        die("STOP: Etsy reports listing %s state=%r, not draft — check it on etsy.com now" % (lid, l.get("state")))
+    print("Draft created: listing %s (state=draft)" % lid)
+    problems = []
+    for rank, img in enumerate(images, 1):
+        fields = {"rank": rank}
+        if img.get("alt_text"):
+            fields["alt_text"] = img["alt_text"][:500]
+        body, ct = multipart(fields, {"image": os.path.expanduser(img["path"])})
+        c, r = api("POST", "/shops/%d/listings/%s/images" % (SHOP_ID, lid), body, {"Content-Type": ct})
+        print("  image %d %s: HTTP %s %s" % (rank, os.path.basename(img["path"]), c, r.get("listing_image_id") or r.get("error")))
+        if c not in (200, 201):
+            problems.append("image " + img["path"])
+    for rank, f in enumerate(files, 1):
+        path = os.path.expanduser(f)
+        body, ct = multipart({"name": os.path.basename(path), "rank": rank}, {"file": path})
+        c, r = api("POST", "/shops/%d/listings/%s/files" % (SHOP_ID, lid), body, {"Content-Type": ct})
+        print("  file %d %s: HTTP %s %s" % (rank, os.path.basename(path), c, r.get("listing_file_id") or r.get("error")))
+        if c not in (200, 201):
+            problems.append("file " + f)
+    c, back = api("GET", "/listings/%s?includes=Images" % lid)
+    if c == 200:
+        print("Read back: state=%s title=%r price=%s tags=%d images=%d" % (
+            back.get("state"), back.get("title", "")[:60], back.get("price"), len(back.get("tags") or []),
+            len(back.get("images") or [])))
+    print("Open it on Etsy: https://www.etsy.com/your/shops/me/listing-editor/edit/%s" % lid)
+    if problems:
+        die("draft %s made, but these uploads failed: %s" % (lid, problems))
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__); sys.exit(0)
+    if a[0] == "login":
+        port = int(a[a.index("--port") + 1]) if "--port" in a else 3003
+        tmo = int(a[a.index("--timeout") + 1]) if "--timeout" in a else 900
+        cmd_login(port, tmo)
+    elif a[0] == "finish" and len(a) > 1:
+        cmd_finish(a[1])
+    elif a[0] == "status":
+        cmd_status()
+    elif a[0] == "draft" and len(a) > 1:
+        cmd_draft(a[1], dry="--dry-run" in a)
+    else:
+        die("unknown command; see --help")

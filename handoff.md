@@ -5,6 +5,25 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 
 ## CURRENT STATE (updated 2026-12-11 — re-check live before acting; read-only checks listed under "Verify")
 
+### 2026-12-13 — ETSY API connected (read works; drafts built, waiting on the owner's Etsy sign-in)
+- **App key saved** through StarNet's route (`POST /api/servicekeys {name:"Etsy"}`) as `ETSY_API_KEY`
+  (`keystring:shared_secret`, the form Etsy v3 needs in `x-api-key`); in `connectors/servicekeys.json`. The owner pasted the
+  key in chat and chose to use it anyway (advised: regenerate the shared secret, re-save on the API KEYS page). Catalog
+  policy keeps it `unattendedSupported:false`, so cron agents do not get it.
+- **Read test PASSES** (`python3 -I scripts/etsy_read_test.py`, 2026-12-12 20:2x PST): shop LiteDesignz id 68905930,
+  2 active digital listings — 4635920575 backgrounds $39.99, 4634585355 custom slideshow $200.00, 13 tags each.
+- **Listing sync BUILT + LIVE-TESTED** — `scripts/etsy_sync.py` (GET only) writes `W/agent/etsy-shop/` `listings.json`,
+  `listings.md`, `changes.jsonl` (new/gone/field changes), `sync.log`. Run twice → 0 changes; a planted local edit was
+  detected (price, tags) and its test rows removed. Active listings only until the owner signs in (then also
+  draft/inactive/expired/sold_out). **Not scheduled** — no cron on the phone; run it by hand or pick a schedule.
+- **Draft tool BUILT, NOT YET RUN against Etsy** — `scripts/etsy_draft.py` (`login` PKCE S256 → token saved as StarNet
+  key "Etsy OAuth"/`ETSY_OAUTH_API_KEY` compact JSON, auto-refresh; `finish "<url>"`; `status`; `draft SPEC.json
+  [--dry-run]`). Drafts only: no updateListing call, refuses `state`, stops unless Etsy replies `state=draft`. Shapes
+  from Etsy's OAS 3.0 spec + free probes (fake code → `invalid_grant`; draft without bearer → 401 "requires scope:
+  listings_w"). Offline: dry run OK, `state` refused. **Owner step open:** add callback
+  `http://localhost:3003/oauth/redirect` in the Etsy app "starnet-litedesignz", then run `login` and tap the link.
+  Unverified until then: sign-in, refresh, a real draft, comma-joined tags sticking.
+
 ### 2026-12-11 — SONG: gom-music-nostalgic-long.mp3 is AUTOMATIC for every Garden of Memories order (read this block first)
 - **Owner's final choice:** every slideshow order and customer request automatically gets
   `gom-music-nostalgic-long.mp3` (Nostalgic violin and piano, slow/mellow parts only, 7:19.5), fitted to the video's length.
