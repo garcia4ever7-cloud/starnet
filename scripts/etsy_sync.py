@@ -5,6 +5,7 @@ Copies the shop and its listings into StarNet's workspace so agents and the owne
   ~/.local/share/StarNet/workspaces/agent/etsy-shop/
     listings.json   full snapshot (shop + every listing + its images), rewritten atomically each run
     listings.md     short readable summary (one block per listing)
+    (listings.json + listings.md are mirrored to W/publisher/etsy-shop/ — agents read only their own workspace)
     changes.jsonl   one row per run that found a change: new / gone / field changed (old -> new)
     sync.log        one line per run (time, counts, ok/error)
 
@@ -19,6 +20,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I drops the 
 import etsy_draft as ed   # noqa: E402  (key/token helpers; nothing in it runs on import)
 
 OUT = os.path.join(ed.WS, "agent", "etsy-shop")
+# Agents can read only their own workspace, so the readable files are mirrored to the ones that use them.
+MIRRORS = [os.path.join(ed.WS, "publisher", "etsy-shop")]
 API = ed.API
 TRACK = ("title", "state", "price", "quantity", "tags", "views", "num_favorers", "description_sha", "image_count",
          "last_modified_timestamp", "is_private", "should_auto_renew", "shop_section_id", "taxonomy_id")
@@ -149,6 +152,10 @@ def main(quiet=False):
                     f.write(json.dumps(dict(c, at=stamp)) + "\n")
         write_atomic(jpath, json.dumps(snap, indent=1))
         write_atomic(os.path.join(OUT, "listings.md"), summary_md(snap))
+        for m in MIRRORS:
+            os.makedirs(m, exist_ok=True)
+            write_atomic(os.path.join(m, "listings.json"), json.dumps(snap, indent=1))
+            write_atomic(os.path.join(m, "listings.md"), summary_md(snap))
         msg = "%s ok listings=%d states=%s changes=%s%s" % (stamp, len(listings), "+".join(states),
                                                             "first-run" if not old else len(changes), note)
         log.write(msg + "\n")

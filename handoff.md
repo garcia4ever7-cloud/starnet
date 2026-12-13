@@ -38,8 +38,13 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 - **PUBLISHER skill 2026-12-12 22:31 PST** (owner's request): custom skill "Etsy draft listings (API)" created for
   `publisher` via `POST /api/agent-skills/manage` (active, not withheld; guard 'caution' = the Etsy editor URL only).
   Steps: sync → read listings.md → spec JSON → `--dry-run` → draft → report id/link; never publish, never read keys.
-  PUBLISHER = full, trusted-project, has used shell.exec before. **NOT yet proven by a live PUBLISHER run** (paid —
-  needs the owner's yes). Cron/chain runs: unknown whether a headless run's shell reaches the script.
+  **LIVE-TESTED 2026-12-12 22:35 PST (owner's yes):** PUBLISHER run 12045475 (Fable 5.2, $0.914, 7 turns) — skill_view,
+  shell_exec sync (exit 0), fs_write spec `W/publisher/drafts/test-publisher-dry-run.json`, shell_exec dry run (exit 0,
+  same 3 lines as Claude's), no draft made. Its fs_read of `agent/etsy-shop/listings.md` was REFUSED (another agent's
+  workspace) → sync now mirrors listings.json/.md to `W/publisher/etsy-shop/` and the skill points there (patched via
+  route; the mirrored read itself not re-run). A first run ($0.037) got NO tools: `/api/run` is chat-only unless the body
+  has `isTask:true`, and it carries no dossier unless `system` is sent (the page sends both). Cron/chain runs of PUBLISHER
+  with this skill: not tested.
 
 ### 2026-12-11 — SONG: gom-music-nostalgic-long.mp3 is AUTOMATIC for every Garden of Memories order (read this block first)
 - **Owner's final choice:** every slideshow order and customer request automatically gets
