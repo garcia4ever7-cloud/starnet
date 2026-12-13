@@ -26,8 +26,9 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
   tested live (token forced expired → new access token + rotated refresh token saved). Sync now covers
   active+draft+inactive+expired+sold_out. Earlier "application isn't recognized" = callback URL not yet saved on the app.
   Fixed: the browser loaded the redirect twice and the 2nd load marked a successful login as failed (lock + keep
-  first success; the fix itself not re-run through a real sign-in). **Still unverified:** a real draft with uploads,
-  comma-joined tags sticking — no draft has been created.
+  first success; the fix itself not re-run through a real sign-in). **TEST DRAFT MADE 2026-12-12 22:24 PST** (owner's request): listing 4639116000, state=draft, $1.00, digital
+  download, 1 image (201) + 1 digital file (201), 3 comma-joined tags read back as 3 separate tags; sync logged it as
+  `new`. Owner should delete it on etsy.com (no listings_d scope by design). Drafts tool = VERIFIED end to end.
 
 ### 2026-12-11 — SONG: gom-music-nostalgic-long.mp3 is AUTOMATIC for every Garden of Memories order (read this block first)
 - **Owner's final choice:** every slideshow order and customer request automatically gets
