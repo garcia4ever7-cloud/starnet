@@ -20,9 +20,14 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
   key "Etsy OAuth"/`ETSY_OAUTH_API_KEY` compact JSON, auto-refresh; `finish "<url>"`; `status`; `draft SPEC.json
   [--dry-run]`). Drafts only: no updateListing call, refuses `state`, stops unless Etsy replies `state=draft`. Shapes
   from Etsy's OAS 3.0 spec + free probes (fake code → `invalid_grant`; draft without bearer → 401 "requires scope:
-  listings_w"). Offline: dry run OK, `state` refused. **Owner step open:** add callback
-  `http://localhost:3003/oauth/redirect` in the Etsy app "starnet-litedesignz", then run `login` and tap the link.
-  Unverified until then: sign-in, refresh, a real draft, comma-joined tags sticking.
+  listings_w"). Offline: dry run OK, `state` refused.
+- **SIGNED IN 2026-12-12 22:22 PST** (owner set callback `http://localhost:3003/oauth/redirect` in the Etsy app, then
+  granted): token saved as `ETSY_OAUTH_API_KEY`; `status` → Etsy user 1303729356, shop 68905930, 0 drafts. Renewal
+  tested live (token forced expired → new access token + rotated refresh token saved). Sync now covers
+  active+draft+inactive+expired+sold_out. Earlier "application isn't recognized" = callback URL not yet saved on the app.
+  Fixed: the browser loaded the redirect twice and the 2nd load marked a successful login as failed (lock + keep
+  first success; the fix itself not re-run through a real sign-in). **Still unverified:** a real draft with uploads,
+  comma-joined tags sticking — no draft has been created.
 
 ### 2026-12-11 — SONG: gom-music-nostalgic-long.mp3 is AUTOMATIC for every Garden of Memories order (read this block first)
 - **Owner's final choice:** every slideshow order and customer request automatically gets

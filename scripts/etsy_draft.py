@@ -191,6 +191,7 @@ def cmd_login(port=3003, timeout=900):
         quote_via=urllib.parse.quote)
     done = threading.Event()
     result = {}
+    lock = threading.Lock()
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -198,15 +199,21 @@ def cmd_login(port=3003, timeout=900):
 
         def do_GET(self):
             p = urllib.parse.urlparse(self.path)
+            print("request: %s %s?%s" % (time.strftime("%H:%M:%S"), p.path,
+                  ",".join(sorted(urllib.parse.parse_qs(p.query)))), flush=True)   # names only, never values
             if p.path != "/oauth/redirect":
                 self.send_response(404); self.end_headers(); return
-            ok, msg = handle_redirect(p.query)
+            with lock:
+                if result.get("ok"):   # browsers may load the redirect twice; the first one already connected
+                    ok, msg = True, "already connected"
+                else:
+                    ok, msg = handle_redirect(p.query)
             page = ("<h2>StarNet: Etsy connected. You can close this tab.</h2>" if ok
                     else "<h2>StarNet: Etsy sign-in did not finish</h2><p>%s</p>" % msg.replace("<", "&lt;"))
             self.send_response(200 if ok else 400)
             self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers()
             self.wfile.write(page.encode())
-            if ok or "state mismatch" not in msg:
+            if (ok or "state mismatch" not in msg) and not result.get("ok"):
                 result.update(ok=ok, msg=msg); done.set()
 
     servers = []
