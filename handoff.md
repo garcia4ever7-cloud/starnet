@@ -29,6 +29,12 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
   first success; the fix itself not re-run through a real sign-in). **TEST DRAFT MADE 2026-12-12 22:24 PST** (owner's request): listing 4639116000, state=draft, $1.00, digital
   download, 1 image (201) + 1 digital file (201), 3 comma-joined tags read back as 3 separate tags; sync logged it as
   `new`. Owner should delete it on etsy.com (no listings_d scope by design). Drafts tool = VERIFIED end to end.
+- **SYNC SCHEDULED 2026-12-12 22:27 PST** (owner's request): `cronie` 1.7.2-4 installed (only package, no upgrades);
+  crontab `17 */6 * * *` (00:17/06:17/12:17/18:17 local) runs `etsy_sync.py --quiet`, output
+  `~/.local/state/starnet/etsy-sync.cron.out`. crond started with the clean `env -i` recipe (no LD_PRELOAD/CLAUDE vars,
+  checked in /proc). A temporary every-minute line fired at 22:27:01 (sync.log `ok listings=3 … changes=0`), then
+  removed. Boot: `~/.termux/boot/20-crond` starts crond if absent — NOT yet tested by a reboot. Undo: `crontab -r`,
+  kill crond by PID, delete `20-crond`.
 
 ### 2026-12-11 — SONG: gom-music-nostalgic-long.mp3 is AUTOMATIC for every Garden of Memories order (read this block first)
 - **Owner's final choice:** every slideshow order and customer request automatically gets
