@@ -2,6 +2,11 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## 2026-12-13: Garden of Memories builder is now v7 (owner-approved) — v5 layout + BT.709 colour + four title cards
+- Opening title cards: `--title-style hero|minimal|whole-soft|whole-print` (+ `--portrait`, `--portrait-crop`); default
+  whole-soft with a portrait, minimal without; `--intro-only` makes an 8 s proof. Record: `docs/litedesignz/SLIDESHOW.md`
+  "v7 title cards"; skill updated. Daily LiteDesignz prep worker + Pinterest + funeral-home leads: handoff.md 12-13 block.
+
 ## Where we left off — 2026-12-11: SONG chosen — START AT `handoff.md` "CURRENT STATE" (12-11 block)
 
 - **Every Garden of Memories order automatically gets `gom-music-nostalgic-long.mp3`** (Nostalgic violin and piano, 7:19.5),

@@ -58,6 +58,29 @@ Owner approved order1 v5 ("It came out perfect. I loved everything about it"). v
 order; `--style` now defaults to **soft-edge** (was original), so a new order needs no extra flags. Dry check: 3 photos + text,
 no flags → v5, soft-edge, LAYOUT.json loaded, verify pass. Changing defaults, layout numbers or LAYOUT.json needs the owner's OK.
 
+## v7 title cards (2026-12-13, owner's choice) — the CURRENT standard = v5 layout + v6 colour + these openings
+- Owner: "Set it up to be the main ones": hero, minimal, whole-soft, whole-print (`gom_titles.py`, flags `--title-style`,
+  `--portrait`, `--portrait-crop`, `--intro-only` for an 8 s proof). Default with `--name`: whole-soft if `--portrait`, else
+  minimal; `plain` = the old serif card. Intro stays 8.0 s, so timing and music fitting are unchanged; closing card unchanged.
+- Proof: intro-only renders of all four (samples/v7-titles-r2/, fictional "Ricardo Alvarez"), looked at by eye; a full
+  5:00 1080p build with whole-soft (samples/v7-full/) passes verify_gom (summary pass: true, 57/57 backgrounds, 51 clean
+  garden scenes, layout ok, ends black). Missing portrait for a portrait style is refused with a clear message.
+- Fixed while testing: intro-only previews first showed the end fade and closing card (T shortened) — now skipped in
+  intro-only; hero's automatic crop now aims at head and shoulders (60% width, from 4% down).
+- Skill updated (TITLE CARDS section + steps 3, 5, 8); copies in `docs/litedesignz/gom-tools/` (v6 kept `.bak-20261213-v6`).
+
+## v6 colour fix (2026-12-13, owner's yes) — the CURRENT standard; everything else is v5 unchanged
+- `gom_build.py` v6 converts RGB->YUV with the HD matrix and tags the file BT.709 (`scale=out_color_matrix=bt709` +
+  `setparams` — on ffmpeg 8 the frame properties override `-color_*` flags, so both are needed). Before: ffmpeg's
+  default BT.601 and no tags, so TVs/phones showed colours slightly warm. Measured on bg 24 as an HD player decodes it:
+  avg error 3.07 -> 1.53 of 255.
+- Proof (order1, same 58 photos + text, soft-edge): checker pass; 12,976 frames, 7:12.533 as v5; tags tv/bt709/bt709/bt709;
+  frames at 3/61/150/222/333/425 s decoded each with its own matrix: mean diff 1.06-1.51, 0 pixels > 40 levels ->
+  layout, timing and photos identical. Test output: `orders/order1/out/v6-colour-test/`. v5 kept:
+  `gom_build.py.bak-20261213-v5-before-colour`; versioned copy `docs/litedesignz/gom-tools/gom_build.py` (v5 kept as `.bak-20261213-v5`).
+- Title card SAMPLES (not in gom_build yet): `title_card_sample.py` (A hero) and `title_card_options.py` (B–I; G/H/I
+  keep the photo whole), outputs `samples/`, fictional "Ricardo Alvarez" only.
+
 ## Photo size and place (v5, 2026-12-07)
 Why: in the first customer video (order1, v4) tall phone shots and photos with baked-in bars filled only ~65% of the
 height in a narrow strip; frames pulled from the video confirmed it.

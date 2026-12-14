@@ -5,6 +5,20 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 
 ## CURRENT STATE (updated 2026-12-11 — re-check live before acting; read-only checks listed under "Verify")
 
+### 2026-12-13/14 — Garden of Memories v7 (owner's yes) + lead list done
+- **gom_build.py v7** = v5 layout + v6 BT.709 colour (measured error 3.07 -> 1.53; order1 rebuilt: same 12,976 frames,
+  0 px differ > 40 levels, checker pass) + four title cards in `gom_titles.py` (`--title-style hero|minimal|whole-soft|
+  whole-print`, `--portrait`, `--portrait-crop`, `--intro-only`). Full 5:00 build with whole-soft passes verify_gom.
+  Skill + SLIDESHOW.md + gom-tools copies updated; v5/v6 backups kept. Samples (fictional "Ricardo Alvarez" only) in
+  slideshow/samples/, Downloads/litedesignz-video-samples/, DELIVERABLES + CENTRAL OUTBOX.
+- Video skills: `video-editor` installed (read in full); photo-slideshow (Remotion), HyperFrames (risky), paid-AI ones
+  skipped; audio-mixing passes but not needed (song measures -16 LUFS, limiter); memorial-tribute unread (GitHub limit).
+  Higgsfield MCP is not connected to Claude Code here; not used.
+- **Funeral-home leads DONE**: 647 homes (292 duplicates merged), 450 fit, 204 with a public email (53 general inbox),
+  44 states; only 5 mention tribute videos on their sites. 9 names were street addresses (collector bug, two-line
+  addresses) -> collector fixed (name from the linkName anchor), directory re-read, 9 names corrected by phone, 0 left.
+  Next (owner): Gmail login at a private prompt + a postal address for CAN-SPAM, then a first batch of ~20 for approval.
+
 ### 2026-12-13 ~08:55 PST — LiteDesignz growth kit (all outside this repo, in `~/litedesignz-leads/`, private)
 - **Skills installed** (`~/.claude/skills`, tested on Termux): `leads`, `lead-emails`, `humanizer`, `outcome`, `emails`,
   `email-writer`, `email-sender` (from Downloads), `skill-finder` (basic tier — the git push token was NOT copied into its

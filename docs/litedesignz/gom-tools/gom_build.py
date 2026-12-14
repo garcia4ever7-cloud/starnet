@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gom_build.py v5 - LiteDesignz "Garden of Memories" photo slideshow builder (DESIGNER, StarNet).
+"""gom_build.py v7 - LiteDesignz "Garden of Memories" photo slideshow builder (DESIGNER, StarNet).
 
 LOCKED STANDARD (owner-approved 2026-12-08 after order1 v5: "It came out perfect"): v5 layout + soft-edge are the
 defaults - a new order needs no extra flags. Change these defaults only with the owner's OK.
@@ -64,7 +64,7 @@ import argparse, hashlib, json, os, re, subprocess, sys, time
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
-VERSION = 5
+VERSION = 7
 FPS = 30
 MAX_PHOTOS, NBG = 60, 56
 INTRO, OUTRO, XFADE, PFADE, END_FADE = 8.0, 10.0, 1.0, 0.8, 5.0
@@ -98,6 +98,9 @@ SHADOW_OFF = (0, 0)
 SHADOW_ALPHA = 0.42
 SC = 1.0
 
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gom_titles                          # v7 opening title cards
 
 def set_size(w, h):
     global W, H, BOX_W, BOX_H, CX, CY, BORDER, SHADOW_BLUR, MARGIN, SHADOW_OFF, SC
@@ -573,6 +576,13 @@ def main():
     ap.add_argument('--style', choices=STYLES, default='soft-edge',
                     help='photo style: soft-edge (feathered edges, default - the approved standard) or original (crisp cream frame + shadow)')
     ap.add_argument('--size', default='1920x1080', help='frame size, e.g. 640x360 for a quick test (default 1920x1080)')
+    # v7 (2026-12-13, owner): four opening title cards (gom_titles.py). Default with --name: whole-soft if --portrait
+    # is given, else minimal. 'plain' = the v1-v6 name card.
+    ap.add_argument('--title-style', choices=gom_titles.STYLES + ('plain',), default=None,
+                    help='opening title card: hero, minimal, whole-soft, whole-print (or plain = old name card)')
+    ap.add_argument('--portrait', help='photo for the opening title card (hero / whole-soft / whole-print)')
+    ap.add_argument('--portrait-crop', help='hero only: x0,y0,x1 fractions of the portrait to show in the arch')
+    ap.add_argument('--intro-only', action='store_true', help='render only the 8 s intro (title card proof), no report')
     a = ap.parse_args()
     t_start = time.time()
     try:
@@ -667,6 +677,28 @@ def main():
         'frames %d  %dx%d' % (N, P, len(cards), G_text, G_plain, g, L, T, frames, W, H))
 
     name_card = make_name_card(a.name, a.dates) if (a.name or a.dates) else None
+    tstyle = a.title_style or (('whole-soft' if a.portrait else 'minimal') if a.name else 'plain')
+    title = None
+    if tstyle != 'plain':
+        if not a.name:
+            refuse(2, '--title-style %s needs --name' % tstyle)
+        pimg = None
+        if tstyle in gom_titles.NEEDS_PORTRAIT:
+            if not a.portrait or not os.path.isfile(a.portrait):
+                refuse(2, '--title-style %s needs --portrait FILE (a photo of them)' % tstyle)
+            pimg = load_photo(a.portrait)
+        crop = None
+        if a.portrait_crop:
+            try:
+                crop = tuple(float(v) for v in a.portrait_crop.split(','))
+                assert len(crop) == 3 and 0 <= crop[0] < crop[2] <= 1 and 0 <= crop[1] < 1
+            except (ValueError, AssertionError):
+                refuse(2, 'bad --portrait-crop %r (use x0,y0,x1 fractions, e.g. 0.14,0.07,0.66)' % a.portrait_crop)
+        title = gom_titles.build(tstyle, a.name, a.dates, pimg, crop, W, H, b_right.get('00', DEFAULT_BUILDING),
+                                 font, INK, feather_mask)
+        log('title card: %s  box %s' % (tstyle, title['bbox']))
+    if a.intro_only:
+        T, frames = INTRO, int(round(INTRO * FPS))
     fcard = font('CormorantGaramond-Medium.ttf', max(6, round(CARD_FONT_PX * SC)))
     line_h = CARD_FONT_PX * CARD_LINE_H * SC
     card_img = {}
@@ -681,8 +713,14 @@ def main():
         cmd += ['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo']
         af = '[1:a]atrim=0:%.3f,asetpts=N/SR/TB[a]' % T
     tmp_out = a.out + '.part.mp4'
-    cmd += ['-filter_complex', af, '-map', '0:v', '-map', '[a]',
+    # v6 (2026-12-13, owner's yes): convert RGB->YUV with the HD (BT.709) matrix and tag it, so TVs/phones show the
+    # colours as made. Before, ffmpeg's default (BT.601) + no tags shifted colour as an HD player sees it (measured: avg
+    # error 3.07 -> 1.53 of 255 on background 24). Layout, timing, photos and music are unchanged.
+    vf = ('[0:v]scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,'
+          'setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv[v]')   # ffmpeg 8: frame props beat -color_* flags
+    cmd += ['-filter_complex', vf + ';' + af, '-map', '[v]', '-map', '[a]',
             '-c:v', 'libx264', '-preset', a.preset, '-crf', '18', '-pix_fmt', 'yuv420p', '-r', str(FPS),
+            '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
             '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
             '-t', '%.3f' % T, '-movflags', '+faststart', tmp_out]
     errlog = open(a.out + '.ffmpeg.log', 'w')
@@ -741,14 +779,16 @@ def main():
                         cards[c]['bbox'] = card_img[c][3]
                     rgb, al, xy, _ = card_img[c]
                     paste_faded(frame, rgb, al, xy, min(1.0, (t - cs['start']) / PFADE, (cs['end'] - t) / PFADE))
+            if title is not None and t < INTRO - XFADE:
+                frame = gom_titles.draw(frame, title, t, INTRO - XFADE, H)
             if name_card:
                 ta = 0.0
-                if t < INTRO - XFADE:
+                if t < INTRO - XFADE and title is None:
                     ta = min(1.0, (t - 0.5) / PFADE, (INTRO - XFADE - t) / PFADE)
-                elif t >= T - OUTRO + 0.5:
+                elif t >= T - OUTRO + 0.5 and not a.intro_only:
                     ta = min(1.0, (t - (T - OUTRO + 0.5)) / PFADE)
                 paste_faded(frame, name_card[0], name_card[1], name_card[2], ta)
-            if t > T - END_FADE:
+            if t > T - END_FADE and not a.intro_only:
                 frame = Image.blend(frame, black, clamp((t - (T - END_FADE)) / END_FADE, 0, 1))
             proc.stdin.write(frame.tobytes())
             if f % 900 == 0 and f:
@@ -763,6 +803,9 @@ def main():
         log('ffmpeg failed (exit %d); see %s' % (rc, a.out + '.ffmpeg.log'))
         sys.exit(4)
     os.replace(tmp_out, a.out)
+    if a.intro_only:
+        log('done (intro only, %s title): %s' % (tstyle, a.out))
+        return
 
     spare = NBG - min(N, NBG)
     if not cards:
@@ -798,7 +841,7 @@ def main():
         'formula': ('target = max(300, song); cards take max(6, chars/15 + 2) s each (+1 s clear of each crossfade); '
                     'L = clamp((target - fixed - plain*5) / N, 5, 14); plain garden scenes 5-6 s fill the rest'),
         'style': a.style,
-        'video': {'size': [W, H], 'fps': FPS, 'style': a.style, 'feather_frac': FEATHER_FRAC if a.style == 'soft-edge' else 0, 'codec': 'h264 (libx264 crf 18, preset %s)' % a.preset,
+        'video': {'size': [W, H], 'fps': FPS, 'style': a.style, 'feather_frac': FEATHER_FRAC if a.style == 'soft-edge' else 0, 'codec': 'h264 (libx264 crf 18, preset %s, BT.709 matrix+tags)' % a.preset,
                   'pix_fmt': 'yuv420p', 'audio': 'aac 192k 48 kHz stereo', 'border_px': BORDER, 'base_zoom': ZOOM,
                   'music': os.path.basename(a.music) if a.music else None,
                   'music_fades_s': {'in': 2, 'out': 5} if a.music else None},
