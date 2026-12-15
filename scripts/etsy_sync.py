@@ -21,7 +21,11 @@ import etsy_draft as ed   # noqa: E402  (key/token helpers; nothing in it runs o
 
 OUT = os.path.join(ed.WS, "agent", "etsy-shop")
 # Agents can read only their own workspace, so the readable files are mirrored to the ones that use them.
-MIRRORS = [os.path.join(ed.WS, "publisher", "etsy-shop")]
+MIRRORS = [os.path.join(ed.WS, a, "etsy-shop") for a in ("publisher", "scout", "webdesigner", "qceditor")]
+# The team docs (docs/litedesignz/) are copied into each Etsy agent's workspace on every sync, so agents read a fresh copy.
+TEAM_DOCS = [os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "litedesignz", n)
+             for n in ("TEAM-SYNC.md", "ADD-A-LISTING.md")]
+TEAM_AGENTS = ("agent", "publisher", "scout", "webdesigner", "qceditor", "harvest")
 API = ed.API
 TRACK = ("title", "state", "price", "quantity", "tags", "views", "num_favorers", "description_sha", "image_count",
          "last_modified_timestamp", "is_private", "should_auto_renew", "shop_section_id", "taxonomy_id")
@@ -156,6 +160,12 @@ def main(quiet=False):
             os.makedirs(m, exist_ok=True)
             write_atomic(os.path.join(m, "listings.json"), json.dumps(snap, indent=1))
             write_atomic(os.path.join(m, "listings.md"), summary_md(snap))
+        for a in TEAM_AGENTS:
+            d = os.path.join(ed.WS, a, "litedesignz")
+            os.makedirs(d, exist_ok=True)
+            for src in TEAM_DOCS:
+                if os.path.isfile(src):
+                    write_atomic(os.path.join(d, os.path.basename(src)), open(src).read())
         msg = "%s ok listings=%d states=%s changes=%s%s" % (stamp, len(listings), "+".join(states),
                                                             "first-run" if not old else len(changes), note)
         log.write(msg + "\n")

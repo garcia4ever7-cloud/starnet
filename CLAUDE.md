@@ -2,6 +2,16 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## 2026-12-15: LiteDesignz TEAM SYNC — start at `docs/litedesignz/TEAM-SYNC.md`, then `handoff.md` CURRENT STATE (12-14/15 block)
+- One team: Claude Duet (browser listings, shop text, Higgsfield mockups), Claude Code (builds, renders, repairs), StarNet
+  (research, drafts, reports), owner (Publish tap, money). 5 live listings; house rules (59 light real-photo backgrounds as
+  ONE PDF with a Drive link, own images per listing, AI note, alt text) live in TEAM-SYNC.md — agents get a fresh copy in
+  `<agent>/litedesignz/` on every 6-hourly `etsy_sync.py`.
+- New listing = `docs/litedesignz/ADD-A-LISTING.md` (skill `etsy-add-listing`; PUBLISHER skill "Etsy draft listings (API)");
+  `scripts/etsy_draft.py verify <id>` checks any listing read-only. Drafts only — nobody but the owner publishes.
+- Chain `ebc4f07d` is now the text-only "LiteDesignz weekly beat". **Blocked:** Anthropic credit (12-14 billing error) and the
+  chain's `orchestrator` grant (re-tick in SCHEDULES). Studio crew kept for future YouTube Shorts; its routines stay OFF.
+
 ## 2026-12-13: Garden of Memories builder is now v7 (owner-approved) — v5 layout + BT.709 colour + four title cards
 - Opening title cards: `--title-style hero|minimal|whole-soft|whole-print` (+ `--portrait`, `--portrait-crop`); default
   whole-soft with a portrait, minimal without; `--intro-only` makes an 8 s proof. Record: `docs/litedesignz/SLIDESHOW.md`

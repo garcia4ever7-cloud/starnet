@@ -3,7 +3,40 @@
 Phone station (Galaxy Z Fold 8, Termux, F-Droid build). Live data: `~/.local/share/StarNet/workspaces/` (W).
 Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that push. Never print keys or tokens.
 
-## CURRENT STATE (updated 2026-12-11 — re-check live before acting; read-only checks listed under "Verify")
+## CURRENT STATE (updated 2026-12-15 — re-check live before acting; read-only checks listed under "Verify")
+
+### 2026-12-14 PST (12-15 UTC) — TEAM SYNC: Claude Code + StarNet + Claude Duet + Higgsfield run LiteDesignz as one team
+- **Start at `docs/litedesignz/TEAM-SYNC.md`** (who does what, 5 live listings, house rules, gaps, next work) and
+  `docs/litedesignz/ADD-A-LISTING.md` (one procedure for Duet, Claude Code skill `etsy-add-listing`, PUBLISHER skill).
+- **Live (read 12-14 19:0x PST):** health ok, sidecar 8820, `.spend-pending` 0, ARMED, save/roster rev **6244** CONSISTENT.
+  Etsy read test: 5 active listings — 4634585355 custom video $200; packs $39.99: 4635920575 memorial, 4639672419 wedding,
+  4640166209 quinceañera, 4640181405 Sweet 16. 0 drafts.
+- **`scripts/etsy_draft.py`** (backup `.bak-20261215-preverify`): house rules checked before anything is sent (AI note,
+  alt text on every image, digital files = PDF ≤ 20 MB, tags ≤ 20 chars, title ≤ 140; warns < 13 tags / < 5 photos) and a new
+  read-only `verify <id> [SPEC]`. Offline test: bad spec refused with 4 reasons, good spec passes the dry run. Live verify of
+  all 5 listings (GET only): **alt text missing on all 5**; memorial pack has 4 photos; custom video's download is a PNG.
+- **`scripts/etsy_sync.py`** (backup `.bak-20261215-mirrors`): shop copy mirrored to publisher, scout, webdesigner, qceditor
+  `etsy-shop/`; TEAM-SYNC.md + ADD-A-LISTING.md copied into `<agent>/litedesignz/` for agent, publisher, scout,
+  webdesigner, qceditor, harvest on every sync (cron 6-hourly). Ran once by hand: ok, files present.
+- **Dossiers** (route recipe, backups `W/agent.{save,roster}.json`, `authority-seal.json`, `cron.jobs.json`
+  `.bak-20261215-teamsync`): NIGHT4CHRIST, SCOUT, DESIGNER, PUBLISHER, HARVEST `context` got the block "LITEDESIGNZ — THE LIVE
+  SHOP (updated 2026-12-15)" (replaces the 11-28 FLAGSHIP note on SCOUT/DESIGNER/PUBLISHER; appended on NIGHT4CHRIST/HARVEST)
+  + one role line each. Studio five rows byte-identical (not touched, routines stay OFF).
+- **PUBLISHER skill "Etsy draft listings (API)"** rewritten via `POST /api/agent-skills/manage` `edit` (guard allow, scan safe;
+  old body `~/.local/share/StarNet/skill-backups/publisher.etsy-draft-listings-api.SKILL.md.20261215`; repo copy
+  `docs/litedesignz/SKILL-publisher-etsy-draft-listings-api.md`). Scheduled runs stop at spec + dry run.
+- **Chain `ebc4f07d` → "LiteDesignz weekly beat"** (prompt via `POST /api/cron/update`; old KJV prompt
+  `W/cron-ebc4f07d-prompt.bak-20261215-kjv.txt`; new one `docs/litedesignz/chain-ebc4f07d-litedesignz-beat.txt`). Text only:
+  SCOUT evidence → DESIGNER pack brief + 59 Higgsfield prompts → QC_EDITOR reads ONLY the brief → PUBLISHER spec + dry run.
+  Fixes the 12-07 stop (QC_EDITOR spent its $1 opening images; PUBLISHER never dispatched) without raising the $1/worker
+  env cap (no restart). Cap $5, Mon 03:00 LA, next 12-21. **Not run** (no test fire — Anthropic is out of credit).
+- **BLOCKED (owner):** (1) 12-14 03:03 chain failed `anthropic http 400 — credit balance is too low` after SCOUT ($1.57 lead +
+  $0.28 SCOUT). All 10 agents are on direct Anthropic (Fable 5.2 ×4, Opus 5.5 ×6); fallback chain = OpenRouter, which has
+  **$6.18 left of $45** (read 12-14) — one Haiku run there cost $3.82, so switching would empty it in 1-2 beats. Add Anthropic
+  credit or choose a model plan. (2) The chain's `orchestrator` grant is gone (`unattendedGrants: []` after the prompt edit;
+  NIGHT4CHRIST's dossier also changed) — re-tick it in SCHEDULES with the desk code from `sidecar.log`.
+- Duet bundle: `Download/litedesignz-for-duet/` (pins week-of-12-14, Pinterest plan, how-it-works mockups, v7 title cards).
+
 
 ### 2026-12-13/14 — Garden of Memories v7 (owner's yes) + lead list done
 - **gom_build.py v7** = v5 layout + v6 BT.709 colour (measured error 3.07 -> 1.53; order1 rebuilt: same 12,976 frames,

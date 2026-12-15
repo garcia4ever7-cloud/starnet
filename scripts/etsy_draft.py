@@ -20,6 +20,9 @@ Usage (python3 -I scripts/etsy_draft.py ...):
   finish "<redirected URL>"             fallback: paste the address the browser ended on (same login session)
   status                                read-only: refresh if due, who am I, shop, draft count
   draft SPEC.json [--dry-run]           create ONE draft listing, upload its images and digital files
+  verify LISTING_ID [SPEC.json]         read-only: check a draft/listing on Etsy against the house rules and the spec
+House rules (LiteDesignz, 2026-12-15; checked before anything is sent): AI note in the description, alt text on every
+image, digital files are PDFs (no ZIPs) of 20 MB or less, tags 20 characters or less, title 140 or less.
 SPEC.json: {"title","description","price","tags":[..],"images":[path | {"path","alt_text"}],"files":[path],
             optional "quantity","taxonomy_id","who_made","when_made","is_supply","type","materials",
             "shop_section_id","should_auto_renew","is_taxable","is_customizable","return_policy_id"}
@@ -303,7 +306,98 @@ def build_payload(spec):
             die("missing file: " + f)
     if len(images) > 20:
         die("Etsy allows at most 20 images")
+    errs, warns = house_rules(p, images, files)
+    for w in warns:
+        print("WARNING:", w)
+    if errs:
+        die("house rules not met (nothing sent):\n  - " + "\n  - ".join(errs))
     return form, images, files
+
+
+AI_WORDS = ("ai image", "ai tool", "with ai", "help from ai", "ai-generated", "ai generated", "artificial intelligence")
+
+
+def has_ai_note(text):
+    t = (text or "").lower()
+    return any(w in t for w in AI_WORDS)
+
+
+def house_rules(p, images, files):
+    """LiteDesignz listing rules (docs/litedesignz/TEAM-SYNC.md). Returns (errors, warnings)."""
+    errs, warns = [], []
+    if len(p.get("title") or "") > 140:
+        errs.append("title is over 140 characters")
+    if not has_ai_note(p.get("description")):
+        errs.append("description has no AI note (e.g. 'made with help from AI image tools, chosen and checked by LiteDesignz')")
+    tags = p.get("tags") or []
+    long_tags = [t for t in tags if len(str(t)) > 20]
+    if long_tags:
+        errs.append("tags over 20 characters: %s" % long_tags)
+    if len(tags) < 13:
+        warns.append("only %d of 13 tags used" % len(tags))
+    if not images:
+        errs.append("no images")
+    no_alt = [os.path.basename(i["path"]) for i in images if not (i.get("alt_text") or "").strip()]
+    if no_alt:
+        errs.append("images without alt_text: %s" % no_alt)
+    if 0 < len(images) < 5:
+        warns.append("only %d images; aim for 5-10 (cover = Higgsfield device scene)" % len(images))
+    if not files:
+        errs.append("no digital file (a pack is ONE PDF with the Drive link)")
+    for f in files:
+        path = os.path.expanduser(f)
+        if not f.lower().endswith(".pdf"):
+            errs.append("digital file is not a PDF (no ZIPs): " + os.path.basename(f))
+        elif os.path.isfile(path) and os.path.getsize(path) > 20 * 1024 * 1024:
+            errs.append("digital file over Etsy's 20 MB limit: " + os.path.basename(f))
+    return errs, warns
+
+
+def money(v):
+    if isinstance(v, dict) and v.get("divisor"):
+        return round(v["amount"] / v["divisor"], 2)
+    try:
+        return round(float(v), 2)
+    except (TypeError, ValueError):
+        return None
+
+
+def cmd_verify(lid, spec_path=None):
+    """Read-only check of one listing on Etsy. Prints PASS/FAIL lines; exit 1 on any FAIL."""
+    c, l = api("GET", "/listings/%s?includes=Images" % lid)
+    if c != 200:
+        die("getListing HTTP %s: %s" % (c, l.get("error")))
+    c2, fl = api("GET", "/shops/%d/listings/%s/files" % (SHOP_ID, lid))
+    files = (fl.get("results") or []) if c2 == 200 else None
+    imgs = l.get("images") or []
+    out = []
+    def check(ok, what):
+        out.append(ok); print(("PASS " if ok else "FAIL ") + what)
+    print("Listing %s state=%s price=%s images=%d files=%s tags=%d" % (lid, l.get("state"), money(l.get("price")),
+          len(imgs), len(files) if files is not None else "HTTP %s" % c2, len(l.get("tags") or [])))
+    check(l.get("state") in ("draft", "active"), "state is draft or active (%s)" % l.get("state"))
+    check(has_ai_note(l.get("description")), "AI note in the description")
+    check(len(imgs) >= 5, "at least 5 images (%d)" % len(imgs))
+    check(all((i.get("alt_text") or "").strip() for i in imgs), "alt text on every image")
+    check(len(l.get("tags") or []) == 13, "13 tags (%d)" % len(l.get("tags") or []))
+    if files is not None:
+        names = [f.get("filename") or "" for f in files]
+        check(bool(names) and all(n.lower().endswith(".pdf") for n in names), "digital files are PDFs %s" % names)
+    else:
+        check(False, "digital files readable (HTTP %s)" % c2)
+    if spec_path:
+        spec = json.load(open(spec_path))
+        check(l.get("title") == spec.get("title"), "title matches the spec")
+        check(money(l.get("price")) == money(spec.get("price")), "price matches the spec (%s)" % money(spec.get("price")))
+        want = sorted(t.lower() for t in spec.get("tags") or [])
+        check(sorted(t.lower() for t in l.get("tags") or []) == want, "tags match the spec")
+        check(len(imgs) == len(spec.get("images") or []), "image count matches the spec (%d)" % len(spec.get("images") or []))
+        if files is not None:
+            check(len(files) == len(spec.get("files") or []), "file count matches the spec (%d)" % len(spec.get("files") or []))
+    print("VERIFY:", "PASS" if all(out) else "FAIL", "(%d of %d checks)" % (sum(out), len(out)))
+    print("Open it on Etsy: https://www.etsy.com/your/shops/me/listing-editor/edit/%s" % lid)
+    if not all(out):
+        sys.exit(1)
 
 
 def cmd_draft(spec_path, dry=False):
@@ -360,6 +454,8 @@ if __name__ == "__main__":
         cmd_finish(a[1])
     elif a[0] == "status":
         cmd_status()
+    elif a[0] == "verify" and len(a) > 1:
+        cmd_verify(a[1], a[2] if len(a) > 2 else None)
     elif a[0] == "draft" and len(a) > 1:
         cmd_draft(a[1], dry="--dry-run" in a)
     else:

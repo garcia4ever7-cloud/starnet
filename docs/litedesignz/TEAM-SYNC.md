@@ -1,0 +1,71 @@
+# LiteDesignz team sync — who does what (started 2026-12-15)
+
+One team, four helpers, one shop. Read this before any LiteDesignz work. Live listings change: re-read them
+(`python3 -I ~/starnet/scripts/etsy_read_test.py`, read-only) before acting on the table below.
+
+## Who does what
+
+| Helper | Does | Never does |
+|---|---|---|
+| **Claude Duet** (owner's browser assistant) | Makes and edits listings in the browser on etsy.com, writes shop text, makes Higgsfield mockups and device scenes (with the owner) | Publish (owner's tap) |
+| **Claude Code** (this phone, `~/starnet`) | Builds and repairs tools and StarNet, renders customer slideshow videos (`garden-of-memories-slideshow` skill), makes API drafts with `scripts/etsy_draft.py` when asked, keeps the docs | Publish, spend, touch keys or payments |
+| **StarNet** (agents on the phone) | Research (SCOUT, HARVEST), design briefs and Higgsfield prompt packs (DESIGNER), rule checks (QC_EDITOR), listing packets and API drafts (PUBLISHER), weekly report (NIGHT4CHRIST) | Publish, spend outside caps, generate Higgsfield images (credits need the owner's yes per job) |
+| **Higgsfield** (owner's account) | Real-photo garden backgrounds, mockups, device scenes; the owner's favourited items are the approved set | Used only by Duet or the owner, or by Claude Code with the owner's yes per job |
+| **Owner** | Taps Publish, approves money, prices, Higgsfield jobs and any new product line | — |
+
+The Studio team (STORYWRITER, DIRECTOR, PRODUCER, COPYWRITER, QC_EDITOR's video side) is kept as is for future
+YouTube Shorts / reels. Its routines stay OFF until the owner starts that work.
+
+## Live listings (read from Etsy 2026-12-15)
+
+| Listing | What | Price |
+|---|---|---|
+| 4634585355 | Custom Memorial Slideshow Video (done for you, 48 h) | $200.00 |
+| 4635920575 | Memorial Slideshow Backgrounds, 59 garden | $39.99 |
+| 4639672419 | Wedding Slideshow Backgrounds, 59 floral garden | $39.99 |
+| 4640166209 | Quinceañera Slideshow Backgrounds, 59 floral Mexican garden | $39.99 |
+| 4640181405 | Sweet 16 Slideshow Backgrounds, 59 floral garden | $39.99 |
+
+## House rules (every listing)
+- **Each pack = 59 light, real-photo garden backgrounds** (3840x2160), delivered as **ONE PDF with a Google Drive link**.
+  No ZIPs. Etsy's limit is 20 MB per digital file.
+- **Own images per listing.** Each listing has its own original backgrounds and mockups; never reuse another listing's
+  images (also on Pinterest pins).
+- **Cover = Higgsfield device scene:** the owner's favourited set — green-screen TV, laptop, tablet and phone in a white
+  arched courtyard with fuchsia bougainvillea — with that pack's own background on the screens.
+- **Style:** light colours; real flowers only (roses, hydrangeas, peonies, bougainvillea…, nothing invented); real-photo
+  look, no AI look (no plastic sheen, warped petals, melted text, extra fingers); **5 flowers per template**
+  (5 flower kinds per background, e.g. quinceañera); calm open centre for a photo; no text in the art.
+- **AI note on every listing** in the description, e.g. "The backgrounds were made with help from AI image tools and
+  chosen and checked by LiteDesignz." Owner ticks the AI / "designed by" box in the Etsy form if it shows one.
+- **Alt text on every photo**, 13 tags (20 characters or less each), title 140 or less, 5-10 photos.
+- **Publish is the owner's one tap.** Every helper stops at a checked draft.
+
+How to add a listing: `docs/litedesignz/ADD-A-LISTING.md` (Claude Code skill `etsy-add-listing`; PUBLISHER's
+StarNet skill "Etsy draft listings (API)"). Check any listing read-only: `python3 -I ~/starnet/scripts/etsy_draft.py verify <id>`.
+
+## Gaps found 2026-12-15 by `etsy_draft.py verify` (read-only; fix in the browser, Duet's job)
+- Alt text missing on photos of all 5 listings.
+- Memorial backgrounds 4635920575 has 4 photos (aim 5-10) and its description still says the set is for weddings,
+  sweet sixteens etc. — now that each occasion has its own pack, make it memorial only.
+- Custom video 4634585355: its instant download is a PNG instruction sheet; a PDF is the shop standard.
+- Pinterest pins week-of-2026-12-14: the wedding and Sweet 16 pins use memorial images and link to 4635920575 — remake
+  them from each pack's own images and link to 4639672419 / 4640181405.
+
+## StarNet unattended (status 2026-12-15)
+- Weekly chain `ebc4f07d` (Mon 03:00 LA, NIGHT4CHRIST leads, $5 cap, $1 per worker) now runs the **LiteDesignz weekly
+  beat**: SCOUT reads the shop copy and saved research → DESIGNER writes a prompt pack/brief (text only) → QC_EDITOR
+  checks it against these rules (text only, no image opening) → PUBLISHER writes a listing packet (spec JSON + dry run).
+  No images are generated and nothing is sent to Etsy unattended. Old KJV prompt backed up next to `cron.jobs.json`.
+- Etsy listing sync: cron every 6 h (`17 */6 * * *`) → `W/agent/etsy-shop/` and `W/publisher/etsy-shop/`.
+- Daily prep worker (`~/litedesignz-leads/worker/ld_worker.py`, 07:30) → `Download/litedesignz-daily-report.md`.
+- **Blocked:** the direct Anthropic account answered "credit balance is too low" on 12-14 — every agent runs on it,
+  so no agent run works until the owner adds credit or picks other models. After the 12-15 dossier edit the chain's
+  `orchestrator` grant must be re-ticked in SCHEDULES (desk code, owner).
+
+## Next work
+1. Owner: add Anthropic credit (or choose a model plan), re-grant the chain.
+2. Duet: alt text on all 5 listings; memorial pack to 5+ photos and memorial-only text; custom video download as PDF.
+3. Duet/owner: remake the wedding and Sweet 16 pins; next week's pins from each pack's own images.
+4. StarNet (Mon chain): next occasion pack brief (graduation, baby shower, anniversary…) chosen from SCOUT's evidence.
+5. Later: reels team (Studio crew) for YouTube Shorts from the packs and the slideshow samples.

@@ -2746,3 +2746,20 @@ Headers: `x-starnet-token`, `Content-Type: application/json`, `Origin: http://12
 - Helpers: `docs/litedesignz/register-set.sh`, `verify-set.mjs`, `crop_set2.py` (copies also in `webdesigner/workshop/hf-litedesignz-seasons/`).
 - **Higgsfield-vs-Outbox check (2026-11-28 ~08:50 PST, $0): 59 LiteDesignz images in BOTH CENTRAL OUTBOX and DELIVERABLES, byte-verified by page-style ticketed fetch, no duplicates.** 8 added: garden master `f961bb96` and its 4K `98f074fa`, peony "Eternal Love" `ed347807` and its 4K `85c562e9`, banner v5 source `9e9c5ccf`, icon v3 base `33a0bd39` and its 4K `a05ad363` (each registered in BOTH views), and icon v3's DELIVERABLES card re-added as `litedesignz-icon-500x500-v3-card2` (the old card was cleared 11-27 10:44 and a cleared ID stays hidden). Left out on purpose: the 25 Higgsfield 2K drafts made before each upscale and the 2 widening (outpaint) steps — the same pictures at lower resolution; the style file is a note, not an image (exists, not registered). Backups `.deliverables/manifest.jsonl`, `deliverables.library.jsonl`, `deliverables.store` `.bak-20261128-hfcheck`. Check script + result: `docs/litedesignz/verify/` (`check-all.mjs`, `final.txt`).
   A card id that was ever cleared (`op:"clear"` in `deliverables.library.jsonl`) stays hidden even when re-registered (the route answers `kept`) — register under a new id.
+
+
+## LiteDesignz team sync + unattended fixes (2026-12-14 PST / 12-15 UTC, $0 spent, no restart)
+- **Chain failure causes, read in `runs.jsonl` + `sidecar.log`:** 12-07 `3ac32dd4` QC_EDITOR `out_of_budget` $1.07 (12 tools incl.
+  2 `image_analyze` + `image_quality_check` on 4K files) → lead ended `done`, PUBLISHER never dispatched (prompt gates Stage 3
+  on PASS). 12-14 `b15307f7` lead failed `failureCode: billing`, "Your credit balance is too low to access the Anthropic API",
+  `transient:false` — the OpenRouter fallback chain did not take over. The per-worker $1 is env `STARNET_BUDGET_PER_WORKER`
+  (restart to change); cheaper stages beat a higher cap.
+- **Grant fact confirmed again:** `POST /api/cron/update {patch:{prompt}}` on a granted routine returns the job with
+  `unattendedGrants: []` (grantDrive string kept). Re-grant = SCHEDULES + desk code.
+- **Dossier edit** used the 11-28 route recipe unchanged (count of the context segment in roster `system` = 1 per agent;
+  `POST /api/save` rev 6243 → 6244; `POST /api/roster` count 10 with saveRevision 6244; integrity CONSISTENT, 0 ms gap).
+- **Skill edit route:** `POST /api/agent-skills/manage {agentId, action:"edit", target:<skill id>, body, description, summary}`
+  re-renders `skill-packages/<agent>/<id>/SKILL.md` from the record (hand edits of that file do not stick).
+- **Etsy API reads used for `verify`:** `GET /v3/application/listings/{id}?includes=Images` (alt_text per image) and
+  `GET /shops/{shop}/listings/{id}/files` (results[].filename) — both answered 200 with the OAuth token for active listings.
+- **OpenRouter credits** `GET https://openrouter.ai/api/v1/credits` (free): total 45, usage 38.82 on 12-14.
