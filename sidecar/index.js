@@ -20718,6 +20718,25 @@ async function handleStudioAssignment(req, res) {
     // than any sane HTTP timeout. The client gets the projectId immediately and polls
     // GET /api/studio/project?projectId=<id>; all state is persisted atomically as it goes,
     // so nothing depends on this response being read.
+
+    // OWNER-AUTHORIZED PRODUCTION (see production-gate.js): an unattended studio render is
+    // metered work with nobody watching, so it is refused while production is disarmed.
+    const armState = productionArmState();
+    const verdict = productionGate.decide({
+      armed: armState.armed, metered: true, surface: 'autonomous'
+    });
+    if (!verdict.allow) {
+      console.log('[production-gate] REFUSED studio assignment projectId=' + projectId
+        + ' surface=' + verdict.surface + ' because=' + verdict.because
+        + ' armState=' + armState.source + ' usd=0');
+      return sendJson(403, {
+        error: 'studio pipeline refused',
+        code: verdict.code,
+        reason: verdict.reason,
+        armSource: armState.source
+      });
+    }
+
     runPipelineToCompletion(projectId, 900000)
       .then(async (out) => {
         try {
