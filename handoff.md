@@ -5,6 +5,49 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 
 ## CURRENT STATE (updated 2026-12-15 — re-check live before acting; read-only checks listed under "Verify")
 
+### 2026-12-18/19 PST — audit + catch-up session
+- **Audit moved to MY-BUSINESS:** the read-only Etsy audit (`scale-out/litedesignz-etsy/`, built with StarNet's read-only
+  Etsy key, $0 spent, nothing changed on Etsy) is copied into the private MY-BUSINESS repo at
+  `05-LISTING/litedesignz-etsy-audit-20261218/` (business.json, shop.json, listings.json, summary.json,
+  listing_ids.json, competitors.json, AUDIT_REPORT.md). Scanned for keys/secrets — clean, public Etsy ids only.
+- **Held, owner decides:** local-only `32afbe2b7` (12-17 Etsy audit) is still 1 ahead of the station branch in `~/starnet`.
+  This repo is PUBLIC (no private branches exist on it): do not push `32afbe2b7` here; the audit now lives in MY-BUSINESS.
+  Untracked `lambda_*.html` = saved Lambda Cloud docs/pricing pages (the "api_key" hits are documentation examples) — not pushed.
+- **Station (read-only checks):** health ok, `.spend-pending` 0, ARMED, OmniRoute client key matches env (HTTP 200).
+  Anthropic key VALID (free GET /v1/models 200), Gemini key valid; the blocker is Anthropic CREDIT. Chain `ebc4f07d`
+  enabled, next Mon 12-21 03:00 PST, cap $5, `unattendedGrants` EMPTY (re-tick needed). Not paused (owner's call).
+- **Etsy (read-only API):** 5 active listings, 13 tags each, 1 video each. Alt text missing on the 3 new packs (and 1 of
+  4 memorial photos). Quinceañera and Sweet 16 already exceed the "5-10 photos" house rule (Etsy allows 20). Only ZIP
+  wording is the deliberate "No ZIP files and no unzipping." Quinceañera video checked: courtyard, no wedding scene, no
+  captions in frames every 2 s. Sweet 16 photos 10 and 11 are near-identical party-screen shots (likely the look-alike).
+  Sweet 16 mockups show AI-made people while the AI note names only backgrounds — disclosure gap (etsy-rules L73;
+  SB 1050 note, 2027-01-01). Pack listings say HD 1920x1080 (not 4K).
+- **Pinterest worker fixed** (~/litedesignz-leads, private, backups `*.bak-20261218-pins`): each pack links to its own
+  listing; quinceañera added; graduation retired (no listing); "4K"/"Final Cut" removed from pack copy; wedding / Sweet 16 /
+  quinceañera pins use their listing's own cover photo (cache `pinterest/listing-covers/`). Tested on weeks 12-21 and 12-28:
+  14/14 links right. Old pins in Downloads (`pin-3..5`, `week-of-2026-12-14`) still say 4K / link to the memorial pack.
+- **LIVE-STREAM:** the real project is `/sdcard/Download/LIVE-STREAM-synced` (private GitHub, contains the old copy's
+  commits); `/sdcard/Download/LIVE-STREAM` is the stale 12-16 original. Defects found (not fixed, another session works
+  there): go-live rule names only the approvals folder; `.gitignore` `output/*` only covers root; render_clip title has no
+  fade/rise; 11/13 `.sh` not executable; Higgsfield exits 75 after a paid POST (retry can pay twice); 5 contracts' input
+  checks can never pass (placeholder paths). No rented GPU recorded.
+- **Skills:** 40 installed; 8 need an own website (scale, scale-seo, spy, seo, search, web, page-writer, emails); 7 exact
+  duplicate skill files in Downloads (2.2 MB). Nothing installed or deleted. champmack link token exposed in chat — rotate.
+- **Later 12-18 (owner-approved):** the 8 `lambda_*.html` are committed LOCALLY as `e1488c0cd` (on top of held `32afbe2b7`; not
+  pushed; third-party Lambda pages; the API page's private_key is the docs' "..." example). Never commit inside
+  LIVE-STREAM-synced: its phone copy only fast-forwards from GitHub master (a local commit stops the 5-minute pull), and phone
+  changes go up only through `_tools/phone_push.sh` to the `phone-sync` branch, which refuses the whole upload if any file
+  looks like a key.
+- **Skills (supersedes "nothing installed" above):** 7 website-only skills moved to `~/.claude/skills-removed-20261218/`
+  (RESTORE.md). The Lead Playbook's Ultra Sales is installed (5 skills, basic tier; Apify, mailbox, Instantly and domain skipped, so it only writes to a file);
+  work folder `~/litedesignz-leads/ultrasales-out/funeral-homes-usa`, seeded from the existing funeral-home list (identical
+  `leads.py`; writer split: 204 of 647 fit and have an email). Setup stops at its step 1: the owner gives 3-5 emails
+  they wrote, the offer and next step, the postal address. Reasons for the other 7 packs: MY-BUSINESS `00-SYSTEMS/knowledge-and-skills.md` (commits `d9ec00701`, `b00e3a17c`, pushed).
+- **Pins:** weeks 12-21 and 12-28 dry-run 14/14 right; a real worker run at 16:32 says "Nothing today". Corrected copies of
+  this week's Tue/Thu/Sat pins: `Download/litedesignz-pinterest-pins/week-of-2026-12-14/fixed/` (and Duet's folder).
+- **Drive / credit:** the three pack folders are not on the phone and no Drive link is saved here; need the owner's three
+  share links (the worker no longer needs them). Anthropic balance is console-only: platform.claude.com/settings/billing.
+
 ### 2026-12-14 PST (12-15 UTC) — TEAM SYNC: Claude Code + StarNet + Claude Duet + Higgsfield run LiteDesignz as one team
 - **Start at `docs/litedesignz/TEAM-SYNC.md`** (who does what, 5 live listings, house rules, gaps, next work) and
   `docs/litedesignz/ADD-A-LISTING.md` (one procedure for Duet, Claude Code skill `etsy-add-listing`, PUBLISHER skill).
