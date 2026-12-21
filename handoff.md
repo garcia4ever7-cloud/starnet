@@ -6,6 +6,29 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-15 — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
+### 2026-12-21 late morning PST — restart done, fix LIVE; LiteDesignz pack pipeline built ($0)
+- **Restart (owner-approved in the brief):** sidecar **19294**, launcher 19271, cwd `~/starnet-next`, clean env (0 LD_PRELOAD/CLAUDE),
+  ARMED, `.spend-pending` 0, chain `["openai/gpt-4o"]` saved. `196e1d034` (media-free snapshots + openai/ fallback direct) is live.
+- **Checkpoint fix verified live** through the real fs.write path `POST /api/autonomy/write` ($0): webdesigner 4.7 s once (re-init
+  890 MB -> 15 MB), then 0.19 s; agent 17 s once (3.8 GB -> 2 MB), then 0.28 s. Bug d326696d closed (`b945294fe`). ~4.7 GB freed.
+  The openai/ fallback hop itself is not exercised live yet (needs a primary failure).
+- **Etsy integration (read-only checks):** OAuth valid, scopes `listings_w listings_r shops_r`; `etsy_draft.py` creates drafts,
+  uploads images + files, reads back, verifies. No publish call by design. Missing for performance data: `transactions_r` scope.
+- **New, all $0, tested:** `scripts/litedesignz_market.py` (Etsy search data -> ranked candidates; `W/scout/litedesignz/market/`),
+  `scripts/litedesignz_prompts.py` (59 house-style prompts; Graduation pack written to `W/webdesigner/litedesignz/graduation-garden/`),
+  `scripts/litedesignz_brand.py` + `docs/litedesignz/BRAND.md`, `scripts/litedesignz_pack.py` (QC -> exports -> 4 listing images ->
+  one PDF with clickable Drive link -> text/13 tags -> spec -> `etsy_draft.py --dry-run` -> Outbox -> report READY/blockers),
+  `scripts/test_litedesignz_pipeline.py` (9/9 PASS). End-to-end run on the 57 memorial backgrounds (scratchpad, not registered):
+  17 s, dry run PASS, NOT READY only for Drive link + cover. QC near-duplicate check recalibrated after it falsely flagged 6
+  distinct pairs (16x16 dHash <= 40; distinct scenes >= 54). PDF structure checked by script, not opened in a viewer.
+  `--register` (Central Outbox) is written but NOT run live.
+- **Market (12-21):** next pack = Graduation (median $35, 164 listings, 72% < 1 yr). $39.99 is above the wedding/Sweet 16 p75.
+  Higgsfield quote: 0.75 credits/image `nano_banana_3` default res (~44 for 59); 4K not quoted. Nothing generated.
+- Agents learn the tools via `TEAM-SYNC.md` "The pack pipeline" (synced into 6 workspaces); the chain prompt was NOT edited (would drop its grant).
+- **Next 3:** (1) owner: yes/no to ~44 credits for the 59 Graduation backgrounds (+ a device-scene cover). (2) generate -> owner
+  uploads `backgrounds/` to Drive -> `litedesignz_pack.py build --drive-link ... --cover ... --register` -> READY. (3) owner yes ->
+  `etsy_draft.py draft` -> `verify` -> owner taps Publish. Also: raise DESIGNER worker cap $1 -> $1.50 (owner) if briefs stay long.
+
 ### 2026-12-21 ~10:30 PST — chain stall root-caused and fixed in source (NOT live until a restart, owner's yes)
 - **Correction:** the Dec 21 fallback fix `7427a3b45` went to `~/starnet` (old 0.12.5 tree). The live sidecar 7948 runs
   `~/starnet-next` (`readlink /proc/7948/cwd`), which had no `parseFallbackModelSlug`. The `OK-GPT4O-DIRECT` test passed

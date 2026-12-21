@@ -63,6 +63,22 @@ StarNet skill "Etsy draft listings (API)"). Check any listing read-only: `python
   so no agent run works until the owner adds credit or picks other models. After the 12-15 dossier edit the chain's
   `orchestrator` grant must be re-ticked in SCHEDULES (desk code, owner).
 
+## The pack pipeline (2026-12-21) — tools every helper and agent uses, $0, no Etsy writes
+- **Research:** `python3 -I ~/starnet/scripts/litedesignz_market.py` → `W/scout/litedesignz/market/market-YYYYMMDD.{md,json}`
+  (Etsy's own search data: active listings, prices, favourites, share under 1 year old; ranked, thin markets flagged).
+  12-21 result: Graduation slideshow is the next pack (median $35, 164 competitors, 72% new). Our $39.99 sits above the
+  wedding/Sweet 16 75th percentile — price is the owner's call.
+- **Prompts:** `python3 -I ~/starnet/scripts/litedesignz_prompts.py --occasion Graduation` → 59 unique house-style prompts
+  in `W/webdesigner/litedesignz/<slug>-garden/` (5 real flower kinds each, no text). DESIGNER: run this, do NOT type
+  59 prompts (that spent $0.65 of the $1 cap on 12-21). Generation needs the owner's yes: quote 0.75 credits/image on
+  Higgsfield `nano_banana_3` default resolution (≈44 for 59; 4K not quoted).
+- **Pack:** `python3 -I ~/starnet/scripts/litedesignz_pack.py build --bgs DIR --occasion X [--drive-link URL] [--cover PATH] --register`
+  → QC (16:9, ≥3840x2160, light, near-duplicates incl. mirrored), 3840x2160 exports for Drive, 4 brand listing images
+  with alt text, the ONE PDF (clickable Drive link), title/description/13 tags, spec + `etsy_draft.py --dry-run`, Central
+  Outbox registration, `report.json` with READY or the exact blockers. Brand rules: `BRAND.md`. Test:
+  `python3 -I ~/starnet/scripts/test_litedesignz_pipeline.py`. Not checked by code: text in the art, AI look → QC_EDITOR by eye.
+- **Draft:** `etsy_draft.py draft <spec> ` only with the owner's yes (OAuth valid, scopes listings_w/listings_r/shops_r).
+
 ## Next work
 1. Owner: add Anthropic credit (or choose a model plan), re-grant the chain.
 2. Duet: alt text on all 5 listings; memorial pack to 5+ photos and memorial-only text; custom video download as PDF.

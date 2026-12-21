@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""python3 -I scripts/test_litedesignz_pipeline.py — offline regression for the LiteDesignz pack pipeline (2026-12-21).
+Synthetic backgrounds (no network, no Etsy, no credits): QC passes distinct images and catches a planted crop and a
+planted mirror; a dark image is refused; the PDF's xref offsets and its link annotation are right; listing text keeps
+the house rules; the prompt pack is 59 unique prompts with 5 distinct flowers each."""
+import os, random, re, sys, tempfile
+from PIL import Image, ImageDraw, ImageFilter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import litedesignz_pack as P  # noqa: E402
+import litedesignz_prompts as Q  # noqa: E402
+
+fails = []
+
+
+def ok(cond, msg):
+    print(("ok   " if cond else "FAIL ") + msg)
+    if not cond:
+        fails.append(msg)
+
+
+def scene(seed, dark=False):
+    r = random.Random(seed)
+    im = Image.new("RGB", (3840, 2160), (40, 40, 40) if dark else (245, 236, 215))
+    d = ImageDraw.Draw(im)
+    for _ in range(60):
+        x, y, s = r.randrange(3840), r.randrange(2160), r.randrange(80, 500)
+        c = tuple(r.randrange(60, 255) for _ in range(3)) if not dark else (70, 60, 60)
+        d.ellipse([x, y, x + s, y + s], fill=c)
+    return im.filter(ImageFilter.GaussianBlur(6))
+
+
+with tempfile.TemporaryDirectory() as t:
+    bg = os.path.join(t, "bgs"); os.makedirs(bg)
+    for i in range(6):
+        scene(i).save(os.path.join(bg, "%02d.jpg" % i), quality=88)
+    q = P.qc(bg, 6)
+    ok(q["pass"] and not q["near_duplicates"], "6 distinct synthetic backgrounds pass QC")
+    a = Image.open(os.path.join(bg, "02.jpg"))
+    a.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(bg, "90-mirror.jpg"), quality=88)
+    a.crop((70, 40, 3770, 2120)).resize((3840, 2160)).save(os.path.join(bg, "91-crop.jpg"), quality=88)
+    scene(99, dark=True).save(os.path.join(bg, "92-dark.jpg"), quality=88)
+    q = P.qc(bg, 9)
+    pairs = {tuple(sorted(p[:2])) for p in q["near_duplicates"]}
+    ok(("02.jpg", "90-mirror.jpg") in pairs, "planted mirror copy is caught")
+    ok(("02.jpg", "91-crop.jpg") in pairs, "planted 2% crop is caught")
+    ok(any("92-dark.jpg is dark" in p for p in q["problems"]), "dark background refused (light-colours rule)")
+    files = sorted(os.listdir(bg))[:6]
+    bgs = P.export(bg, files, os.path.join(t, "out"))
+    ok(all(Image.open(p).size == (3840, 2160) for p in bgs), "export makes 3840x2160 files")
+    pdf = P.build_pdf(bgs, "Graduation", "floral garden", "https://drive.google.com/drive/folders/TEST", os.path.join(t, "out"), "x")
+    b = open(pdf["path"], "rb").read()
+    sx = int(re.search(rb"startxref\n(\d+)", b).group(1))
+    offs = [int(x) for x in re.findall(rb"(\d{10}) 00000 n", b[sx:])]
+    ok(b[sx:sx + 4] == b"xref" and all(b[o:].startswith(b"%d 0 obj" % (i + 1)) for i, o in enumerate(offs)),
+       "PDF xref offsets all land on their objects")
+    ok(b"/URI (https://drive.google.com/drive/folders/TEST)" in b and pdf["pages"] == 4 and pdf["under_20mb"],
+       "PDF has 4 pages, the clickable Drive link, and is under 20 MB")
+    txt = P.make_text("Graduation", "floral garden", 59, None, "39.99")
+    ok(len(txt["title"]) <= 140 and len(txt["tags"]) == 13 and all(len(x) <= 20 for x in txt["tags"])
+       and len(set(txt["tags"])) == 13 and P.AI_NOTE in txt["description"], "listing text keeps the house rules")
+    rows = Q.pack("Graduation", 59)
+    ok(len(rows) == 59 and len({r["prompt"] for r in rows}) == 59 and all(len(set(r["flowers"])) == 5 for r in rows)
+       and all("no text" in r["prompt"] for r in rows), "prompt pack: 59 unique, 5 distinct flowers, no text")
+
+print("RESULT:", "PASS" if not fails else "FAIL (%d)" % len(fails))
+sys.exit(1 if fails else 0)

@@ -9,6 +9,7 @@ Same steps for Claude Duet (browser), Claude Code (`etsy-add-listing` skill) and
 - The product must be approved by the owner (or a pack type already in TEAM-SYNC's live table).
 
 ## 2. Photos (5-10, all this listing's own)
+**Steps 2-5 are automated (2026-12-21):** `scripts/litedesignz_pack.py build` (see TEAM-SYNC "The pack pipeline") makes photos 2-5, the PDF, the text and the spec, and runs the dry run. Only the cover and the Drive upload stay manual.
 1. **Cover:** a Higgsfield device scene from the owner's favourited set (green-screen TV, laptop, tablet, phone in the
    white arched courtyard with fuchsia bougainvillea) with THIS pack's backgrounds on the screens. Made by Duet or the
    owner in Higgsfield (credits = owner's yes per job). StarNet never generates these unattended.
