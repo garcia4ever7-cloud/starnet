@@ -6,6 +6,29 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-15 — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
+### 2026-12-21 ~10:30 PST — chain stall root-caused and fixed in source (NOT live until a restart, owner's yes)
+- **Correction:** the Dec 21 fallback fix `7427a3b45` went to `~/starnet` (old 0.12.5 tree). The live sidecar 7948 runs
+  `~/starnet-next` (`readlink /proc/7948/cwd`), which had no `parseFallbackModelSlug`. The `OK-GPT4O-DIRECT` test passed
+  because it named `provider:"openai"` directly; it never exercised the chain. Until a restart the saved chain
+  `openai/gpt-4o` still runs via OpenRouter. Now ported: `~/starnet-next` `196e1d034` (local, not pushed).
+- **Today's 03:00 chain (`bd16fd8c`, $1.25 lead + $1.01 DESIGNER):** Anthropic credit is back (run succeeded). Grant works
+  (2 dispatches). SCOUT done ($0, codex). DESIGNER: 2 turns, 14,831 output tokens of brief in one `fs_write`, which ran 130 s
+  -> "timeout" -> brief lost -> $1 worker cap -> PUBLISHER/QC never dispatched.
+- **Root cause:** the pre-write checkpoint snapshot ran `git add -A` over ~4.8 GB of media in `W/webdesigner` (and 4.4 GB in
+  `W/agent`); on this phone it hit its 15 s bound every time, saved no restore point, left `index.lock`. 11 write timeouts in
+  `runs.jsonl` history (10 NIGHT4CHRIST, 1 DESIGNER). Fix `196e1d034`: `sidecar/checkpoint-store.js` `EXCLUDE_LINES` also
+  names media extensions (png/jpg/webp/mp4/mov/mp3/wav/zip/pdf…, case-folded). Replay on the REAL workspaces (scratch shadow
+  repo): webdesigner 15.2 s / none -> 1.8 s / created; agent 15.2 s / none -> 0.8 s / created. Test
+  `test/checkpoint-media-exclude.test.js` 12 OK (4 fail on old code); 15 checkpoint suites (1,201) + 20 fallback/recovery
+  suites green; full `test:fast` NOT run. Bug `qa/bugs/d326696d` (open until seen live). Trade-off: media has no undo point.
+- **After the restart:** each agent's first write pays one gc + re-init of its oversized shadow repo (old restore points
+  replaced by one media-free baseline; none were usable). Backups: `sidecar/checkpoint-store.js.bak-20261221-media-exclude`,
+  `sidecar/index.js.bak-20261221-fallback-openai`, `test/fast.list.bak-20261221-media-exclude`. Undo: `git revert 196e1d034` + restart.
+- **Next 3:** (1) owner yes -> clean restart (`.spend-pending` 0 first, `env -i` recipe); check `readlink /proc/<pid>/cwd`
+  = starnet-next. (2) one owner-approved DESIGNER `fs_write` probe (or wait for Mon 12-28 03:00) and confirm
+  `checkpoint.created` + write ok, then close d326696d. (3) owner decides DESIGNER's budget: a 15k-token brief on Fable costs
+  ~$0.65 a turn, so the $1/worker cap is still tight (raise `STARNET_BUDGET_PER_WORKER` to 1.50, or split the brief).
+
 ### 2026-12-18/19 PST — audit + catch-up session
 - **Audit moved to MY-BUSINESS:** the read-only Etsy audit (`scale-out/litedesignz-etsy/`, built with StarNet's read-only
   Etsy key, $0 spent, nothing changed on Etsy) is copied into the private MY-BUSINESS repo at

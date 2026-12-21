@@ -44,7 +44,7 @@ Fallback routing behavior (fix `7427a3b45`, live on sidecar PID 7948): saved fal
 
 ## 4. Confirmation: fallback fix and production gate fix are live
 
-- Fallback fix `7427a3b45` — live (sidecar restarted after commit; PID 7948 running updated `sidecar/index.js`).
+- ~~Fallback fix `7427a3b45` — live~~ **CORRECTED 2026-12-21 ~10:30 PST: NOT live.** `7427a3b45` is in `~/starnet` (0.12.5); sidecar 7948 runs `~/starnet-next`, which lacked the change. Ported as `~/starnet-next` `196e1d034`; live after the next restart. See handoff.md CURRENT STATE.
 - Production gate fix `da43140c1` — committed locally on this branch; the running sidecar (PID 7948) booted from the same tree so it is live.
 - Health: `/api/health` returns `ok`.
 - Production: `/api/production/status` returns `armed: true` (persisted, 2026-11-21).
