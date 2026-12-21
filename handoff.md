@@ -256,9 +256,9 @@ See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session ha
   set 3 remembrance flowers), the house style `webdesigner/styles/litedesignz-garden-of-memories.md` (active, main), Higgsfield credits
   (82 used — credit figure from November; owner's figures), rules, and the briefs in `docs/litedesignz/`. Etsy upload is blocked by a sign-in error: the
   owner uploads by phone. Digital downloads first; slideshows vs downloads undecided.
-  - The Dec 20-21 Graduation brief was a **StarNet pipeline test only** (NIGHT4CHRIST → SCOUT → DESIGNER → QC_EDITOR, QC returned PASS). It is
+  - CLOSED 2026-12-21: The Dec 20-21 Graduation brief was a **StarNet pipeline test only** (NIGHT4CHRIST → SCOUT → DESIGNER → QC_EDITOR, QC returned PASS). It is
     NOT a real listing: no images generated, nothing published. The real Graduation and Engagement packs are being made **outside StarNet**
-    (by Claude Duet / owner) with new flowers, not via Higgsfield.
+    (by Claude Duet / owner) with new flowers, not via Higgsfield. Closed — no further action in StarNet.
 - **Flagship note in the dossiers (2026-11-28, through StarNet's routes):** DESIGNER, PUBLISHER, SCOUT `context` got the note
   (`POST /api/save` 5763 -> 5764, then full-roster `POST /api/roster` count 10; integrity CONSISTENT). **NIGHT4CHRIST held back** — any
   dossier edit changes its grant digest and Monday's chain would lose `orchestrator`; it gets the style default via `styles/index.md`.

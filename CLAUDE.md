@@ -1,5 +1,11 @@
 # CLAUDE.md
 
+## Sync rule (owner, Dec 21)
+- At the start of every session or after /clear: read handoff.md CURRENT STATE and the newest file in docs/handoffs/ first, and confirm branch, HEAD, sidecar PID and ARMED status before doing anything.
+- Before ending any task or reply that changed something: update handoff.md CURRENT STATE with what changed, commits made, what was tested, what is still open, and the next 3 steps. Commit that update locally.
+- Never push starnet without the owner's yes for that push. Never print keys or tokens.
+- End every final report with a short "SYNC SUMMARY" block (5 lines max) so the owner can screenshot it for Claude Duet.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## 2026-12-15: LiteDesignz TEAM SYNC — start at `docs/litedesignz/TEAM-SYNC.md`, then `handoff.md` CURRENT STATE (12-14/15 block)
