@@ -4,10 +4,10 @@ slug: checkpoint-snapshot-hashes-multi-gb-workspace-me
 title: Checkpoint snapshot hashes multi-GB workspace media: pre-write git add hits its 15 s bound, saves no restore point, and times out fs_write
 surface: safecell
 severity: P1
-status: open
+status: fixed
 found: 2026-12-21
 lane: owner/phone-port
-fix:
+fix: 196e1d034
 origin: audit
 ---
 
@@ -45,8 +45,15 @@ were never dispatched. NIGHT4CHRIST's own `fs_write` calls have timed out the sa
 - Restore: ignored files are left on disk by a rewind (same path `.attachments/` already uses; `checkpoint-attachments` + undo suites green).
 - Trade-off (accepted): media files no longer have an undo point. Finished media lives in the Outbox/Library.
 
+## Regression
+
+Before: replay on the real workspaces, old store - 15,195 ms / 15,206 ms, no restore point (add killed at 15 s). Live 2026-12-21 03:05:
+DESIGNER fs_write `timeout` 130,025 ms. After: same replay 1,768 ms / 789 ms, created. `test/checkpoint-media-exclude.test.js` 12 OK on the fix,
+4 FAIL on the old store.
+
 ## Verdict
 
-Source fixed in ~/starnet-next. Live only after a sidecar restart (owner's yes). The first snapshot per agent after the restart pays one gc +
-re-init of the old oversized repo (old restore points for agent/webdesigner are replaced by one media-free baseline; none of them were
-usable - every recent add failed). Close as fixed once a live fs_write by DESIGNER is seen completing with a `checkpoint.created`.
+LIVE-verified 2026-12-21 after the owner-approved restart (sidecar 19294, cwd ~/starnet-next, started after 196e1d034), through the real
+fs.write path `POST /api/autonomy/write` ($0, no model call): webdesigner first write 4,735 ms (log: `shadow repo for webdesigner over ceiling
+(890429821B) -> re-init -> 15314888B`), second 190 ms; agent first write 17,127 ms (`4048775246B -> re-init -> 2209076B`), second 280 ms.
+Every response carried a snapshot id. ~4.7 GB of shadow history freed. Probe files: `drafts/checkpoint-probe-20261221.md` in both workspaces.
