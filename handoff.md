@@ -16,8 +16,8 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 - **Station (read-only checks):** health ok, `.spend-pending` 0, ARMED, OmniRoute client key matches env (HTTP 200).
   Anthropic key VALID (free GET /v1/models 200), Gemini key valid; the blocker is Anthropic CREDIT. Chain `ebc4f07d`
   enabled, next Mon 12-21 03:00 PST, cap $5, `unattendedGrants` EMPTY (re-tick needed). Not paused (owner's call).
-- **Etsy (read-only API):** 5 active listings, 13 tags each, 1 video each. Alt text missing on the 3 new packs (and 1 of
-  4 memorial photos). Quinceañera and Sweet 16 already exceed the "5-10 photos" house rule (Etsy allows 20). Only ZIP
+- **Etsy (read-only API):** 5 active listings, 13 tags each, 1 video each. Alt text is DONE on all 39 photos across the
+  4 pack listings (Dec 20). Quinceañera and Sweet 16 already exceed the "5-10 photos" house rule (Etsy allows 20). Only ZIP
   wording is the deliberate "No ZIP files and no unzipping." Quinceañera video checked: courtyard, no wedding scene, no
   captions in frames every 2 s. Sweet 16 photos 10 and 11 are near-identical party-screen shots (likely the look-alike).
   Sweet 16 mockups show AI-made people while the AI note names only backgrounds — disclosure gap (etsy-rules L73;
@@ -253,8 +253,11 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
   Keepsakes and Memorial Designs"; no KJV, verses or watercolor), banner v5 + icon v4, master images (garden `f961bb96` / 4K `98f074fa`;
   peony "Eternal Love" `ed347807` / 4K `85c562e9`), all 20 slideshow backgrounds with job IDs (set 1 seasons, set 2 owner bouquets,
   set 3 remembrance flowers), the house style `webdesigner/styles/litedesignz-garden-of-memories.md` (active, main), Higgsfield credits
-  (82 used, 840 left — owner's figures), rules, and the briefs in `docs/litedesignz/`. Etsy upload is blocked by a sign-in error: the
+  (82 used — credit figure from November; owner's figures), rules, and the briefs in `docs/litedesignz/`. Etsy upload is blocked by a sign-in error: the
   owner uploads by phone. Digital downloads first; slideshows vs downloads undecided.
+  - The Dec 20-21 Graduation brief was a **StarNet pipeline test only** (NIGHT4CHRIST → SCOUT → DESIGNER → QC_EDITOR, QC returned PASS). It is
+    NOT a real listing: no images generated, nothing published. The real Graduation and Engagement packs are being made **outside StarNet**
+    (by Claude Duet / owner) with new flowers, not via Higgsfield.
 - **Flagship note in the dossiers (2026-11-28, through StarNet's routes):** DESIGNER, PUBLISHER, SCOUT `context` got the note
   (`POST /api/save` 5763 -> 5764, then full-roster `POST /api/roster` count 10; integrity CONSISTENT). **NIGHT4CHRIST held back** — any
   dossier edit changes its grant digest and Monday's chain would lose `orchestrator`; it gets the style default via `styles/index.md`.

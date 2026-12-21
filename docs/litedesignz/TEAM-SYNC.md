@@ -38,14 +38,14 @@ YouTube Shorts / reels. Its routines stay OFF until the owner starts that work.
   (5 flower kinds per background, e.g. quinceañera); calm open centre for a photo; no text in the art.
 - **AI note on every listing** in the description, e.g. "The backgrounds were made with help from AI image tools and
   chosen and checked by LiteDesignz." Owner ticks the AI / "designed by" box in the Etsy form if it shows one.
-- **Alt text on every photo**, 13 tags (20 characters or less each), title 140 or less, 5-10 photos.
+- **Alt text on every photo — DONE** (all 39 photos across the 4 pack listings, Dec 20); 13 tags (20 characters or less each), title 140 or less, 5-10 photos.
 - **Publish is the owner's one tap.** Every helper stops at a checked draft.
 
 How to add a listing: `docs/litedesignz/ADD-A-LISTING.md` (Claude Code skill `etsy-add-listing`; PUBLISHER's
 StarNet skill "Etsy draft listings (API)"). Check any listing read-only: `python3 -I ~/starnet/scripts/etsy_draft.py verify <id>`.
 
 ## Gaps found 2026-12-15 by `etsy_draft.py verify` (read-only; fix in the browser, Duet's job)
-- Alt text missing on photos of all 5 listings.
+- Alt text: **DONE** (all 39 photos across the 4 pack listings, Dec 20).
 - Memorial backgrounds 4635920575 has 4 photos (aim 5-10) and its description still says the set is for weddings,
   sweet sixteens etc. — now that each occasion has its own pack, make it memorial only.
 - Custom video 4634585355: its instant download is a PNG instruction sheet; a PDF is the shop standard.
