@@ -22,6 +22,27 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 - **Next session:** shop LOGO — brief `docs/handoffs/2026-12-21-next-session-shop-logo.md`. Other open items: owner ticks Etsy's AI
   box on 4645616402 if shown; next sign sets (Retirement / Bridal shower); weekly chain prompt could adopt the workflow (re-grant needed).
 
+### 2026-12-21 evening — logo work finished locally; DESIGNER got a brand system + self-checking layout (nothing live changed)
+- **Logo concepts (free session):** all 9 files were ALREADY in MY WORK → DELIVERABLES (run logo-deliverables-20261221, kept; checked once
+  through the real page: 9 cards, every file HTTP 200 and byte-equal to disk). Not re-registered (would duplicate). Review: not shippable —
+  concept 1 clipped wordmark, concept 2 wordmark collides with the photo, concept 3 (the "final" exports) has a stray blob over the
+  tagline; all use Cormorant/pale gold, not the live brand.
+- **NEW `scripts/litedesignz_brandmarks.py`** ($0, owner's paid flower layers): shop icon A (LD monogram + roses), B (script name + roses),
+  C (drawn laurel crest + script L) + 3360x840 banner, 500/1000 exports + 48 px proofs, and a design GATE per option (text inside safe
+  zone/round crop, no collisions, text clear of flowers AND drawn decoration <=2%, contrast >= 4.5:1). Result: 4/4 PASS (old concepts:
+  3/3 visibly defective). The gate caught real faults (B wordmark on flowers; white on light caramel 2.9:1) and one gap of its own
+  (drawn dots invisible to it) that was fixed.
+- **DESIGNER style library:** `W/webdesigner/styles/litedesignz-wedding-stationery.md` (+ index row; copy in docs/litedesignz/): palette,
+  fonts, rules, the two tools, the gate. **DESIGNER ran it end-to-end itself** (codex, run dfb8126b, 12/12 tools, $0): built the set into
+  `W/webdesigner/outbox/litedesignz/brandmarks-designer-20261221/`, analysed the images, wrote RECOMMENDATION.md (C crest; runner-up A).
+  Files registered in Central Outbox (manifest, 15 entries).
+- **Blocked by rule (not by a bug):** DELIVERABLES cards come only from the deliverable store (token route `POST /api/deliverables/register`
+  or the Workshop keep lifecycle) and Workshop builds; an agent's `deliverable_note` from `/api/run` lands only in runs.jsonl. The owner
+  forbade Claude handling the token, so the new brand marks are NOT in DELIVERABLES — owner can register from the page, or a Workshop build.
+- **Finding for the live sign bundle 4645616402:** its "CLASS OF 2027" pills are white on caramel #B98F62 = 2.9:1 (below 4.5). Fix = deep
+  caramel #8B633E (4.9:1); needs a rebuild + the owner's yes to replace the live listing's assets.
+- Next: owner picks the icon (A or C) + banner; the Etsy logo method is still unresearched (token has no shops_w) — see the logo brief.
+
 ## CURRENT STATE (updated 2026-12-21 — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
