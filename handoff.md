@@ -6,6 +6,25 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-15 — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
+### 2026-12-21 midday PST — FIRST REAL ETSY DRAFT made by the agents: 4645616402 (Graduation Party Sign Bundle, $8.99)
+- **Etsy (live, owner-authorised one draft):** shop LiteDesignz 68905930 read (7 active, 0 drafts before). Draft **4645616402**
+  created by PUBLISHER (codex run) through `etsy_draft.py`; independently read back: state draft, type download, taxonomy 1334
+  (Party Decor > Banners & Signs), $8.99, title/description/13 tags equal the spec, 5 images 2400x1800 with alt text, 5 PDFs
+  (sizes equal the local files). 7 active listings unchanged. Editor: https://www.etsy.com/your/shops/me/listing-editor/edit/4645616402
+- **Correction:** Graduation and Engagement slideshow packs were ALREADY live (4645449197, 4645407149) — my earlier "Graduation is next"
+  was stale (TEAM-SYNC table 12-15). Inventory tool now prevents this.
+- **Agents ran for real, $0 (codex):** SCOUT (10 tools, GO WITH CHANGES), HARVEST (5, $8.99, collection plan), STORYWRITER (10, final
+  7-sign spec), COPYWRITER (5, listing JSON; one 21-char tag fixed), QC_EDITOR (17 incl. image analysis, codex override; its FAIL
+  overruled in writing: it misread "5 files"; 2 valid notes fixed), PUBLISHER (7, draft + verify). Handoff files under each
+  agent's `litedesignz/handoff/`. DESIGNER's step = the `litedesignz_signs.py` tool, run by Claude Code (not an agent run).
+- **New/changed (tested):** `litedesignz_signs.py`, `litedesignz_inventory.py` (+ hooked into `etsy_sync.py`), `litedesignz_agent.mjs`,
+  `etsy_draft.py` (retries 429/GET-5xx, duplicate guard + ledger `W/.etsy-drafts.jsonl`, `update`, `resume`; all tested live on the
+  draft: 2nd create refused, update read back equal, resume 5/5, active listing refused). Offline test 14/14 PASS.
+  Outbox manifest got 11 entries (not checked in the UI). Live slideshow listings use taxonomy 12486 "Social Media Templates" (owner may change).
+- **Next 3:** (1) owner looks at draft 4645616402 by eye, ticks nothing AI-related (no AI used), taps Publish if happy. (2) next sign
+  spec: Retirement (new occasion) or Bridal shower → same pipeline. (3) teach the weekly chain this workflow (prompt edit drops the
+  grant → owner re-grants) or keep running it on demand.
+
 ### 2026-12-21 late morning PST — restart done, fix LIVE; LiteDesignz pack pipeline built ($0)
 - **Restart (owner-approved in the brief):** sidecar **19294**, launcher 19271, cwd `~/starnet-next`, clean env (0 LD_PRELOAD/CLAUDE),
   ARMED, `.spend-pending` 0, chain `["openai/gpt-4o"]` saved. `196e1d034` (media-free snapshots + openai/ fallback direct) is live.

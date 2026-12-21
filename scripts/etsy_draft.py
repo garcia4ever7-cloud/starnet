@@ -21,6 +21,10 @@ Usage (python3 -I scripts/etsy_draft.py ...):
   status                                read-only: refresh if due, who am I, shop, draft count
   draft SPEC.json [--dry-run]           create ONE draft listing, upload its images and digital files
   verify LISTING_ID [SPEC.json]         read-only: check a draft/listing on Etsy against the house rules and the spec
+  update LISTING_ID SPEC.json           DRAFTS only: set title, description, tags from the spec; read back (2026-12-21)
+  resume LISTING_ID SPEC.json           DRAFTS only: upload the images/files a failed run did not finish (2026-12-21)
+  Duplicate guard (draft): refuses when any shop listing (active/draft/inactive/expired/sold out) has the same title,
+  or the same spec already made a draft (ledger W/.etsy-drafts.jsonl). --allow-duplicate overrides, on purpose only.
 House rules (LiteDesignz, 2026-12-15; checked before anything is sent): AI note in the description, alt text on every
 image, digital files are PDFs (no ZIPs) of 20 MB or less, tags 20 characters or less, title 140 or less.
 SPEC.json: {"title","description","price","tags":[..],"images":[path | {"path","alt_text"}],"files":[path],
@@ -81,6 +85,19 @@ def station_token():
 
 
 def http(method, url, headers=None, data=None, timeout=60):
+    """One call with safe retries: 429 (Etsy did not process it) on any method, 5xx only on GET. A POST/PATCH that
+    got a 5xx is NOT retried (Etsy may have made the listing) - the caller checks for a duplicate instead."""
+    for attempt in range(4):
+        code, body = _http_once(method, url, headers, data, timeout)
+        retry = code == 429 or (code >= 500 and method == "GET")
+        if not retry or attempt == 3:
+            return code, body
+        wait = min(30, 2 ** attempt * 2)
+        print("  Etsy HTTP %s on %s; retry %d in %ds" % (code, method, attempt + 1, wait), file=sys.stderr)
+        time.sleep(wait)
+
+
+def _http_once(method, url, headers=None, data=None, timeout=60):
     req = urllib.request.Request(url, method=method, headers=dict({"User-Agent": UA}, **(headers or {})), data=data)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -92,6 +109,8 @@ def http(method, url, headers=None, data=None, timeout=60):
             return e.code, json.loads(body)
         except ValueError:
             return e.code, {"error": body[:300]}
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+        return 599, {"error": "network: %s" % e}
 
 
 # ---------- token storage (StarNet saved keys) ----------
@@ -400,9 +419,132 @@ def cmd_verify(lid, spec_path=None):
         sys.exit(1)
 
 
-def cmd_draft(spec_path, dry=False):
+# ---------- duplicate guard + ledger (2026-12-21) ----------
+LEDGER = os.path.expanduser("~/.local/share/StarNet/workspaces/.etsy-drafts.jsonl")
+
+
+def norm_title(t):
+    return " ".join("".join(c.lower() if c.isalnum() else " " for c in (t or "")).split())
+
+
+def spec_hash(spec):
+    return hashlib.sha256(json.dumps({k: spec.get(k) for k in ("title", "description", "price", "tags")},
+                                     sort_keys=True).encode()).hexdigest()[:16]
+
+
+def shop_titles():
+    """Every listing in the shop a new one could duplicate: [(id, state, title)]."""
+    out = []
+    for st in ("active", "draft", "inactive", "expired", "sold_out"):
+        c, d = api("GET", "/shops/%d/listings?state=%s&limit=100" % (SHOP_ID, st))
+        if c != 200:
+            die("duplicate check could not read %s listings (HTTP %s) - nothing sent" % (st, c))
+        out += [(r["listing_id"], st, r.get("title", "")) for r in d.get("results") or []]
+    return out
+
+
+def duplicate_of(title, listings):
+    n = norm_title(title)
+    for lid, st, t in listings:
+        m = norm_title(t)
+        if m == n or (len(n) > 40 and m[:40] == n[:40]):
+            return lid, st, t
+    return None
+
+
+def ledger_rows():
+    try:
+        return [json.loads(l) for l in open(LEDGER) if l.strip()]
+    except FileNotFoundError:
+        return []
+
+
+def ledger_add(row):
+    os.makedirs(os.path.dirname(LEDGER), exist_ok=True)
+    with open(LEDGER, "a") as f:
+        f.write(json.dumps(dict(row, at=time.strftime("%Y-%m-%dT%H:%M:%S%z"))) + "\n")
+
+
+def draft_or_die(lid):
+    c, l = api("GET", "/listings/%s" % lid)
+    if c != 200:
+        die("getListing %s HTTP %s: %s" % (lid, c, l.get("error")))
+    if int(l.get("shop_id") or 0) != SHOP_ID:
+        die("listing %s is not in shop %s - refused" % (lid, SHOP_ID))
+    if l.get("state") != "draft":
+        die("listing %s is state=%r - this tool only changes DRAFTS; nothing sent" % (lid, l.get("state")))
+    return l
+
+
+def upload_assets(lid, images, files, start_img=1, start_file=1):
+    problems = []
+    for rank, img in enumerate(images, start_img):
+        fields = {"rank": rank}
+        if img.get("alt_text"):
+            fields["alt_text"] = img["alt_text"][:500]
+        body, ct = multipart(fields, {"image": os.path.expanduser(img["path"])})
+        c, r = api("POST", "/shops/%d/listings/%s/images" % (SHOP_ID, lid), body, {"Content-Type": ct})
+        print("  image %d %s: HTTP %s %s" % (rank, os.path.basename(img["path"]), c, r.get("listing_image_id") or r.get("error")))
+        if c not in (200, 201):
+            problems.append("image " + img["path"])
+    for rank, f in enumerate(files, start_file):
+        path = os.path.expanduser(f)
+        body, ct = multipart({"name": os.path.basename(path), "rank": rank}, {"file": path})
+        c, r = api("POST", "/shops/%d/listings/%s/files" % (SHOP_ID, lid), body, {"Content-Type": ct})
+        print("  file %d %s: HTTP %s %s" % (rank, os.path.basename(path), c, r.get("listing_file_id") or r.get("error")))
+        if c not in (200, 201):
+            problems.append("file " + f)
+    return problems
+
+
+def cmd_update(lid, spec_path):
+    """DRAFTS only: set title, description, tags from the spec (never state; price is untested here). Reads back."""
+    spec = json.load(open(spec_path))
+    build_payload(spec)
+    draft_or_die(lid)
+    form = {"title": spec["title"], "description": spec["description"], "tags": ",".join(spec.get("tags") or [])}
+    c, r = api("PATCH", "/shops/%d/listings/%s" % (SHOP_ID, lid), urllib.parse.urlencode(form).encode(),
+               {"Content-Type": "application/x-www-form-urlencoded"})
+    if c != 200:
+        die("updateListing HTTP %s: %s" % (c, r.get("error")))
+    c, back = api("GET", "/listings/%s" % lid)
+    ok = back.get("state") == "draft" and back.get("title") == spec["title"] and \
+        sorted(t.lower() for t in back.get("tags") or []) == sorted(t.lower() for t in spec.get("tags") or []) and \
+        (back.get("description") or "").strip() == spec["description"].strip()
+    print("Updated draft %s: state=%s, title/description/tags %s" % (lid, back.get("state"), "match the spec" if ok else "DIFFER"))
+    ledger_add({"op": "update", "listing_id": int(lid), "spec": os.path.abspath(spec_path), "spec_hash": spec_hash(spec), "ok": ok})
+    if not ok:
+        sys.exit(1)
+
+
+def cmd_resume(lid, spec_path):
+    """DRAFTS only: upload the images/files beyond what Etsy already holds (after a part-failed draft run)."""
+    spec = json.load(open(spec_path))
+    _, images, files = build_payload(spec)
+    draft_or_die(lid)
+    c, l = api("GET", "/listings/%s?includes=Images" % lid)
+    have_i = len(l.get("images") or [])
+    c2, fl = api("GET", "/shops/%d/listings/%s/files" % (SHOP_ID, lid))
+    have_f = len(fl.get("results") or []) if c2 == 200 else 0
+    print("Draft %s holds %d/%d images and %d/%d files" % (lid, have_i, len(images), have_f, len(files)))
+    problems = upload_assets(lid, images[have_i:], files[have_f:], have_i + 1, have_f + 1)
+    if problems:
+        die("still failing: %s" % problems)
+    print("resume: complete")
+
+
+def cmd_draft(spec_path, dry=False, allow_dup=False):
     spec = json.load(open(spec_path))
     form, images, files = build_payload(spec)
+    h = spec_hash(spec)
+    prior = [r for r in ledger_rows() if r.get("op") == "create" and r.get("spec_hash") == h]
+    if prior and not allow_dup:
+        die("this exact spec already made draft %s on %s - use `update` or `resume`, not a second draft" % (
+            prior[-1].get("listing_id"), prior[-1].get("at")))
+    dup = duplicate_of(spec["title"], shop_titles())
+    if dup and not allow_dup:
+        die("a listing with this title already exists: %s (%s) %r - nothing sent" % dup)
+    print("Duplicate check: no shop listing has this title; no earlier draft from this spec")
     print("Draft payload:", json.dumps({k: (v[:60] + "…" if len(v) > 60 else v) for k, v in form.items()}))
     print("Images: %d, digital files: %d" % (len(images), len(files)))
     if dry:
@@ -415,23 +557,8 @@ def cmd_draft(spec_path, dry=False):
     if l.get("state") != "draft":
         die("STOP: Etsy reports listing %s state=%r, not draft — check it on etsy.com now" % (lid, l.get("state")))
     print("Draft created: listing %s (state=draft)" % lid)
-    problems = []
-    for rank, img in enumerate(images, 1):
-        fields = {"rank": rank}
-        if img.get("alt_text"):
-            fields["alt_text"] = img["alt_text"][:500]
-        body, ct = multipart(fields, {"image": os.path.expanduser(img["path"])})
-        c, r = api("POST", "/shops/%d/listings/%s/images" % (SHOP_ID, lid), body, {"Content-Type": ct})
-        print("  image %d %s: HTTP %s %s" % (rank, os.path.basename(img["path"]), c, r.get("listing_image_id") or r.get("error")))
-        if c not in (200, 201):
-            problems.append("image " + img["path"])
-    for rank, f in enumerate(files, 1):
-        path = os.path.expanduser(f)
-        body, ct = multipart({"name": os.path.basename(path), "rank": rank}, {"file": path})
-        c, r = api("POST", "/shops/%d/listings/%s/files" % (SHOP_ID, lid), body, {"Content-Type": ct})
-        print("  file %d %s: HTTP %s %s" % (rank, os.path.basename(path), c, r.get("listing_file_id") or r.get("error")))
-        if c not in (200, 201):
-            problems.append("file " + f)
+    ledger_add({"op": "create", "listing_id": lid, "spec": os.path.abspath(spec_path), "spec_hash": h})
+    problems = upload_assets(lid, images, files)
     c, back = api("GET", "/listings/%s?includes=Images" % lid)
     if c == 200:
         print("Read back: state=%s title=%r price=%s tags=%d images=%d" % (
@@ -439,7 +566,8 @@ def cmd_draft(spec_path, dry=False):
             len(back.get("images") or [])))
     print("Open it on Etsy: https://www.etsy.com/your/shops/me/listing-editor/edit/%s" % lid)
     if problems:
-        die("draft %s made, but these uploads failed: %s" % (lid, problems))
+        die("draft %s made, but these uploads failed: %s - finish with: etsy_draft.py resume %s %s" % (
+            lid, problems, lid, spec_path))
 
 
 if __name__ == "__main__":
@@ -457,6 +585,10 @@ if __name__ == "__main__":
     elif a[0] == "verify" and len(a) > 1:
         cmd_verify(a[1], a[2] if len(a) > 2 else None)
     elif a[0] == "draft" and len(a) > 1:
-        cmd_draft(a[1], dry="--dry-run" in a)
+        cmd_draft(a[1], dry="--dry-run" in a, allow_dup="--allow-duplicate" in a)
+    elif a[0] == "update" and len(a) > 2:
+        cmd_update(a[1], a[2])
+    elif a[0] == "resume" and len(a) > 2:
+        cmd_resume(a[1], a[2])
     else:
         die("unknown command; see --help")

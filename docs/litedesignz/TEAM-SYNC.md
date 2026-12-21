@@ -79,6 +79,28 @@ StarNet skill "Etsy draft listings (API)"). Check any listing read-only: `python
   `python3 -I ~/starnet/scripts/test_litedesignz_pipeline.py`. Not checked by code: text in the art, AI look → QC_EDITOR by eye.
 - **Draft:** `etsy_draft.py draft <spec> ` only with the owner's yes (OAuth valid, scopes listings_w/listings_r/shops_r).
 
+## Product workflow v2 (2026-12-21) — idea to verified Etsy DRAFT, $0, agents do the work
+- **0 Inventory (no duplicates):** `scripts/litedesignz_inventory.py` (also runs after every 6-hourly `etsy_sync.py`) →
+  `etsy-shop/inventory.{md,json}` in 8 workspaces. Before making anything: `litedesignz_inventory.py check "<occasion>" "<type>"`
+  (exit 3 = already sold). Live 12-21: slideshow backgrounds × wedding, memorial, quinceañera, Sweet 16, graduation,
+  engagement; custom memorial video; printable signs × graduation (draft 4645616402).
+- **1 SCOUT** validates from `scout/litedesignz/market/*.json` (`litedesignz_market.py`) → `handoff/01-scout-validation.md`.
+- **2 HARVEST** decides GO/price/collection → `handoff/02-harvest-decision.md`.
+- **3 STORYWRITER** writes the product spec (the wording IS the product) → `handoff/03-spec-final.json`.
+- **4 DESIGNER's tool** `scripts/litedesignz_signs.py build SPEC --out W/webdesigner/outbox/litedesignz/<slug>` → 4 print PDFs
+  (8x10…18x24, 300 DPI, one sign per page) + print guide + 5 listing images with alt text. Backgrounds packs: `litedesignz_pack.py`.
+- **5 COPYWRITER** returns title/description/13 tags JSON; **6 QC_EDITOR** inspects files and images (verdict + findings);
+  a human/lead rules on any QC finding in writing.
+- **7 PUBLISHER** runs `inventory check` → `etsy_draft.py draft SPEC --dry-run` → `draft SPEC` (ONCE) → `verify ID SPEC`.
+  The tool refuses a second draft of the same spec or any title already in the shop; `update ID SPEC` (drafts only) and
+  `resume ID SPEC` (finish failed uploads) recover. It cannot publish. The owner taps Publish.
+- Run any agent step for real: `node scripts/litedesignz_agent.mjs <agent> PROMPT OUTDIR [--provider codex --model gpt-6-luna]`
+  (isTask + roster system; $0.01 watchdog; Codex runs book $0). Signs are a typography product: "no text in the art"
+  governs the photo backgrounds (SCOUT/HARVEST 12-21).
+- **Next products (data `scout/litedesignz/market/new-categories/`):** Retirement party signs (12,384 listings, median $9.52,
+  new occasion), Bridal shower signs ($11, pairs with the wedding pack), Sweet 16 / Quinceañera signs (pair with live packs).
+  Each is one new spec for `litedesignz_signs.py`.
+
 ## Next work
 1. Owner: add Anthropic credit (or choose a model plan), re-grant the chain.
 2. Duet: alt text on all 5 listings; memorial pack to 5+ photos and memorial-only text; custom video download as PDF.

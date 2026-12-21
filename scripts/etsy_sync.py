@@ -179,5 +179,20 @@ def main(quiet=False):
         sys.exit("etsy_sync: %s (previous snapshot left unchanged)" % e)
 
 
+def refresh_inventory(quiet=False):
+    """2026-12-21: keep the occasion x type inventory (scripts/litedesignz_inventory.py) as fresh as this sync. Read-only;
+    a failure here never fails the listing sync."""
+    try:
+        import subprocess
+        r = subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "litedesignz_inventory.py")],
+                           capture_output=True, text=True, timeout=300)
+        if not quiet:
+            print("inventory:", "ok" if r.returncode == 0 else "FAILED %s" % (r.stderr or r.stdout)[-200:])
+    except Exception as e:  # noqa: BLE001
+        if not quiet:
+            print("inventory: skipped (%s)" % e)
+
+
 if __name__ == "__main__":
     main(quiet="--quiet" in sys.argv)
+    refresh_inventory(quiet="--quiet" in sys.argv)

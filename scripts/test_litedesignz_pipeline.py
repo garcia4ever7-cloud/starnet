@@ -64,5 +64,31 @@ with tempfile.TemporaryDirectory() as t:
     ok(len(rows) == 59 and len({r["prompt"] for r in rows}) == 59 and all(len(set(r["flowers"])) == 5 for r in rows)
        and all("no text" in r["prompt"] for r in rows), "prompt pack: 59 unique, 5 distinct flowers, no text")
 
+# ---- 2026-12-21: sign bundle, inventory classifier, Etsy duplicate guard (all offline) ----
+import json as _j
+import litedesignz_signs as G  # noqa: E402
+import litedesignz_inventory as I  # noqa: E402
+import etsy_draft as ED  # noqa: E402
+with tempfile.TemporaryDirectory() as t:
+    spec = {"slug": "t", "product_name": "T", "occasion": "Retirement", "year": "2027", "year_line": "Happy Retirement",
+            "colorway": {"foil": "rose"}, "signs": [{"id": "a", "script": "Welcome", "line": "TO THE PARTY", "emblem": "wreath"},
+                                                    {"id": "b", "script": "Cards", "line": "THANK YOU", "emblem": "none"}]}
+    sp = os.path.join(t, "s.json"); _j.dump(spec, open(sp, "w"))
+    rep = G.build(sp, t, ["8x10"])
+    b = open(rep["pdfs"][0]["path"], "rb").read()
+    ok(rep["pdfs"][0]["pages"] == 2 and rep["pdfs"][0]["px"] == [2400, 3000] and b"/MediaBox [0 0 576.00 720.00]" in b,
+       "sign PDF: one page per sign, 2400x3000 px, MediaBox exactly 8x10 in")
+    im = Image.open(rep["proofs"][0]).convert("L")
+    top = next(y for y in range(im.height) if min(im.crop((int(im.width * .1), y, int(im.width * .9), y + 1)).getdata()) < 200
+               and y > im.height * .09)
+    ok(im.height * .12 < top < im.height * .45, "sign content is optically centred, not top-heavy (first ink at %d of %d)" % (top, im.height))
+    ok(len(rep["listing"]) == 5 and all(x["alt_text"] for x in rep["listing"]), "5 listing images, each with alt text")
+ok(I.classify("Sweet 16 Slideshow Backgrounds, 59 Floral", I.OCCASIONS, "") == "sweet 16" and
+   I.classify("Custom Memorial Slideshow Video, Funeral Tribute", I.TYPES, "") == "custom-video" and
+   I.classify("Graduation Party Sign Bundle", I.TYPES, "") == "printable-signs", "inventory classifies occasion and type")
+L = [(1, "active", "Graduation Slideshow Backgrounds, 59 Floral Garden Video Templates, Light Pastel")]
+ok(ED.duplicate_of("GRADUATION slideshow backgrounds; 59 floral garden video templates, light pastel", L) and
+   not ED.duplicate_of("Graduation Party Sign Bundle, Class of 2027", L), "Etsy title guard: reworded copy caught, new product passes")
+
 print("RESULT:", "PASS" if not fails else "FAIL (%d)" % len(fails))
 sys.exit(1 if fails else 0)
