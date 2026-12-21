@@ -1,0 +1,175 @@
+{
+  "name": "StarNet Agent Model Configuration Snapshot",
+  "description": "Sanitized configuration of StarNet agent model assignments and fallback chain. Contains NO API keys, OAuth tokens, or credentials.",
+  "version": 1,
+  "created": "2026-12-21",
+  "source": "Live StarNet runtime (workspaces/agent.roster.json + workspaces/fallback.json)",
+  "note": "This file is a sanitized snapshot for version control. It contains NO secrets. To restore, apply these assignments through StarNet's own routes (POST /api/roster and POST /api/fallback/chain) — never hand-edit the live files.",
+  "fallbackChain": {
+    "models": ["openai/gpt-4o"],
+    "version": 1,
+    "description": "Automatic fallback for all agents when their primary provider hits an eligible error (usage limit, auth, billing, rate_limit, overloaded). Routes through OpenRouter."
+  },
+  "agents": [
+    {
+      "agentId": "agent",
+      "name": "NIGHT4CHRIST",
+      "provider": "anthropic",
+      "model": "claude-fable-5-2",
+      "approvalMode": "full",
+      "executionProfile": "station-gear",
+      "reasoningEffort": "high",
+      "skills": [
+        "etsy-pipeline-handoff-via-airtable",
+        "handle-model-provider-failures-gracefully"
+      ],
+      "role": "Commander — runs the Etsy team and routes Studio work"
+    },
+    {
+      "agentId": "webdesigner",
+      "name": "DESIGNER",
+      "provider": "anthropic",
+      "model": "claude-fable-5-2",
+      "approvalMode": "full",
+      "executionProfile": "trusted-project",
+      "reasoningEffort": "medium",
+      "skills": [
+        "creative-ideation",
+        "file-curation",
+        "humanizer",
+        "etsy-pipeline-handoff-via-airtable",
+        "judgment-rubrics"
+      ],
+      "role": "Product maker — designs and builds print-ready files"
+    },
+    {
+      "agentId": "publisher",
+      "name": "PUBLISHER",
+      "provider": "anthropic",
+      "model": "claude-fable-5-2",
+      "approvalMode": "full",
+      "executionProfile": "trusted-project",
+      "reasoningEffort": "medium",
+      "skills": [
+        "content-calendar",
+        "humanizer",
+        "etsy-pipeline-handoff-via-airtable",
+        "judgment-rubrics"
+      ],
+      "role": "Listing drafts — writes Etsy listing packets (drafts only)"
+    },
+    {
+      "agentId": "qceditor",
+      "name": "QC_EDITOR",
+      "provider": "anthropic",
+      "model": "claude-fable-5-2",
+      "approvalMode": "full",
+      "executionProfile": "station-gear",
+      "reasoningEffort": "medium",
+      "skills": [
+        "judgment-rubrics"
+      ],
+      "role": "Quality control — independently verifies video/output quality"
+    },
+    {
+      "agentId": "scout",
+      "name": "SCOUT",
+      "provider": "codex",
+      "model": "gpt-6-luna",
+      "approvalMode": "full",
+      "executionProfile": "trusted-project",
+      "reasoningEffort": "high",
+      "skills": [
+        "feed-watch",
+        "etsy-pipeline-handoff-via-airtable",
+        "run-etsy-niche-sweeps-via-apify-into-airtable",
+        "research-etsy-competitor-pricing-for-digital-products",
+        "handle-model-provider-failures-gracefully",
+        "no-announcement-loop-guardrail",
+        "judgment-rubrics"
+      ],
+      "role": "Research — Etsy niche research and Airtable records"
+    },
+    {
+      "agentId": "harvest",
+      "name": "HARVEST",
+      "provider": "codex",
+      "model": "gpt-6-luna",
+      "approvalMode": "full",
+      "executionProfile": "trusted-project",
+      "reasoningEffort": "medium",
+      "skills": [
+        "opportunity-scan",
+        "web-research",
+        "price-watch",
+        "pitch-deck",
+        "lead-scouting",
+        "judgment-rubrics"
+      ],
+      "role": "Income-opportunity hunting outside Etsy"
+    },
+    {
+      "agentId": "storywriter",
+      "name": "STORYWRITER",
+      "provider": "codex",
+      "model": "gpt-6-luna",
+      "approvalMode": "full",
+      "executionProfile": "station-gear",
+      "reasoningEffort": "medium",
+      "skills": [
+        "judgment-rubrics"
+      ],
+      "role": "Studio — Christian narratives, scripts, and Scripture research"
+    },
+    {
+      "agentId": "director",
+      "name": "DIRECTOR",
+      "provider": "codex",
+      "model": "gpt-6-luna",
+      "approvalMode": "full",
+      "executionProfile": "station-gear",
+      "reasoningEffort": "medium",
+      "skills": [
+        "judgment-rubrics"
+      ],
+      "role": "Studio — cinematic language, storyboards, visual style"
+    },
+    {
+      "agentId": "producer",
+      "name": "PRODUCER",
+      "provider": "codex",
+      "model": "gpt-6-luna",
+      "approvalMode": "ask",
+      "executionProfile": "station-gear",
+      "reasoningEffort": "high",
+      "skills": [
+        "judgment-rubrics"
+      ],
+      "role": "Studio — video generation and production jobs (ask mode)"
+    },
+    {
+      "agentId": "copywriter",
+      "name": "COPYWRITER",
+      "provider": "codex",
+      "model": "gpt-6-luna",
+      "approvalMode": "ask",
+      "executionProfile": "trusted-project",
+      "reasoningEffort": "medium",
+      "skills": [
+        "landing-copy",
+        "ad-copy-testing",
+        "email-sequence"
+      ],
+      "role": "Studio — words that sell (ask mode)"
+    }
+  ],
+  "modelSplit": {
+    "anthropic_claude_fable_5_2": ["agent", "webdesigner", "publisher", "qceditor"],
+    "codex_gpt_6_luna": ["scout", "harvest", "storywriter", "director", "producer", "copywriter"]
+  },
+  "providerNotes": {
+    "anthropic": "Direct Anthropic API via OPENAI_API_KEY in ~/.config/starnet/env",
+    "codex": "ChatGPT Codex OAuth (ChatGPT subscription, no API key). Authenticated via /api/auth/codex/start device-code flow. Tokens stored in workspaces/codex/tokens.json (NOT version controlled).",
+    "openrouter_fallback": "openai/gpt-4o routes through OpenRouter for fallback when codex hits usage limits or errors"
+  }
+}
