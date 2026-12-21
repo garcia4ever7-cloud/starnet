@@ -16,7 +16,7 @@ foil border. Everything is drawn: no stock art, no AI images, so the listing's A
 """
 import io, json, math, os, random, sys, time
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -299,8 +299,10 @@ def print_guide(spec, out, sizes):
                        "little; order one proof first for a big print."),
             ("Personal use", "Print as many copies as you like for your own event. Please do not resell or share the "
                              "files."),
-            ("About the design", "Every sign was designed and drawn by LiteDesignz. No AI image tools were used."),
+            ("About the design", spec.get("ai_note", "Every sign was designed and drawn by LiteDesignz. No AI image tools were used.")),
             ("Questions", "Message LiteDesignz on Etsy. We answer within a day.")]
+    ov = spec.get("guide_overrides", {})          # per-product truths (e.g. no border, no gold) replace the v1 wording
+    rows = [(h1, ov.get(h1, body)) for h1, body in rows]
     for h1, body in rows:
         d.text((mx, y), h1, font=B.font("serif-bold", 46), fill=B.CHARCOAL)
         y = B.paragraph(d, mx, y + 68, body, B.font("serif", 38), B.TAUPE, pw - 2 * mx) + 34
@@ -310,7 +312,7 @@ def print_guide(spec, out, sizes):
     return {"path": path, "bytes": size, "pages": 1, "px": list(B.PAGE_SIZE)}
 
 
-def listing_images(spec, proofs, out, sizes):
+def listing_images(spec, proofs, out, sizes, render=None):
     L = os.path.join(out, "listing")
     cw, ch = B.LISTING_SIZE
     ims = [Image.open(p).convert("RGB") for p in proofs]
@@ -354,7 +356,7 @@ def listing_images(spec, proofs, out, sizes):
                 "All %d signs in the bundle side by side: %s." % (n, ", ".join(s["script"] for s in spec["signs"]))))
     # 03 detail: one sign large + crop of the foil
     c = B.new_canvas(); d = ImageDraw.Draw(c)
-    big = render_sign(spec["signs"][0], spec, (1500, 2000), seed=0)
+    big = (render or render_sign)(spec["signs"][0], spec, (1500, 2000), seed=0)
     sign_card(c, big.resize((1170, 1560)), 160, 120, 1560)
     # crop around the emblem/headline: find the drawn content inside the inner border (pixels that differ from paper)
     a = np.asarray(big.convert("L"), dtype=np.int16)
@@ -362,15 +364,18 @@ def listing_images(spec, proofs, out, sizes):
     rows = np.where((np.abs(inner - np.median(inner)) > 25).sum(1) > 3)[0]
     top = int(0.08 * a.shape[0]) + (int(rows[0]) if len(rows) else 0)
     cy0 = max(0, top - 60); cx0 = (big.width - 1000) // 2
+    if spec.get("detail_center") is not None:            # garden style: crop on the lettering panel, not the first flowers
+        cy0 = int(float(spec["detail_center"]) * big.height) - 390
     crop = big.crop((cx0, cy0, cx0 + 1000, cy0 + 600)).resize((900, 540), Image.LANCZOS)   # wreath only, above the script
     d.rectangle([1420 - 12, 380 - 12, 2320 + 12, 920 + 12], fill=B.WHITE)
     c.paste(crop, (1420, 380))
-    B.center_text(d, 1870, 1080, "Drawn laurel and metallic-look gold", B.font("display", 54), B.CHARCOAL)
-    B.paragraph(d, 1440, 1180, "Every leaf, line and letter is drawn in the LiteDesignz style and printed at 300 DPI "
-                "so it stays crisp from 8 × 10 up to 18 × 24.", B.font("serif", 40), B.TAUPE, 860, align="c")
+    cap = spec.get("detail_caption", ["Drawn laurel and metallic-look gold", "Every leaf, line and letter is drawn in the "
+                                     "LiteDesignz style and printed at 300 DPI so it stays crisp from 8 × 10 up to 18 × 24."])
+    B.center_text(d, 1870, 1080, cap[0], B.font("display", 54), B.CHARCOAL)
+    B.paragraph(d, 1440, 1180, cap[1], B.font("serif", 40), B.TAUPE, 860, align="c")
     res.append((B.save_jpeg(c, os.path.join(L, "03-detail.jpg")),
-                "A close look at the %s sign: a drawn laurel wreath and lettering in a metallic-look gold on ivory." %
-                spec["signs"][0]["script"]))
+                spec.get("detail_alt", "A close look at the %s sign: a drawn laurel wreath and lettering in a metallic-look gold on ivory." %
+                spec["signs"][0]["script"])))
     # 04 sizes
     c = B.new_canvas(); d = ImageDraw.Draw(c)
     B.center_text(d, cw / 2, 60, "%d sizes, ready to print" % len(sizes), B.font("display", 84), B.CHARCOAL)
@@ -411,10 +416,185 @@ def listing_images(spec, proofs, out, sizes):
     return [{"path": p, "alt_text": t} for p, t in res]
 
 
+
+
+# =====================================================================================================================
+# v2 "garden" style (2026-12-21) — the LiteDesignz wedding listing's language: cocoa script, Playfair serif, tracked
+# Montserrat capitals, caramel pill badge, frosted cream panel, photoreal floral art layer (transparent PNG per sign).
+# Fonts: OFL, ~/.local/share/fonts/litedesignz (Playfair Display, Montserrat, Great Vibes; licences beside them).
+# =====================================================================================================================
+FONT_DIR = os.path.expanduser("~/.local/share/fonts/litedesignz")
+COCOA, TAUPE2, CARAMEL, CHAMPAGNE, IVORY2 = (74, 58, 49), (128, 110, 98), (185, 143, 98), (226, 208, 180), (251, 246, 239)
+_gf = {}
+
+
+def gfont(kind, size):
+    key = (kind, int(size))
+    if key not in _gf:
+        name = {"script": "GreatVibes-Regular.ttf", "serif": "PlayfairDisplay.ttf", "serif-italic": "PlayfairDisplay-Italic.ttf",
+                "sans": "Montserrat.ttf"}[kind]
+        f = ImageFont.truetype(os.path.join(FONT_DIR, name), int(size))
+        if kind == "sans":
+            try:
+                f.set_variation_by_axes([500])      # Montserrat Medium for tracked capitals
+            except Exception:  # noqa: BLE001
+                pass
+        _gf[key] = f
+    return _gf[key]
+
+
+def _fit(draw, kind, text, max_w, start, track=0):
+    size = start
+    while size > 16:
+        f = gfont(kind, size)
+        if B.text_w(draw, text, f, track) <= max_w:
+            return f
+        size = int(size * 0.95)
+    return gfont(kind, size)
+
+
+def _art_layer(path, size):
+    if not path or not os.path.exists(path):
+        return None
+    art = Image.open(path).convert("RGBA")
+    return B.fit_cover(art, size) if art.size != size else art
+
+
+def render_sign_garden(sign, spec, size_px, seed=0, art_path=None, watermark=None):
+    w, h = size_px
+    u = w / 100.0
+    canvas = paper((w, h), spec.get("colorway", {}).get("paper", list(IVORY2)), seed=seed + 3).convert("RGBA")
+    art = _art_layer(art_path, (w, h))
+    if art is not None:
+        canvas.alpha_composite(art)
+    d = ImageDraw.Draw(canvas)
+    cx = w / 2
+    pw = int(w * 0.70)
+    inner = pw * 0.87
+    lsf = gfont("sans", 2.9 * u); track = int(0.8 * u)
+    lines, cur = [], ""
+    for wd in sign.get("line", "").split():
+        t = (cur + " " + wd).strip()
+        if B.text_w(d, t, lsf, track) <= inner or not cur:
+            cur = t
+        else:
+            lines.append(cur); cur = wd
+    if cur:
+        lines.append(cur)
+    if len(lines) == 2:   # balance a two-line break (no one-word second line): split where the widths are closest
+        ws = sign.get("line", "").split()
+        lines = min(([" ".join(ws[:k]), " ".join(ws[k:])] for k in range(1, len(ws))),
+                    key=lambda pr: (max(B.text_w(d, x, lsf, track) for x in pr) > inner,
+                                    abs(B.text_w(d, pr[0], lsf, track) - B.text_w(d, pr[1], lsf, track))))
+    sf = _fit(d, "script", sign["script"], inner, int(21 * u))
+    sb = d.textbbox((0, 0), sign["script"], font=sf)
+    script_h = sb[3] - sb[1]
+    pill_txt = (spec.get("pill") or spec.get("year_line") or "").upper()
+    pf = gfont("sans", 2.4 * u); ptrack = int(0.6 * u)
+    sub = sign.get("sub_italic", spec.get("sub_italic", ""))
+    subf = gfont("serif-italic", 5.0 * u)
+    parts_h = (3.6 * u + 3.4 * u if pill_txt else 0) + script_h + 3.2 * u + len(lines) * 2.9 * u * 1.7 \
+        + (2.8 * u + 5.0 * u * 1.2 if sub else 0)
+    # the panel fits its content (no empty lower half) and is centred where this sign's art leaves room
+    ph = int(max(parts_h + 16 * u, h * 0.36))   # a sign-sized panel even for short wording
+    centre = float(sign.get("panel_center", spec.get("panel_center", 0.5)))
+    px0 = (w - pw) // 2
+    py0 = int(min(max(centre * h - ph / 2, 6 * u), h - ph - 6 * u))
+    sh = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(sh).rounded_rectangle([px0, py0 + int(1.2 * u), px0 + pw, py0 + ph + int(1.2 * u)], radius=int(3 * u), fill=60)
+    canvas.paste((150, 125, 105), (0, 0), sh.filter(ImageFilter.GaussianBlur(2.5 * u)))
+    panel = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(panel).rounded_rectangle([px0, py0, px0 + pw, py0 + ph], radius=int(3 * u), fill=(252, 248, 242, 234))
+    canvas.alpha_composite(panel)
+    d = ImageDraw.Draw(canvas)
+    d.rounded_rectangle([px0 + int(1.4 * u), py0 + int(1.4 * u), px0 + pw - int(1.4 * u), py0 + ph - int(1.4 * u)],
+                        radius=int(2.4 * u), outline=CHAMPAGNE, width=max(2, int(0.18 * u)))
+    y = py0 + (ph - parts_h) / 2 + 0.6 * u
+    if pill_txt:        # caramel pill badge, white tracked capitals (the wedding listing's badge)
+        tw_ = B.text_w(d, pill_txt, pf, ptrack)
+        d.rounded_rectangle([cx - tw_ / 2 - 2.8 * u, y - 1.0 * u, cx + tw_ / 2 + 2.8 * u, y + 3.7 * u], radius=int(2.4 * u), fill=CARAMEL)
+        B.center_text(d, cx, y - 0.05 * u, pill_txt, pf, (255, 255, 255), ptrack)
+        y += 3.6 * u + 3.4 * u
+    d.text((cx, y - sb[1]), sign["script"], font=sf, fill=COCOA, anchor="ma")
+    y += script_h + 3.2 * u
+    for ln in lines:
+        B.center_text(d, cx, y, ln, lsf, TAUPE2, track)
+        y += 2.9 * u * 1.7
+    if sub:
+        y += 0.4 * u
+        d.line([(cx - 7 * u, y), (cx - 1.2 * u, y)], fill=CHAMPAGNE, width=max(2, int(.16 * u)))
+        d.line([(cx + 1.2 * u, y), (cx + 7 * u, y)], fill=CHAMPAGNE, width=max(2, int(.16 * u)))
+        d.ellipse([cx - .5 * u, y - .5 * u, cx + .5 * u, y + .5 * u], fill=CARAMEL)
+        y += 2.4 * u
+        d.text((cx, y), sub, font=subf, fill=COCOA, anchor="ma")
+    if watermark:
+        B.center_text(d, cx, h - 3.2 * u, watermark.upper(), gfont("sans", 1.6 * u), (190, 60, 60), int(.3 * u))
+    return canvas.convert("RGB")
+
+
+def use_wedding_type():
+    """Listing images in the wedding listing's type: Playfair headings, Montserrat body/labels, Great Vibes script, caramel."""
+    B._FONT_DIRS.insert(0, FONT_DIR)
+    B._FONTS.update({"display": ["PlayfairDisplay.ttf"], "serif": ["Montserrat.ttf"], "serif-bold": ["PlayfairDisplay.ttf"],
+                     "label": ["Montserrat.ttf"], "script": ["GreatVibes-Regular.ttf"]})
+    B._cache.clear()
+    _orig = B.font
+
+    def font_weighted(kind, size):   # variable fonts load at their first instance (Montserrat = Thin): set real weights
+        f = _orig(kind, size)
+        try:
+            if "Montserrat" in (f.getname()[0] or ""):
+                f.set_variation_by_axes([500 if kind == "label" else 450])
+            elif "Playfair" in (f.getname()[0] or ""):
+                f.set_variation_by_axes([500 if kind == "serif-bold" else 420])
+        except Exception:  # noqa: BLE001
+            pass
+        return f
+    B.font = font_weighted
+    B.GOLD = CARAMEL
+    B.CHARCOAL = COCOA
+
+
+def build_garden(spec_path, out, sizes, arts):
+    """v2: every sign on its floral layer (arts cycle across the signs), same PDFs/guide/listing images as v1."""
+    spec = json.load(open(spec_path))
+    slug = spec["slug"]
+    os.makedirs(out, exist_ok=True)
+    art_for = lambda i: arts[i % len(arts)] if arts else None
+    tops = spec.get("panel_centers") or [0.5]        # one per art layout: where its open space is (fraction of height)
+
+    def rend(s, sp, px, seed=0):
+        s2 = dict(s); s2.setdefault("panel_center", tops[seed % len(arts) % len(tops)] if arts else 0.5)
+        return render_sign_garden(s2, sp, px, seed=seed, art_path=art_for(seed))
+    rep = {"slug": slug, "style": "garden", "spec": spec_path, "arts": arts, "pdfs": [], "proofs": []}
+    for i, s in enumerate(spec["signs"]):
+        p = os.path.join(out, "proof", "%02d-%s.jpg" % (i + 1, s["id"]))
+        B.save_jpeg(rend(s, spec, (1200, 1600), seed=i), p, 92); rep["proofs"].append(p)
+    for sz in sizes:
+        iw, ih = SIZES[sz]; px = (iw * DPI, ih * DPI)
+        for q in (88, 82, 76):
+            pages = [(jpeg_bytes(rend(s, spec, px, seed=i), q), px, []) for i, s in enumerate(spec["signs"])]
+            if sum(len(x[0]) for x in pages) < 18.5e6:
+                break
+        path = os.path.join(out, "print", "%s-%s.pdf" % (slug, sz))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        size = _pdf_inches(pages, path, iw, ih)
+        rep["pdfs"].append({"size": sz, "path": path, "bytes": size, "pages": len(pages), "px": list(px), "jpeg_q": q})
+        print("pdf %s: %d pages %dx%d px, %.1f MB (q%d)" % (sz, len(pages), px[0], px[1], size / 1e6, q))
+    use_wedding_type()
+    rep["guide"] = print_guide(spec, out, sizes)
+    rep["listing"] = listing_images(spec, rep["proofs"], out, sizes, render=rend)
+    json.dump(rep, open(os.path.join(out, "product.json"), "w"), indent=1)
+    return rep
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if len(a) < 2 or a[0] != "build":
         print(__doc__); sys.exit(0)
     out = os.path.expanduser(a[a.index("--out") + 1]) if "--out" in a else "."
     sizes = (a[a.index("--sizes") + 1] if "--sizes" in a else "8x10,11x14,16x20,18x24").split(",")
-    build(a[1], out, sizes, proof_only="--proof" in a)
+    if "--style" in a and a[a.index("--style") + 1] == "garden":
+        arts = [os.path.expanduser(x) for x in (a[a.index("--art") + 1].split(",") if "--art" in a else [])]
+        build_garden(a[1], out, sizes, arts)
+    else:
+        build(a[1], out, sizes, proof_only="--proof" in a)
