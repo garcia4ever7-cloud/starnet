@@ -424,7 +424,7 @@ def listing_images(spec, proofs, out, sizes, render=None):
 # Fonts: OFL, ~/.local/share/fonts/litedesignz (Playfair Display, Montserrat, Great Vibes; licences beside them).
 # =====================================================================================================================
 FONT_DIR = os.path.expanduser("~/.local/share/fonts/litedesignz")
-COCOA, TAUPE2, CARAMEL, CHAMPAGNE, IVORY2 = (74, 58, 49), (128, 110, 98), (185, 143, 98), (226, 208, 180), (251, 246, 239)
+COCOA, TAUPE2, CARAMEL, CHAMPAGNE, IVORY2 = (74, 58, 49), (96, 80, 70), (185, 143, 98), (226, 208, 180), (251, 246, 239)
 _gf = {}
 
 

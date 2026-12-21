@@ -6,6 +6,20 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-15 — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
+### 2026-12-21 afternoon PST — Graduation signs REDESIGNED (v2, premium garden florals); Etsy draft 4645616402 NOT changed
+- **Reference used:** the live wedding listing 4639672419's own 10 photos (read via API): cocoa script, Playfair serif, tracked
+  Montserrat caps, caramel pills, cream panels, real-photo blush/peach roses. Fonts installed (OFL): `~/.local/share/fonts/litedesignz/`.
+- **Higgsfield (owner-approved, quote first):** 3 x `nano_banana_3` 8K transparent PNG = **18.75 credits** (cap 25; balance 44.34
+  before). Jobs ef20a298 / dca771b1 / 382f365f, all usable first try. Files 7008x9344 RGBA in
+  `W/webdesigner/workshop/hf-litedesignz-grad-signs-v2/art-{0-top-garland,1-bottom-bouquet,2-diagonal-corners}.png`.
+- **v2 product** (`W/webdesigner/outbox/litedesignz/graduation-party-signs-2027-v2/`, v1 folder untouched): 7 signs x 4 sizes, every page
+  checked (px + inches), PDFs 5.3/8.7/15.6/15.8 MB + guide; 5 listing images; `drafts/etsy-spec.json` passes house rules (local only);
+  `compare-v1-v2.jpg`. Truth fixes: v2 says the florals are AI-assisted (v1 text said "no AI"), no gold/foil/border claims.
+- **QC_EDITOR (codex, 26 tools, $0):** winner v2; blocker "Real garden flowers" caption → fixed; "pages unverified" → verified by script;
+  light supporting text → darkened. Choice: **v2**.
+- **To apply (needs the owner's yes):** `etsy_draft.py update 4645616402 <v2 spec>` (text) + `replace-assets 4645616402 <v2 spec>`
+  (images/files; written, NOT yet run live) + `verify`. Price is $8.99 on the draft; premium look may justify $11.99 (owner).
+
 ### 2026-12-21 midday PST — FIRST REAL ETSY DRAFT made by the agents: 4645616402 (Graduation Party Sign Bundle, $8.99)
 - **Etsy (live, owner-authorised one draft):** shop LiteDesignz 68905930 read (7 active, 0 drafts before). Draft **4645616402**
   created by PUBLISHER (codex run) through `etsy_draft.py`; independently read back: state draft, type download, taxonomy 1334
