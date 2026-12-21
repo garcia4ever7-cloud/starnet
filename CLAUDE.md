@@ -8,6 +8,11 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## 2026-12-21: START AT `handoff.md` "START HERE" — first LiteDesignz product sold live by the agents' workflow
+- Live listing 4645616402 (Graduation Party Sign Bundle, garden florals). Etsy tool `scripts/etsy_draft.py` (draft/update/
+  replace-assets/verify/publish — publish only with the owner's explicit yes). Live code = `~/starnet-next`, not `~/starnet`.
+- Next session: shop logo → `docs/handoffs/2026-12-21-next-session-shop-logo.md`. Never push local commits 32afbe2b7 / e1488c0cd.
+
 ## 2026-12-15: LiteDesignz TEAM SYNC — start at `docs/litedesignz/TEAM-SYNC.md`, then `handoff.md` CURRENT STATE (12-14/15 block)
 - One team: Claude Duet (browser listings, shop text, Higgsfield mockups), Claude Code (builds, renders, repairs), StarNet
   (research, drafts, reports), owner (Publish tap, money). 5 live listings; house rules (59 light real-photo backgrounds as

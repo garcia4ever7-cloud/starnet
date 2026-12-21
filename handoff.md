@@ -3,7 +3,26 @@
 Phone station (Galaxy Z Fold 8, Termux, F-Droid build). Live data: `~/.local/share/StarNet/workspaces/` (W).
 Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that push. Never print keys or tokens.
 
-## CURRENT STATE (updated 2026-12-15 — re-check live before acting; read-only checks listed under "Verify")
+## START HERE (2026-12-21 end of paid session) — the one-screen summary; details in the dated blocks below
+- **Repos & branches.** Docs/scripts: `~/starnet`, local branch `feat/harness-backend`; everything safe from 2026-12-21 is PUSHED to
+  GitHub `origin/feat/harness-backend-station-20261124` (fast-forward, no force). Two commits stay LOCAL ONLY on purpose:
+  `32afbe2b7` (Etsy audit JSON, private business data) and `e1488c0cd` (third-party Lambda pages) — never push them (repo is PUBLIC).
+  Live code: `~/starnet-next`, branch `phone-port-v0.15.4` → pushed to GitHub `origin/phone-port-v0.15.4` (checkpoint media fix
+  196e1d034 + bug record b945294fe). Left uncommitted on purpose there: the GPT-4o reviewer edit in `sidecar/index.js` (owner decision).
+- **Runtime.** Sidecar PID 19294 (launcher 19271) runs `~/starnet-next` (`readlink /proc/<pid>/cwd`), health ok, ARMED,
+  `.spend-pending` 0. Restarted 2026-12-21 (owner-approved) → checkpoint fix live (DESIGNER/NIGHT4CHRIST writes 0.2-0.3 s).
+- **Etsy (shop LiteDesignz 68905930).** OAuth scopes `listings_w listings_r shops_r` (no `shops_w`). `scripts/etsy_draft.py`:
+  draft / update / resume / replace-assets / verify / publish (`--owner-authorized`, verify first), duplicate guard + ledger
+  `W/.etsy-drafts.jsonl`, retries. Inventory: `scripts/litedesignz_inventory.py` (+ every 6 h via `etsy_sync.py`).
+- **LIVE PRODUCT:** listing **4645616402** "Graduation Party Sign Bundle" (v2 garden florals, $8.99), ACTIVE since 2026-12-21,
+  https://www.etsy.com/listing/4645616402/graduation-party-sign-bundle-class-of — shop now 8 active, 0 drafts.
+- **Workflow (reusable):** TEAM-SYNC.md "Product workflow v2": inventory check → SCOUT → HARVEST → STORYWRITER spec →
+  `litedesignz_signs.py` (v1 gold / v2 `--style garden --art ...`) → COPYWRITER → QC_EDITOR → PUBLISHER draft → owner yes → publish.
+  Agents run for real via `scripts/litedesignz_agent.mjs` (Codex runs book $0). Tests: `python3 -I scripts/test_litedesignz_pipeline.py`.
+- **Next session:** shop LOGO — brief `docs/handoffs/2026-12-21-next-session-shop-logo.md`. Other open items: owner ticks Etsy's AI
+  box on 4645616402 if shown; next sign sets (Retirement / Bridal shower); weekly chain prompt could adopt the workflow (re-grant needed).
+
+## CURRENT STATE (updated 2026-12-21 — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
 ### 2026-12-21 late afternoon PST — PUBLISHED (owner's explicit authorisation): listing 4645616402 is ACTIVE
