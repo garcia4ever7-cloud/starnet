@@ -6,6 +6,15 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-15 — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
+### 2026-12-21 late afternoon PST — PUBLISHED (owner's explicit authorisation): listing 4645616402 is ACTIVE
+- Live: https://www.etsy.com/listing/4645616402/graduation-party-sign-bundle-class-of — Graduation Party Sign Bundle v2 (garden florals), $8.99.
+- Done via `etsy_draft.py`: `update` (text) → `replace-assets` (first live run: 5 images + 5 PDFs uploaded 201, old deleted 204) →
+  `verify` 11/11 → new `publish --owner-authorized` (verify first, sends only state=active) → Etsy reports state=active.
+- Independent read-back: 5 v2 images (perceptual match to local v2), 5 v2 PDFs, description with the accurate AI note; shop 8 active,
+  0 drafts; the other 7 listings unchanged. Public page fetch by script = HTTP 403 (Etsy bot block) — look by eye in a browser.
+- Owner to do: open the listing editor once and tick Etsy's AI/"designed by" option if the form shows one (the API has no field);
+  Etsy's $0.20 listing fee applies. Inventory refreshed (graduation × printable-signs = active).
+
 ### 2026-12-21 afternoon PST — Graduation signs REDESIGNED (v2, premium garden florals); Etsy draft 4645616402 NOT changed
 - **Reference used:** the live wedding listing 4639672419's own 10 photos (read via API): cocoa script, Playfair serif, tracked
   Montserrat caps, caramel pills, cream panels, real-photo blush/peach roses. Fonts installed (OFL): `~/.local/share/fonts/litedesignz/`.

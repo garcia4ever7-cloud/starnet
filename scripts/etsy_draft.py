@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Etsy listing DRAFTS for LiteDesignz — OAuth 2.0 (PKCE) + createDraftListing + image/file upload.
 
-DRAFT ONLY. This tool never activates or publishes a listing: it has no updateListing call, refuses any 'state'
-field, and checks that Etsy's reply says state=draft. Publishing stays the owner's tap on etsy.com.
+DRAFTS by default. `publish` (2026-12-21) activates ONE listing only with --owner-authorized after a passing verify;
+every other command refuses non-drafts and specs carrying a 'state' field. Publishing stays the owner's tap on etsy.com.
 
 Shapes come from Etsy's published spec (https://www.etsy.com/openapi/generated/oas/3.0.0.json, read 2026-12-13):
   authorize  https://www.etsy.com/oauth/connect      token  https://openapi.etsy.com/v3/public/oauth/token
@@ -23,6 +23,7 @@ Usage (python3 -I scripts/etsy_draft.py ...):
   verify LISTING_ID [SPEC.json]         read-only: check a draft/listing on Etsy against the house rules and the spec
   update LISTING_ID SPEC.json           DRAFTS only: set title, description, tags from the spec; read back (2026-12-21)
   resume LISTING_ID SPEC.json           DRAFTS only: upload the images/files a failed run did not finish (2026-12-21)
+  publish LISTING_ID SPEC.json --owner-authorized   ONE draft -> active, only with the owner's explicit yes; verify first
   replace-assets LISTING_ID SPEC.json   DRAFTS only: swap all images + files for the spec's (apply a redesign; untested live)
   Duplicate guard (draft): refuses when any shop listing (active/draft/inactive/expired/sold out) has the same title,
   or the same spec already made a draft (ledger W/.etsy-drafts.jsonl). --allow-duplicate overrides, on purpose only.
@@ -534,6 +535,30 @@ def cmd_resume(lid, spec_path):
     print("resume: complete")
 
 
+def cmd_publish(lid, spec_path, authorized=False):
+    """PUBLISH one listing (2026-12-21). Only with --owner-authorized (the owner's explicit yes for THIS listing), only a
+    DRAFT in this shop, only after a full verify against the spec passes. Sends state=active and nothing else, then reads
+    back and requires Etsy to report state=active. Etsy bills its normal listing fee to the shop."""
+    if not authorized:
+        die("publish needs --owner-authorized (the owner's explicit yes for this listing) - nothing sent")
+    draft_or_die(lid)
+    r = __import__("subprocess").run([sys.executable, "-I", os.path.abspath(__file__), "verify", str(lid), spec_path],
+                                     capture_output=True, text=True, timeout=300)
+    print(r.stdout.strip().splitlines()[-2] if r.stdout.strip() else r.stderr[-300:])
+    if r.returncode != 0 or "VERIFY: PASS" not in r.stdout:
+        die("verify did not pass - not publishing")
+    c, resp = api("PATCH", "/shops/%d/listings/%s" % (SHOP_ID, lid), urllib.parse.urlencode({"state": "active"}).encode(),
+                  {"Content-Type": "application/x-www-form-urlencoded"})
+    if c != 200:
+        die("publish (updateListing state=active) HTTP %s: %s" % (c, resp.get("error")))
+    c, back = api("GET", "/listings/%s" % lid)
+    ledger_add({"op": "publish", "listing_id": int(lid), "spec": os.path.abspath(spec_path), "state_after": back.get("state")})
+    print("Etsy reports listing %s state=%s" % (lid, back.get("state")))
+    print("Public URL:", back.get("url"))
+    if back.get("state") != "active":
+        sys.exit(1)
+
+
 def cmd_replace_assets(lid, spec_path):
     """DRAFTS only (2026-12-21; NOT yet run live): swap ALL images and digital files of a draft for the spec's —
     upload the new ones first, then delete the old ones, then read back. Used to apply an approved redesign to the same
@@ -619,6 +644,8 @@ if __name__ == "__main__":
         cmd_update(a[1], a[2])
     elif a[0] == "resume" and len(a) > 2:
         cmd_resume(a[1], a[2])
+    elif a[0] == "publish" and len(a) > 2:
+        cmd_publish(a[1], a[2], authorized="--owner-authorized" in a)
     elif a[0] == "replace-assets" and len(a) > 2:
         cmd_replace_assets(a[1], a[2])
     else:
