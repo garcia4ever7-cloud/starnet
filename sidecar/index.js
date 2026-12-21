@@ -18669,10 +18669,22 @@ async function runOnceCore(o) {
   // SETTINGS→Models persisted chain (effectiveFallbackChain: saved-or-env); env SKYNET_FALLBACK_MODELS remains the
   // default when nothing is saved. On overload/5xx/404/auth/billing/rate_limit the loop retries the turn on the
   // next model instead of dying (errorClass shouldFallback/shouldRotateCredential). Empty = off.
+  //
+  // A saved fallback slug may carry a provider prefix ("openai/gpt-4o"). Only a prefix naming a StarNet
+  // adapter that exists on this station routes directly through that provider; every other slug — including
+  // bare model ids and every OpenRouter route — keeps going through OpenRouter exactly as today.
+  function parseFallbackModelSlug(slug) {
+    const s = String(slug || '');
+    const m = s.match(/^([a-z][a-z0-9-]*?)\/(.+)$/);
+    if (!m) return { provider: 'openrouter', model: s };
+    // Only 'openai' has its own direct adapter wired here today. Everything else routes via OpenRouter,
+    // preserving today's behaviour precisely for unprefixed slugs and non-openai prefixes.
+    return m[1] === 'openai' ? { provider: 'openai', model: m[2] } : { provider: 'openrouter', model: s };
+  }
   const fallbackModels = (Array.isArray(o.fallbackModels) ? o.fallbackModels : effectiveFallbackChain())
     .map(s => String(s || '').trim()).filter(Boolean);
   const savedProviderFallbacks = !Array.isArray(o.fallbackModels) && fallbackSaved != null && providerId !== 'openrouter' && providerId !== 'starnet'
-    ? fallbackModels.splice(0).map(m => ({ provider: 'openrouter', model: m })) : [];
+    ? fallbackModels.splice(0).map(parseFallbackModelSlug) : [];
   for (let i = fallbackModels.length - 1; i >= 0; i--) if (fallbackModels[i] === model) fallbackModels.splice(i, 1);
   // COMPETENCE PREFLIGHT: an explicitly configured fallback chain is already the Commander's authority to use
   // another model when the primary cannot serve the run. A definitively tool-less primary used to hard-refuse
