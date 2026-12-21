@@ -17,6 +17,9 @@ See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session ha
 - **Station (read-only checks):** health ok, `.spend-pending` 0, ARMED, OmniRoute client key matches env (HTTP 200).
   Anthropic key VALID (free GET /v1/models 200), Gemini key valid; the blocker is Anthropic CREDIT. Chain `ebc4f07d`
   enabled, next Mon 12-21 03:00 PST, cap $5, `unattendedGrants` EMPTY (re-tick needed). Not paused (owner's call).
+  **Fallback chain VERIFIED 2026-12-21:** saved chain `["openai/gpt-4o"]`, `saved:true`; the `openai/` prefix routes through
+  the direct OpenAI provider (`OPENAI_API_KEY`, `api.openai.com`), not OpenRouter. Owner-approved minimal inference test
+  returned `OK-GPT4O-DIRECT`, outcome succeeded, cost $0.053 (21,139 tokens in).
 - **Etsy (read-only API):** 5 active listings, 13 tags each, 1 video each. Alt text is DONE on all 39 photos across the
   4 pack listings (Dec 20). Quinceañera and Sweet 16 already exceed the "5-10 photos" house rule (Etsy allows 20). Only ZIP
   wording is the deliberate "No ZIP files and no unzipping." Quinceañera video checked: courtyard, no wedding scene, no
