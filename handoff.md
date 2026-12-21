@@ -4,6 +4,7 @@ Phone station (Galaxy Z Fold 8, Termux, F-Droid build). Live data: `~/.local/sha
 Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that push. Never print keys or tokens.
 
 ## CURRENT STATE (updated 2026-12-15 — re-check live before acting; read-only checks listed under "Verify")
+See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
 ### 2026-12-18/19 PST — audit + catch-up session
 - **Audit moved to MY-BUSINESS:** the read-only Etsy audit (`scale-out/litedesignz-etsy/`, built with StarNet's read-only
