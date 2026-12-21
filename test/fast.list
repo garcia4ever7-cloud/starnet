@@ -1639,6 +1639,7 @@ test/summarizer.guards.test.js
 test/micro.durability.test.js
 test/checkpoint-restore-undoable.test.js
 test/checkpoint-attachments.test.js
+test/checkpoint-media-exclude.test.js
 test/provider.codex-quota-body.test.js
 test/provider.codex-limit-truth.test.js
 test/image-spend-truth.test.js

@@ -27550,10 +27550,19 @@ async function runOnceCore(o) {
   // default when nothing is saved. On overload/5xx/404/auth/billing/rate_limit the loop retries the turn on the
   // next model instead of dying (errorClass shouldFallback/shouldRotateCredential). Empty = off.
   // a saved chain names OpenRouter routes (see above): its batch-only ids run on their base models, like the primary's
+  // PHONE PORT (2026-12-21, ported from ~/starnet 7427a3b45, which went to the retired 0.12.5 tree): a saved slug with the
+  // "openai/" prefix runs on the direct OpenAI provider (OPENAI_API_KEY, api.openai.com) and spares the OpenRouter wallet;
+  // every other slug and every bare id still goes through OpenRouter exactly as before. No OpenAI key -> that hop is
+  // skipped (providerHasCredential below), never re-homed.
+  function parseFallbackModelSlug(slug) {
+    const s = String(slug || '');
+    const m = s.match(/^([a-z][a-z0-9-]*?)\/(.+)$/);
+    return m && m[1] === 'openai' ? { provider: 'openai', model: m[2] } : { provider: 'openrouter', model: s };
+  }
   const fallbackModels = (Array.isArray(o.fallbackModels) ? o.fallbackModels : effectiveFallbackChain())
     .map(s => chatModelId(Array.isArray(o.fallbackModels) || fallbackSaved == null ? providerId : 'openrouter', String(s || '').trim())).filter(Boolean);
   const savedProviderFallbacks = !Array.isArray(o.fallbackModels) && fallbackSaved != null && providerId !== 'openrouter' && providerId !== 'starnet'
-    ? fallbackModels.splice(0).map(m => ({ provider: 'openrouter', model: m })) : [];
+    ? fallbackModels.splice(0).map(parseFallbackModelSlug) : [];
   for (let i = fallbackModels.length - 1; i >= 0; i--) if (fallbackModels[i] === model) fallbackModels.splice(i, 1);
   // TOOLS OPTIONAL (/v1, #96). An external OpenAI-compatible caller names its model; before #96 every /v1 run was
   // text-only, so a client on a model the catalog KNOWS can't call tools got a plain reply. Keep that: such a run

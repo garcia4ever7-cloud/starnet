@@ -123,7 +123,15 @@
   /* WHAT NO SNAPSHOT TAKES (turn identity commit 12, A17 iii): the agent's uploaded files (.attachments/) are the Commander's words from a chat,
      and a delete of that chat removes them from the workspace. `git add -A` would copy them into every shadow commit (kept for 50 snapshots,
      for an idle agent for ever), so the workspace repo's info/exclude names the directory: no new snapshot carries an attachment's bytes. */
-  const EXCLUDE_LINES = ['.attachments/'];
+  /* HEAVY MEDIA (phone port, 2026-12-21): `git add -A` hashed every image, video and song in the workspace into the shadow repo. On this
+     phone DESIGNER's workspace holds ~4.8 GB of media (slideshow backgrounds, renders, songs): every first write of a turn ran an add that
+     hit its 15 s bound, left index.lock, saved NO restore point, and spent the tool's whole time budget, so the write itself timed out
+     (chain ebc4f07d 2026-12-21: DESIGNER's fs_write 130 s "timeout", its paid brief lost, then the $1 worker cap). The undo net exists for
+     text and code edits; finished media is registered in the Outbox/Library. Patterns are case-folded by hand (core.ignorecase is off). */
+  const caseFoldExt = function (ext) { return '*.' + ext.split('').map(function (c) { return /[a-z]/.test(c) ? '[' + c + c.toUpperCase() + ']' : c; }).join(''); };
+  const MEDIA_EXCLUDE_LINES = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'tif', 'tiff', 'psd', 'heic', 'mp4', 'mov', 'webm', 'mkv', 'avi', 'm4v',
+    'mp3', 'wav', 'm4a', 'aac', 'flac', 'ogg', 'zip', 'pdf'].map(caseFoldExt);
+  const EXCLUDE_LINES = ['.attachments/'].concat(MEDIA_EXCLUDE_LINES);
   const SCAN_MAX_ENTRIES_DEFAULT = 250000;            // link walk: files + folders listed before a capture is skipped
   const SCAN_MAX_DEPTH_DEFAULT = 100;                 // link walk: folder nesting
   const SCAN_DEADLINE_MS_DEFAULT = 10 * 1000;         // link walk: wall time (the injected clock)
