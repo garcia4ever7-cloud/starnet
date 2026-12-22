@@ -15,16 +15,18 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
   draft / update / resume / replace-assets / verify / publish (`--owner-authorized`, verify first), duplicate guard + ledger
   `W/.etsy-drafts.jsonl`, retries. Inventory: `scripts/litedesignz_inventory.py` (+ every 6 h via `etsy_sync.py`).
 - **LIVE PRODUCT:** listing **4645616402** "Graduation Party Sign Bundle" (v2 garden florals, $8.99), ACTIVE since 2026-12-21,
-  https://www.etsy.com/listing/4645616402/graduation-party-sign-bundle-class-of — shop now 8 active, 0 drafts.
+  https://www.etsy.com/listing/4645616402/graduation-party-sign-bundle-class-of. **+3 agent-made products LIVE since 2026-12-22
+  ~03:25 PST (owner's "publish ... do it now"):** 4646150293 retirement signs $8.99, 4646142668 quinceañera signs $8.99,
+  4646152787 retirement advice cards $4.99 — each with 2 Higgsfield scene photos (see CURRENT STATE). Shop: 11 active, 0 drafts.
 - **Workflow (reusable):** TEAM-SYNC.md "Product workflow v2": inventory check → SCOUT → HARVEST → STORYWRITER spec →
   `litedesignz_signs.py` (v1 gold / v2 `--style garden --art ...`) → COPYWRITER → QC_EDITOR → PUBLISHER draft → owner yes → publish.
   Agents run for real via `scripts/litedesignz_agent.mjs` (Codex runs book $0). Tests: `python3 -I scripts/test_litedesignz_pipeline.py`.
 - **AUTONOMOUS BUSINESS OPERATOR (2026-12-22):** `python3 -I scripts/business_operator.py cycle --business litedesignz` runs a full
   cycle with the real agents ($0, Codex) and stops at `awaiting_owner_approval` (never touches Etsy/money/prices). Profile
   `businesses/litedesignz/profile.json`; cycles + REPORT.md + APPROVAL-PACKET.json under `W/agent/business/litedesignz/cycles/`;
-  memory `.../knowledge/knowledge.md`; digest `Download/litedesignz-operator-digest.md`. Two products WAITING FOR THE OWNER:
-  retirement signs (cycle 20261221-160951, rec. $9.04) and quinceañera signs (cycle 20261221-182236, rec. $9.99).
-  Weekly run is NOT scheduled yet (crontab change was refused by the permission system — owner adds the line, see block below).
+  memory `.../knowledge/knowledge.md`; digest `Download/litedesignz-operator-digest.md`. (The retirement + quinceañera sign
+  products that waited here were PUBLISHED 2026-12-22.) Weekly cron line is installed (owner, 12-22 02:14; first fire Wed 12-23 04:10).
+  Run it from Claude Code only with `~/.config/starnet/env` loaded (else every agent run = "forbidden token").
 - **Dependability checkpoint (2026-12-22 evening):** atomic state writes, PID-reuse-proof lock, `auto` resume-first mode, market text
   cleaned before agents read it, digest no longer overwritten by tests. Engine tests 41/41, pipeline 16/16; wrapper verified under a
   cron-like empty environment; cycle products verified in the OUTBOX page (22 rows). Local backups: `/sdcard/Download/starnet-backups/20261222/`
@@ -38,8 +40,8 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
   `advice-cards` (fill-in cards 5x7/4x6/US Letter two-copies-per-page + matching 8x10 table sign); `auto --count N` batches;
   owner's ONE command `business_operator.py approve --business litedesignz --cycle <id> --i-approve [--price X] [--publish]`;
   sales totals once the next Etsy login grants transactions_r; one review picture per waiting product in Download/.
-  THREE products now wait for the owner: retirement signs (20261221-160951, $9.04), quinceañera signs (20261221-182236, $9.99),
-  retirement ADVICE CARDS (20261221-194936, $4.99 — first product of the new line, made by the agents, QC PASS).
+  ~~THREE products now wait for the owner~~ → all three PUBLISHED 2026-12-22 (listings above). Waiting now: graduation ADVICE
+  CARDS (cycle 20261222-024522, $4.99, pairs with 4645616402) — see CURRENT STATE.
 - **Next session:** shop LOGO — brief `docs/handoffs/2026-12-21-next-session-shop-logo.md`. Other open items: owner ticks Etsy's AI
   box on 4645616402 if shown; next sign sets (Retirement / Bridal shower); weekly chain prompt could adopt the workflow (re-grant needed).
 
@@ -139,6 +141,52 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
+
+### 2026-12-22 ~03:35 PST — owner: "publish the listing they made and have Higgsfield make the images better using my shop as references" → 3 listings LIVE; graduation advice cards made ($0, waiting); NIGHT4CHRIST carries the operator skill
+- **Session start (Sync rule, read live):** branch `feat/harness-backend`, HEAD `f8136642a`; sidecar 5541 (launcher 5501), cwd `~/starnet-next`,
+  health ok, ARMED (`.production-arm.json` 2026-11-21), `.spend-pending` 0, agent config CONSISTENT rev 6362.
+- **NIGHT4CHRIST skill:** `autonomous-business-operator` added to its `skills[]` through StarNet's routes (POST /api/save rev 6362→6363,
+  POST /api/roster count 10); only `skills` changed (system text byte-identical, other 9 agents identical), integrity CONSISTENT; live
+  catalog GET /api/skills lists it (76 skills, gear cabinet+workbench available). **Chain `ebc4f07d` grant KEPT**: the grant binds the
+  agent's instructions + the routine's own skills, not the agent's `skills[]` — computed digest `cb99ede2…` before and after = grantDrive
+  part 4; GET /api/cron: `unattendedGrants ["orchestrator"]`, next Mon 12-28 03:00 PST. Backups `W/*.bak-20261222-n4c-operator-skill`
+  (save, roster, seal, cron). Not yet seen in a real NIGHT4CHRIST run (that run costs: Fable).
+- **Re-grant taps (needed only if the grant drops while `orchestrator` is still listed):** SCHEDULES → chain row → ✎ EDIT TASK → change
+  one word → ✓ SAVE CHANGES → page asks "Keep allowing" → type the code from `grep "Confirm at the desk" ~/.local/state/starnet/sidecar.log | tail -1`.
+  An EMPTY grant list has no tap path in this page version (field notes, new section).
+- **Published (owner's explicit instruction; `business_operator.py approve --i-approve`, first live use: draft + verify 11/11 → read back
+  photos/price/note → `--publish`):** **4646150293** retirement signs $8.99 (rule; packet said $9.04), **4646142668** quinceañera signs
+  $8.99 (my call: the shop's .99 rule over HARVEST's $9.99; market median $10.09, new listing), **4646152787** retirement advice cards
+  $4.99. Each: 6 photos (new scene cover + scene lifestyle + 4 original product images; old flat cover dropped), 5 PDFs, AI note extended
+  ("party scenes … AI-generated sample settings with our real designs placed into them; easels, frames, flowers and decor are not
+  included"). Shop: 11 active, 0 drafts (state-filtered read). Etsy's $0.20 listing fee applies ×3. Inventory refreshed (classified right).
+  Spec backups `drafts/etsy-spec.json.bak-20261222-scenes`; packets/states `*.bak-20261222-publish`.
+- **Higgsfield (owner-approved this turn, quote first):** 9 live shop photos (text overlays cropped off) uploaded as image_references;
+  12 × nano_banana_3 4K 4:3 scenes with a flat chroma-blue placeholder = **24 credits** (2 each = the quote). Picks in
+  `W/webdesigner/workshop/hf-listing-scenes-20261222/PICKS.json` (R1 01, R2 02, Q1 05, Q2 07, A1 09, A2 10); job ids in
+  `hf-listing-refs-20261222/jobs-scenes-20261222.txt`. **Balance 225.59 → 159.59: the other 42 credits = a Seedance 2.6 video at
+  03:02 PST that Claude Code did NOT make** (transactions; no video call this session) — owner / Duet / another session. +200 package 02:10.
+- **New tools (tested):** `scripts/litedesignz_scene_composite.py` (blue area → EXACT design warped in; RANSAC edge lines rebuild a hidden
+  corner, synthetic test within 0.5 px; scene light carried over; board edge drawn as foam edge; no stretch > 2 % → mat) and
+  `scripts/litedesignz_scene_listing.py PLAN.json` (3000x2250 + shop-style pill). Final 6 photos: 0 leftover blue pixels; designs checked
+  at full size. Central Outbox: 6 entries (projects `cycle-<id>-scenes`); NOT in DELIVERABLES (token route).
+- **Graduation advice cards — cycle `20261222-024522`** (`auto --type advice-cards --occasion graduation`): **awaiting_owner_approval**,
+  $4.99, 18 agent runs, $0. Designs Kind Advice / Bright Wishes / Big Hopes + "A Note for You" table sign; guide says "Matches the
+  LiteDesignz Graduation Party Signs"; title "Graduation Advice & Wishes Cards, Floral Guest Book Cards and Table Sign, Printable PDF Set".
+  Review picture `Download/litedesignz-review-20261222-024522.jpg` (md5 = cycle REVIEW.jpg). On the way (all $0): 3 SCOUT runs refused
+  "forbidden token" (started from Claude's shell without the env — memory note); QC said the cover title was clipped (measured: 73 px
+  clear, overruled with a note); a DESIGNER re-review called the GRADUATION wording a "wedding" conflict → STORYWRITER rewrites failed the
+  wording gate → approved concept restored (`state.json.bak-20261222-restore`, rewrite kept as `out/spec.json.rewrite-20261222`).
+  Last QC note (handed to COPYWRITER, not a blocker): the cover's "+1 MORE CARD DESIGN" and table-sign labelling could be clearer.
+- **Engine (tested):** `--occasion` focus (SCOUT prompt + research gate; one candidate allowed under a focus); cross-sell line prefers the
+  sign/card pair over the slideshow pack (replay: before "…slideshow backgrounds", after "…Party Signs"). Engine 82/82, pipeline 22/22.
+- **Free key check:** env Anthropic key GET /v1/models 200; OpenRouter 200, $6.18 left of $45. The 401 probe lines at the 02:14 restart
+  are other (page-saved) keys.
+- **Git:** local commit only; GitHub unchanged (station f0f2d514c, phone-port a7bd265bd). Not pushed.
+- **Next 3 steps:** (1) owner: look at the 3 live listings in the Etsy app (tick Etsy's AI / "designed by" option if shown) and decide on
+  the graduation cards: `approve --business litedesignz --cycle 20261222-024522 --i-approve [--publish]`; (2) read
+  `business-operator.log` after Wed 12-23 04:10 (first weekly fire) and the Mon 12-28 03:00 chain run (first with the operator skill);
+  (3) give the graduation cards (and live 4645616402) scene covers the same way (~4 credits per product, owner's yes).
 
 ### 2026-12-22 ~02:25 PST — owner restarted StarNet + added the weekly cron line; .99 price rule built (no publish, no push, no Etsy login)
 - **Restart verified (read-only):** sidecar **5541** (launcher 5501), cwd `~/starnet-next`, started ~02:14:40, health ok, `.spend-pending` 0,

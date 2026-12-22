@@ -369,6 +369,30 @@ fr = B.gate_research(st_f, {"candidates": [{"occasion": "zzz-test", "product_typ
 B.in_flight_picks = _ifp
 ok(any("for 'advice-cards' only" in x for x in fr) and not any("zzz-test2" in x for x in fr),
    "--type advice-cards: research may only propose advice cards")
+# ---- 2026-12-22: --occasion focus (graduation advice cards to pair with the live graduation sign bundle) ----
+st_o = {"profile": prof, "focus_type": "advice-cards", "focus_occasion": "zzz-occ", "id": "x", "dir": "/nonexistent"}
+B.in_flight_picks = lambda st: {}
+fo1 = B.gate_research(st_o, {"candidates": [{"occasion": "ZZZ-occ", "product_type": "advice-cards", "evidence": "e"}]})
+fo2 = B.gate_research(st_o, {"candidates": [{"occasion": "zzz-other", "product_type": "advice-cards", "evidence": "e"}]})
+fo3 = B.gate_research(dict(st_o, focus_occasion=None), {"candidates": [{"occasion": "zzz-occ", "product_type": "advice-cards", "evidence": "e"}]})
+B.in_flight_picks = _ifp
+ok(fo1 == [], "--occasion: one candidate of that occasion (any letter case) passes the research gate")
+ok(any("for 'zzz-occ' only" in x for x in fo2), "--occasion: a candidate of another occasion is refused")
+ok(any("need 2-6 candidates, got 1" in x for x in fo3), "without --occasion the research gate still needs 2-6 candidates")
+_cap = {}
+_ra0, _ifp0, _W0, _sh0 = B.run_agent, B.in_flight_picks, B.W, B.sh
+with tempfile.TemporaryDirectory() as tO:
+    try:
+        B.W = tO; B.in_flight_picks = lambda st: {}
+        B.sh = lambda args, timeout=600: (0, "")          # no market scan (no network) in this test
+        os.makedirs(os.path.join(tO, os.path.dirname(prof["inventory"]["file"])), exist_ok=True)
+        json.dump({"listings": []}, open(os.path.join(tO, prof["inventory"]["file"]), "w"))
+        B.run_agent = lambda st, stage, agent, prompt, inputs, out: (_cap.setdefault("p", prompt), (None, "stub"))[1]
+        B.st_research(dict(st_o, focus_occasion="graduation", dir=tO))
+    finally:
+        B.run_agent, B.in_flight_picks, B.W, B.sh = _ra0, _ifp0, _W0, _sh0
+ok("propose ONLY candidates with occasion 'graduation'" in _cap.get("p", "") and "product_type 'advice-cards'" in _cap.get("p", ""),
+   "--occasion and --type both reach SCOUT's research prompt")
 with tempfile.TemporaryDirectory() as tA:
     _ow = B.W; B.W = tA
     try:
@@ -378,6 +402,17 @@ with tempfile.TemporaryDirectory() as tA:
         ok(B.matching_line(prof, {"occasion": "Graduation", "product_type": "advice-cards"}) == "Matches the LiteDesignz Graduation Party Signs",
            "advice cards name the LIVE sign bundle of the same occasion (cross-sell)")
         ok(B.matching_line(prof, {"occasion": "Retirement", "product_type": "advice-cards"}) == "", "no cross-sell line without a live match")
+        # 12-22: the live shop has BOTH a graduation slideshow pack and the graduation sign bundle — cards pair with the signs
+        json.dump({"listings": [{"listing_id": 2, "state": "active", "occasion": "graduation", "type": "slideshow-backgrounds",
+                                 "title": "Graduation Slideshow Backgrounds, 59 Floral"},
+                                {"listing_id": 1, "state": "active", "occasion": "graduation", "type": "printable-signs", "title": "Grad Sign Bundle"},
+                                {"listing_id": 3, "state": "active", "occasion": "quinceanera", "type": "slideshow-backgrounds",
+                                 "title": "Quinceañera Slideshow Backgrounds, 59"}]},
+                  open(os.path.join(tA, prof["inventory"]["file"]), "w"))
+        ok(B.matching_line(prof, {"occasion": "graduation", "product_type": "advice-cards"}) == "Matches the LiteDesignz Graduation Party Signs",
+           "with a slideshow pack AND a sign bundle live, advice cards name the sign bundle (same floral art)")
+        ok(B.matching_line(prof, {"occasion": "quinceanera", "product_type": "printable-signs"}) == "Matches the LiteDesignz Quinceañera slideshow backgrounds",
+           "without a matching pair the slideshow pack is still named")
     finally:
         B.W = _ow
     import litedesignz_signs as G

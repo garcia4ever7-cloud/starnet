@@ -2763,3 +2763,22 @@ Headers: `x-starnet-token`, `Content-Type: application/json`, `Origin: http://12
 - **Etsy API reads used for `verify`:** `GET /v3/application/listings/{id}?includes=Images` (alt_text per image) and
   `GET /shops/{shop}/listings/{id}/files` (results[].filename) — both answered 200 with the OAuth token for active listings.
 - **OpenRouter credits** `GET https://openrouter.ai/api/v1/credits` (free): total 45, usage 38.82 on 12-14.
+
+## Routine grants vs agent skills, and the real re-grant path (2026-12-22, v0.15.4, read in code + verified by digest)
+- **A routine grant binds the agent's INSTRUCTIONS and the ROUTINE's own skills — not the agent's `skills[]`.** `grantDrive` =
+  `d1:<sha32(provider,model)>:<endpoint|->:<instructionsDigest>`; the digest = `GrantedContext.instructionsDigest(instructionsOf(roster
+  system), routine skills)` where routine skills = `job.skills` + `/skill` lines in the routine prompt (`index.js` `routineInstructions`).
+  Proof 12-22: computed `instructionsDigest(instructionsOf(NIGHT4CHRIST system), [])` = `cb99ede2fcf740e250cbdef69775680e` = the chain
+  `ebc4f07d` grantDrive part 4, before AND after adding `autonomous-business-operator` to NIGHT4CHRIST's `skills[]` (POST /api/save rev
+  6362→6363 + POST /api/roster, system text byte-identical) → grant kept (`unattendedGrants:["orchestrator"]`). Older notes saying
+  "an agent skills change revokes the chain grant" are wrong for `skills[]`; they hold for its instructions, model and provider.
+- **Granted runs still get library recipes:** at `runOnceCore` the granted path clears runtime-skill/quest/journey blocks but keeps
+  `skillBlock` (library recipes incl. the agent's class package), gated by station gear (`requires`).
+- **Re-grant in the v0.15.4 page (frontend/app/windows/routines.js):** the routine row has no "allow crew/orchestrator" button (only
+  ▣ ALLOW IMAGES = `addGrants:['studio']`) and the create form offers only terminal / connected tools / images. When the grant still
+  lists `orchestrator` but its drive moved (instructions/model changed): ✎ EDIT TASK → change any word → ✓ SAVE CHANGES → the page
+  posts `keepGrants:true` → desk dialog "Keep allowing" → type the 6-digit code from `sidecar.log` (`grep "Confirm at the desk"`).
+  When the list is EMPTY there is no tap path: it needs `POST /api/cron/update {id, patch:{}, addGrants:["orchestrator"]}` from a
+  page session plus the desk code.
+- **Listing scene photos (LiteDesignz):** `scripts/litedesignz_scene_composite.py` + `scripts/litedesignz_scene_listing.py` — Higgsfield
+  scene with a flat chroma-blue placeholder, exact product warped onto it (see handoff 12-22 ~03:30 block).
