@@ -145,6 +145,18 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
+### 2026-12-22 ~05:30 PST — owner's yes: today's 4 commits pushed the safe way (station branch 9439353ca)
+- **Pushed:** f8136642a, b1f573796, 19fb77838, 62732c260 cherry-picked (`-x`) in a worktree onto `origin/feat/harness-backend-station-20261124`
+  as local branch `safe-push-20261222b` → GitHub `feat/harness-backend-station-20261124` **f0f2d514c → 9439353ca** (fast-forward, no
+  force; verified with `git ls-remote`). New hashes: 5b7dfe3a8, 5138ea925, 9680bd55d, 9439353ca.
+- **Checks first:** 32afbe2b7 / e1488c0cd not in the branch and their 16 files absent from its tree; gitleaks on the range clean;
+  engine 91/91 + pipeline 25/25 run from the worktree itself. The station tree differs from local `1c3e76190` only by the two held
+  commits' files, so the 14 files our commits touch were identical on both sides.
+- **One handoff resolution:** f8136642a's handoff.md hunk built on `e257d7ac1` (02:00 handoff-only note, NOT in the owner's list, still
+  local). Resolved as "that commit's own handoff.md minus the e257d7ac1 block", so GitHub's handoff lacks only that one block.
+  e257d7ac1 can be pushed later on the owner's yes.
+- **Still local only:** e257d7ac1 and this note (on `feat/harness-backend`, which itself is never pushed: it holds the two private commits).
+
 ### 2026-12-22 ~05:25 PST — owner: "Restart and push. And commit." (restart done; phone-port pushed; feat/harness-backend NOT pushed)
 - **Restart (owner's yes, clean `env -i` recipe):** receipts 0 and no runs in flight first; old launcher 5501 / sidecar 5541 stopped by
   PID (graceful SIGTERM shutdown). **New: launcher 22594, sidecar 22620**, cwd `~/starnet-next`, health ok, no CLAUDE* vars and no
