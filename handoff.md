@@ -145,6 +145,13 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
+### 2026-12-22 ~05:35 PST — owner's yes: the 02:00 handoff note e257d7ac1 pushed the same safe way (station 4b93933b8)
+- Cherry-picked (`-x`) in a worktree onto GitHub's station branch as `safe-push-20261222c` → `feat/harness-backend-station-20261124`
+  **9439353ca → 4b93933b8** (fast-forward, no force, `git ls-remote` verified). One expected handoff.md conflict, resolved to local
+  62732c260's handoff.md (= the station's + exactly the 21-line note; md5 equal). Range = 1 commit, handoff.md only, gitleaks clean;
+  32afbe2b7 / e1488c0cd and their files absent. GitHub's station handoff now matches local through 62732c260; only the 05:30 and
+  05:35 notes (this one) stay local.
+
 ### 2026-12-22 ~05:30 PST — owner's yes: today's 4 commits pushed the safe way (station branch 9439353ca)
 - **Pushed:** f8136642a, b1f573796, 19fb77838, 62732c260 cherry-picked (`-x`) in a worktree onto `origin/feat/harness-backend-station-20261124`
   as local branch `safe-push-20261222b` → GitHub `feat/harness-backend-station-20261124` **f0f2d514c → 9439353ca** (fast-forward, no
