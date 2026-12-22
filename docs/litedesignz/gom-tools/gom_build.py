@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""gom_build.py v7 - LiteDesignz "Garden of Memories" photo slideshow builder (DESIGNER, StarNet).
+"""gom_build.py v8 - LiteDesignz "Garden of Memories" photo slideshow builder (DESIGNER, StarNet), any shop theme.
 
 LOCKED STANDARD (owner-approved 2026-12-08 after order1 v5: "It came out perfect"): v5 layout + soft-edge are the
 defaults - a new order needs no extra flags. Change these defaults only with the owner's OK.
 
+THEMES (v8, 2026-12-22, owner's request): --theme memorial|wedding|quinceanera|sweet16|engagement|graduation picks that
+shop pack's backgrounds (themes/themes.json -> a folder 00.jpg = intro, 01..NN.jpg scenes + LAYOUT.json) and its text
+style (themes/<theme>/style.json: fonts, ink, glow, title-script colours). Default memorial = the v7 look, frame for
+frame. Layout rule, soft-edge default, timing, title cards and music handling are the same for every theme.
+
 Usage:
   python3 gom_build.py PHOTOS_DIR OUT.mp4 [--music SONG] [--name "Name"] [--dates "1941 - 2026"] [--text FILE]
-                       [--style original|soft-edge] [--bgs DIR] [--preset P] [--size WxH]
+                       [--style original|soft-edge] [--theme NAME] [--bgs DIR] [--preset P] [--size WxH]
 
 Photos
   * 1 to 60 photos from PHOTOS_DIR (jpg/jpeg/png/webp/bmp/tif), sorted by filename. 61 or more: refused.
@@ -28,9 +33,9 @@ Photo size and place (v5)
     photo that would touch it moves right only as far as needed (+2% gap), and stays 2% inside the right edge.
     Text cards and the name card stay centred at 56.5% as before.
 
-Backgrounds - all 57 in every video
-  * bgs/00.jpg is the intro; bgs/01..56.jpg are ALL used, once each, in order, as 56 scenes after it.
-  * Photo scenes: P = min(N, 56 - text cards), at least 1. Photo i (0-based) sits on photo scene floor(i*P/N), so
+Backgrounds - all of the theme's backgrounds in every video (memorial 57 = 00..56; the five packs 59 = 00..58)
+  * 00.jpg is the intro; 01..NN.jpg are ALL used, once each, in order, as NN scenes after it (NBG = NN).
+  * Photo scenes: P = min(N, NBG - text cards), at least 1. Photo i (0-based) sits on photo scene floor(i*P/N), so
     photos share a background when there are more photos (or text cards) than spare backgrounds.
   * Every other background is a garden-only scene (a slow sideways drift, no photo). Garden scenes are spread
     evenly between the photos; text cards sit on garden scenes only.
@@ -64,7 +69,7 @@ import argparse, hashlib, json, os, re, subprocess, sys, time
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
-VERSION = 7
+VERSION = 8
 FPS = 30
 MAX_PHOTOS, NBG = 60, 56
 INTRO, OUTRO, XFADE, PFADE, END_FADE = 8.0, 10.0, 1.0, 0.8, 5.0
@@ -78,6 +83,13 @@ CREAM, INK = (250, 244, 234), (74, 52, 38)
 DHASH_LIMIT, SMALL_PX = 20, 1000
 EXTS = {'.jpg', '.jpeg', '.png', '.webp', '.bmp', '.tif', '.tiff'}
 HERE = os.path.dirname(os.path.abspath(__file__))
+# v8 themes: set_theme() points everything below at a theme; these defaults ARE memorial (the v7 look)
+THEMES_FILE = os.path.join(HERE, 'themes', 'themes.json')
+THEME, BGS_DIR, STYLE_INFO = 'memorial', os.path.join(HERE, 'bgs'), None
+TEXT_FONT, ITALIC_FONT = 'CormorantGaramond-Medium.ttf', 'CormorantGaramond-Italic.ttf'
+NAME_FONT_PX, DATES_FONT_PX = 118, 60
+MEMORIAL_STYLE = dict(ink=(74, 52, 38), glow=(250, 244, 234), text_font=TEXT_FONT, italic_font=ITALIC_FONT,
+                      card_px=50, caption_px=44, name_px=118, dates_px=60)   # = INK/CREAM/CARD/CAP below (v7)
 # design-size (1920x1080) text metrics; line breaks are decided at this size so every --size splits text the same way
 CARD_FONT_PX, CARD_LINE_H, CARD_MAX_W = 50, 1.32, 0.78 * 1920
 CAP_FONT_PX, CAP_MAX_W = 44, 0.80 * 1920
@@ -276,6 +288,61 @@ def font(name, px):
     return ImageFont.truetype(p, px) if p else ImageFont.load_default(px)
 
 
+# ---------------------------------------------------------------- themes (v8)
+def load_themes():
+    if not os.path.isfile(THEMES_FILE):
+        return {'memorial': {'label': 'Memorial', 'bgs': 'bgs', 'style': None}}
+    return json.load(open(THEMES_FILE, encoding='utf-8'))['themes']
+
+
+def count_backgrounds(d):
+    """-> (n, stray): n = backgrounds 00.jpg, 01.jpg, ... with no gap; stray = numbered files after the first gap."""
+    n = 0
+    while os.path.isfile(os.path.join(d, '%02d.jpg' % n)):
+        n += 1
+    stray = sorted(f for f in (os.listdir(d) if os.path.isdir(d) else [])
+                   if re.fullmatch(r'\d{2}\.jpg', f) and int(f[:2]) > n)
+    return n, stray
+
+
+def set_theme(name='memorial', bgs=None):
+    """Point the builder (and gom_titles) at a theme: its backgrounds (NBG = count - 1, LAYOUT.json in that folder) and
+    its text style. memorial = the v7 values exactly. --bgs overrides the folder, the style stays the theme's."""
+    global THEME, NBG, INK, CREAM, TEXT_FONT, ITALIC_FONT, CARD_FONT_PX, CAP_FONT_PX, NAME_FONT_PX, DATES_FONT_PX
+    global BGS_DIR, STYLE_INFO
+    themes = load_themes()
+    if name not in themes:
+        refuse(4, 'unknown --theme %r (themes: %s)' % (name, ', '.join(sorted(themes))))
+    th = themes[name]
+    d = os.path.abspath(bgs) if bgs else os.path.join(HERE, th['bgs'])
+    n, stray = count_backgrounds(d)
+    if n < 3:
+        refuse(4, 'backgrounds missing in %s: need 00.jpg (intro), 01.jpg, 02.jpg ... (found %d)' % (d, n))
+    if stray:
+        refuse(4, 'backgrounds numbered with a gap in %s: %02d.jpg is missing but %s exist' % (d, n, ', '.join(stray)))
+    st, sp = {}, None
+    if th.get('style'):
+        sp = os.path.join(HERE, th['style'])
+        if not os.path.isfile(sp):
+            refuse(4, 'theme style file missing: %s' % sp)
+        st = json.load(open(sp, encoding='utf-8'))
+    THEME, BGS_DIR, NBG = name, d, n - 1
+    m = dict(MEMORIAL_STYLE, **{k: v for k, v in st.items() if k in MEMORIAL_STYLE})
+    INK, CREAM = tuple(m['ink']), tuple(m['glow'])
+    TEXT_FONT, ITALIC_FONT = m['text_font'], m['italic_font']
+    CARD_FONT_PX, CAP_FONT_PX, NAME_FONT_PX, DATES_FONT_PX = m['card_px'], m['caption_px'], m['name_px'], m['dates_px']
+    script = st.get('script_font', 'GreatVibes-Regular.ttf')
+    for f in (TEXT_FONT, ITALIC_FONT, script):
+        if not find_font(f):
+            refuse(4, 'font %s (theme %s) not found in %s/fonts or webdesigner/fonts' % (f, name, HERE))
+    gom_titles.set_style(gold=st.get('script'), gold_dark=st.get('script_dark'), cream=st.get('title_glow'),
+                         script_font=find_font(script), italic_font=ITALIC_FONT, dates_px=st.get('title_dates_px'))
+    STYLE_INFO = {'theme': name, 'label': th.get('label', name), 'backgrounds_dir': d, 'background_count': n,
+                  'style_file': sp, 'style_sha256': hashlib.sha256(open(sp, 'rb').read()).hexdigest() if sp else None,
+                  'text_font': TEXT_FONT, 'ink': list(INK), 'glow': list(CREAM)}
+    return STYLE_INFO
+
+
 def parse_text(path):
     """-> sections {'opening': [paragraphs], 'story': [...], 'closing': [...]}, captions {file: text}."""
     raw = open(path, encoding='utf-8').read().replace('\r\n', '\n').replace('\r', '\n')
@@ -329,7 +396,7 @@ def wrap(text, f, maxw):
 
 def make_cards(sec):
     """Cards in reading order: opening, story, closing. Each: section, text, lines (design size), seconds, flags."""
-    f = font('CormorantGaramond-Medium.ttf', CARD_FONT_PX)
+    f = font(TEXT_FONT, CARD_FONT_PX)
     cards = []
     for name in ('opening', 'story', 'closing'):
         for par in sec[name]:
@@ -377,8 +444,8 @@ def glow_render(lines, f, line_h, cx, cy):
 
 
 def make_name_card(name, dates):
-    f1 = font('CormorantGaramond-Medium.ttf', max(8, round(118 * SC)))
-    f2 = font('CormorantGaramond-Italic.ttf', max(6, round(60 * SC)))
+    f1 = font(TEXT_FONT, max(8, round(NAME_FONT_PX * SC)))
+    f2 = font(ITALIC_FONT, max(6, round(DATES_FONT_PX * SC)))
     lines = [(t, f) for t, f in ((name, f1), (dates, f2)) if t]
     mask = Image.new('L', (W, H), 0)
     d = ImageDraw.Draw(mask)
@@ -544,7 +611,7 @@ def make_card(path, caption, style='original', trim=None, safe_left=0.0):
            'safe_left_px': round(safe_left)}
     cap = None
     if caption:
-        f = font('CormorantGaramond-Medium.ttf', max(6, round(CAP_FONT_PX * SC)))
+        f = font(TEXT_FONT, max(6, round(CAP_FONT_PX * SC)))
         top = y + MARGIN + ch + round(14 * SC)
         hh = f.getbbox('Hg')[3] - f.getbbox('Hg')[1]
         half = f.getlength(caption) / 2 + round(30 * SC)            # keep the whole caption on screen
@@ -571,7 +638,10 @@ def main():
     ap.add_argument('--name', default='')
     ap.add_argument('--dates', default='')
     ap.add_argument('--text', help='customer text file (UTF-8): story, optional @opening/@closing/@caption lines')
-    ap.add_argument('--bgs', default=os.path.join(HERE, 'bgs'))
+    ap.add_argument('--theme', default='memorial',
+                    help='shop theme (themes/themes.json): memorial (default, the v7 look), wedding, quinceanera, '
+                         'sweet16, engagement, graduation')
+    ap.add_argument('--bgs', default=None, help="background folder (default: the theme's)")
     ap.add_argument('--preset', default='medium', help='libx264 preset (default medium)')
     ap.add_argument('--style', choices=STYLES, default='soft-edge',
                     help='photo style: soft-edge (feathered edges, default - the approved standard) or original (crisp cream frame + shadow)')
@@ -593,10 +663,11 @@ def main():
 
     if not os.path.isdir(a.photos_dir):
         refuse(4, 'photo folder not found: %s' % a.photos_dir)
-    bg_files = [os.path.join(a.bgs, '%02d.jpg' % k) for k in range(NBG + 1)]
+    theme_info = set_theme(a.theme, a.bgs)
+    bg_files = [os.path.join(BGS_DIR, '%02d.jpg' % k) for k in range(NBG + 1)]
     missing = [os.path.basename(p) for p in bg_files if not os.path.isfile(p)]
     if missing:
-        refuse(4, 'backgrounds missing in %s: %s' % (a.bgs, ', '.join(missing)))
+        refuse(4, 'backgrounds missing in %s: %s' % (BGS_DIR, ', '.join(missing)))
     if a.music and not os.path.isfile(a.music):
         refuse(4, 'music file not found: %s' % a.music)
     if a.text and not os.path.isfile(a.text):
@@ -604,7 +675,7 @@ def main():
     if os.path.exists(a.out):
         refuse(4, 'output already exists (never overwritten): %s' % a.out)
 
-    layout_p = os.path.join(a.bgs, 'LAYOUT.json')
+    layout_p = os.path.join(BGS_DIR, 'LAYOUT.json')
     layout = json.load(open(layout_p)) if os.path.isfile(layout_p) else {}
     b_right = layout.get('building_right', {})
     b_gap = layout.get('gap_frac', DEFAULT_GAP)
@@ -620,7 +691,7 @@ def main():
         bad = [f for f in caps if f not in names]
         if bad:
             refuse(4, 'caption for a photo that is not in the folder: %s' % ', '.join(bad))
-        fcap = font('CormorantGaramond-Medium.ttf', CAP_FONT_PX)
+        fcap = font(TEXT_FONT, CAP_FONT_PX)
         long_caps = [f for f, t in caps.items() if fcap.getlength(t) > CAP_MAX_W or '\n' in t]
         if long_caps:
             refuse(4, 'caption too long for one line under: %s (shorten it, or move it into the story)'
@@ -673,8 +744,9 @@ def main():
     for cs in cslots:                     # no card may share any moment with a photo
         assert not any(sl['start'] < cs['end'] and cs['start'] < sl['end'] for sl in slots), 'card overlaps a photo'
     frames = int(round(T * FPS))
-    log('photos %d on %d scenes  text cards %d on %d scenes  plain garden %d x %.2f s  L %.3f s  total %.3f s  '
-        'frames %d  %dx%d' % (N, P, len(cards), G_text, G_plain, g, L, T, frames, W, H))
+    log('theme %s (%d backgrounds)  photos %d on %d scenes  text cards %d on %d scenes  plain garden %d x %.2f s  '
+        'L %.3f s  total %.3f s  frames %d  %dx%d' % (THEME, NBG + 1, N, P, len(cards), G_text, G_plain, g, L, T,
+                                                     frames, W, H))
 
     name_card = make_name_card(a.name, a.dates) if (a.name or a.dates) else None
     tstyle = a.title_style or (('whole-soft' if a.portrait else 'minimal') if a.name else 'plain')
@@ -699,7 +771,7 @@ def main():
         log('title card: %s  box %s' % (tstyle, title['bbox']))
     if a.intro_only:
         T, frames = INTRO, int(round(INTRO * FPS))
-    fcard = font('CormorantGaramond-Medium.ttf', max(6, round(CARD_FONT_PX * SC)))
+    fcard = font(TEXT_FONT, max(6, round(CARD_FONT_PX * SC)))
     line_h = CARD_FONT_PX * CARD_LINE_H * SC
     card_img = {}
 
@@ -818,16 +890,19 @@ def main():
                     '(up to %d per scene) and each card still has its own garden scene; the video runs longer'
                     % (len(cards), spare, N, P, max(per_scene)))
     else:
-        handling = ('%d text cards exceed the 55 garden scenes available, so the photos share 1 background and each '
-                    'garden scene shows several cards in turn; the video runs longer' % len(cards))
+        handling = ('%d text cards exceed the %d garden scenes available, so the photos share 1 background and each '
+                    'garden scene shows several cards in turn; the video runs longer' % (len(cards), NBG - 1))
 
     vdur, adur, fdur = ffprobe_duration(a.out, 'v:0'), ffprobe_duration(a.out, 'a:0'), ffprobe_duration(a.out)
     report = {
         'tool': 'gom_build.py v%d (LiteDesignz Garden of Memories slideshow)' % VERSION,
         'output': os.path.abspath(a.out),
+        'theme': theme_info,
         'counts': {'photos': N, 'photo_scenes': P, 'garden_scenes': G, 'garden_text_scenes': G_text,
                    'garden_plain_scenes': G_plain, 'text_cards': len(cards), 'captions': len(caps),
-                   'backgrounds_used': len(segs), 'all_57_backgrounds_used': len(segs) == NBG + 1,
+                   'backgrounds_used': len(segs), 'background_count': NBG + 1,
+                   'all_backgrounds_used': len(segs) == NBG + 1,
+                   **({'all_57_backgrounds_used': len(segs) == NBG + 1} if NBG + 1 == 57 else {}),
                    'max_photos_per_scene': max(per_scene), 'small_photos_flagged': sum(1 for p in photos if p['small']),
                    'long_sentence_cards': sum(1 for c in cards if c['long_sentence'])},
         'text_handling': handling,

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""gom_titles.py — Garden of Memories opening title cards (owner's choice 2026-12-13), used by gom_build.py v7.
+"""gom_titles.py — Garden of Memories opening title cards (owner's choice 2026-12-13), used by gom_build.py v7/v8.
+v8 (2026-12-22): set_style() takes the theme's script colours, glow and fonts; the default is the memorial look.
 
 Four styles, all on the intro scene (bgs/00, the cottage), inside the open garden right of the building:
   hero        portrait cropped to a soft arch with a thin gold line + gold script name written in by hand + dates
@@ -18,6 +19,20 @@ DW, DH = 1920, 1080
 GOLD, GOLD_DARK, CREAM = (176, 128, 62), (122, 84, 40), (252, 248, 240)
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT_FONT = os.path.join(HERE, "fonts", "GreatVibes-Regular.ttf")
+ITALIC_FONT, DATES_PX = "CormorantGaramond-Italic.ttf", (50, 58)
+_MEMORIAL = (GOLD, GOLD_DARK, CREAM, SCRIPT_FONT, ITALIC_FONT, DATES_PX)
+
+
+def set_style(gold=None, gold_dark=None, cream=None, script_font=None, italic_font=None, dates_px=None):
+    """v8 themes (gom_build.set_theme): the script-name colours, glow, script font and dates font. None = memorial."""
+    global GOLD, GOLD_DARK, CREAM, SCRIPT_FONT, ITALIC_FONT, DATES_PX
+    m = _MEMORIAL
+    GOLD = tuple(gold) if gold else m[0]
+    GOLD_DARK = tuple(gold_dark) if gold_dark else m[1]
+    CREAM = tuple(cream) if cream else m[2]
+    SCRIPT_FONT = script_font or m[3]
+    ITALIC_FONT = italic_font or m[4]
+    DATES_PX = tuple(dates_px) if dates_px else m[5]
 
 
 def ease(x):
@@ -115,14 +130,14 @@ def build(style, name, dates, portrait_img, crop, W, H, safe_left_frac, font_fn,
         raise ValueError("title style must be one of " + ", ".join(STYLES))
     left = max(int(DW * (safe_left_frac + 0.02)), int(DW * 0.50)); right = int(DW * 0.95)
     cx = (left + right) // 2; maxw = right - left - 40
-    dfont = font_fn("CormorantGaramond-Italic.ttf", 50)
+    dfont = font_fn(ITALIC_FONT, DATES_PX[0])
     L, parts = [], None
     if style == "minimal":
         nf = _fit_script(name, 186, maxw)
         nm = _text(name, nf, "gold", glow=0.8); y = 380
         L += [(nm, cx, y, 1.0, 2.8, "write"), (_rule(380), cx, y + nm.height + 6, 3.6, 0.8, "fade")]
         if dates:
-            L.append((_text(dates, font_fn("CormorantGaramond-Italic.ttf", 58), ink, glow=0.7), cx, y + nm.height + 30, 4.0, 0.8, "fade"))
+            L.append((_text(dates, font_fn(ITALIC_FONT, DATES_PX[1]), ink, glow=0.7), cx, y + nm.height + 30, 4.0, 0.8, "fade"))
         rnd = random.Random(7)
         parts = [(rnd.randint(left, right), rnd.randint(0, DH), rnd.randint(2, 6), rnd.uniform(0.3, 1.2), rnd.uniform(0, 6)) for _ in range(40)]
     else:

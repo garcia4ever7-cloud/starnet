@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
-"""verify_gom.py v5 VIDEO REPORT PHOTOS_DIR BGS_DIR OUT_JSON [TEXT_FILE] [--style original|soft-edge]
+"""verify_gom.py v6 VIDEO REPORT PHOTOS_DIR BGS_DIR OUT_JSON [TEXT_FILE] [--style original|soft-edge]
  - independent check of a gom_build.py video.
+v6 (2026-12-22, themes): BGS_DIR is the theme's background folder (memorial: slideshow/bgs; packs:
+slideshow/themes/<theme>/bgs). The background count comes from the report (gom_build v8 'background_count'; 57 before)
+and must match the folder; backgrounds are looked up by file name; the cream of the original-style frame is the
+theme's glow; a missing LAYOUT.json key falls back to the builder's 0.40 edge. Everything else as v5.
 Style (v4): at every photo slot, full-resolution pixels are compared with the photo itself and with the background
 behind it: on the outer 1-2 px ring of the photo, just outside it, a band just inside the feather, and the centre.
 original = hard edge (ring = photo, outside = cream frame); soft-edge = the ring blends to the garden (ring nearer the
@@ -23,7 +27,7 @@ recomputed here from the rule (grow below 75% of the height to 82% height / 46% 
 clear the building edge in BGS_DIR/LAYOUT.json (+ gap) and it must sit inside the frame; and in the frame itself the
 whole area left of the photo must still be the bare background (the photo is not over the building).
 Checks also: length at least 5:00, each photo exactly once, each background once and as scheduled (all 57 for v3+),
-the end is black, ffprobe facts. Works at any --size the builder used."""
+the end is black, ffprobe facts. Works at any --size the builder used. (v6: "all 57" = all of the theme's backgrounds.)"""
 import json, os, re, subprocess, sys, tempfile
 from PIL import Image, ImageChops, ImageOps, ImageStat
 
@@ -45,6 +49,14 @@ STRIP = 52                            # left 27% of the frame: photo cards start
 GARDEN_MAX_MSE = 60.0                 # error allowed on a garden scene outside any card (a photo card gives thousands)
 TEXT_MIN_MSE = 40.0                   # inside a card's box the frame must differ at least this much from the bare bg
 tmp = tempfile.mkdtemp(prefix='gomv-', dir=os.path.dirname(os.path.abspath(out_p)))
+NB = int((rep.get('counts') or {}).get('background_count') or 57)     # v6: the theme's background count
+THEME = (rep.get('theme') or {}).get('theme', 'memorial')
+_on_disk = 0
+while os.path.isfile(os.path.join(bgs_dir, '%02d.jpg' % _on_disk)):
+    _on_disk += 1
+if _on_disk != NB:
+    sys.exit('verify_gom: %s has %d backgrounds but the report says %d (wrong BGS_DIR for theme %s?)'
+             % (bgs_dir, _on_disk, NB, THEME))
 
 
 def view_box(motion, frac, bw, bh):
@@ -141,7 +153,7 @@ def bar_ok(raw, side, n, tol=16, edge=18):
 
 photos = {f: load_photo(f) for f in sorted(os.listdir(photos_dir))}
 bgsmall = {k: Image.open(os.path.join(bgs_dir, '%02d.jpg' % k)).convert('RGB')
-           .resize((round(AW * ZOOM), round(AH * ZOOM)), Image.LANCZOS) for k in range(57)}
+           .resize((round(AW * ZOOM), round(AH * ZOOM)), Image.LANCZOS) for k in range(NB)}
 
 
 def expected(k, motion, frac):
@@ -178,7 +190,7 @@ for i, b in enumerate(rep['backgrounds']):
         box = (int(bx[0] * AW / W) - 1, int(bx[1] * AH / H) - 1, int(bx[2] * AW / W + 2), int(bx[3] * AH / H + 2))
         fr = frame(t).resize((AW, AH), Image.BILINEAR)
         frac = (t - s) / (e - s)
-        scores = sorted((mse_outside(fr, expected(k, b['motion'], frac), box), k) for k in range(57))
+        scores = sorted((mse_outside(fr, expected(k, b['motion'], frac), box), k) for k in range(NB))
         k0 = scores[0][1]
         inside = mse(fr.crop(box), expected(k0, b['motion'], frac).crop(box))
         row.update(at_s=round(t, 2), seen='%02d.jpg' % k0, mse=round(scores[0][0], 1),
@@ -190,10 +202,10 @@ for i, b in enumerate(rep['backgrounds']):
         frac = (t - s) / (e - s)
         fr = frame(t).resize((AW, AH), Image.BILINEAR)
         if b['type'] == 'garden':
-            scores = sorted((mse(fr, expected(k, b['motion'], frac)), k) for k in range(57))
+            scores = sorted((mse(fr, expected(k, b['motion'], frac)), k) for k in range(NB))
         else:
             fs = fr.crop((0, 0, STRIP, AH))
-            scores = sorted((mse(fs, expected(k, b['motion'], frac).crop((0, 0, STRIP, AH))), k) for k in range(57))
+            scores = sorted((mse(fs, expected(k, b['motion'], frac).crop((0, 0, STRIP, AH))), k) for k in range(NB))
         seen = '%02d.jpg' % scores[0][1]
         row.update(at_s=round(t, 2), seen=seen, mse=round(scores[0][0], 1), runner_up_mse=round(scores[1][0], 1),
                    ok=seen == b['file'] and (b['type'] != 'garden' or scores[0][0] <= GARDEN_MAX_MSE))
@@ -215,7 +227,8 @@ if text_p:
     got = ' '.join(c['text'] for c in cards).split()
     photo_slots = [(p['start_s'], p['end_s']) for p in rep['photos']]
     overlaps = [c['index'] for c in cards if any(a < c['end_s'] and c['start_s'] < b2 for a, b2 in photo_slots)]
-    on_garden = all(rep['backgrounds'][int(c['background'][:2])]['type'] == 'garden-text' for c in cards)
+    btype = {b['file']: b['type'] for b in rep['backgrounds']}
+    on_garden = all(btype.get(c['background']) == 'garden-text' for c in cards)
     seen_caps = {p['file']: p['caption'] for p in rep['photos'] if p.get('caption')}
     res['text'] = {'words_in_file': len(want), 'words_in_cards': len(got), 'words_exact_in_order': want == got,
                    'first_difference': next(({'at_word': i, 'file': a, 'card': b2} for i, (a, b2)
@@ -226,7 +239,7 @@ if text_p:
 
 
 # ---- photo style (v4)
-CREAM = (250, 244, 234)
+CREAM = tuple((rep.get('theme') or {}).get('glow') or (250, 244, 234))   # v6: the theme's glow = the frame cream
 style_rep = rep.get('style') or rep['video'].get('style') or 'original'
 style_want = STYLE_ARG or style_rep
 bgfull = {}
@@ -293,7 +306,8 @@ res['style'] = {'requested': style_want, 'report_says': style_rep, 'matches_repo
 # ---- layout (v5)
 layout_rows = []
 if version >= 5:
-    lay = json.load(open(os.path.join(bgs_dir, 'LAYOUT.json')))
+    lay_p = os.path.join(bgs_dir, 'LAYOUT.json')
+    lay = json.load(open(lay_p)) if os.path.isfile(lay_p) else {}
     gap = lay.get('gap_frac', 0.02)
     BOXW, BOXH = 0.50 * W, 0.70 * H
     for p in rep['photos']:
@@ -312,7 +326,7 @@ if version >= 5:
         shape_ok = abs(pw / ph - w0 / h0) <= 0.02 * (w0 / h0) + 2.0 / ph
         x0, y0 = g['card_xy']
         cw, ch = g['card_px']
-        edge = (lay['building_right'][p['background'][:2]] + gap) * W
+        edge = (lay.get('building_right', {}).get(p['background'][:2], 0.40) + gap) * W
         clear_ok = x0 >= edge - 1
         inside_ok = x0 >= 0 and y0 >= 0 and x0 + cw <= W * 0.98 + 1 and y0 + ch <= H
         # frame: everything left of the photo (and its shadow) is the bare background
@@ -347,7 +361,8 @@ s = res['summary'] = {
     'background_slots': len(seen_b), 'background_slots_ok': sum(r['ok'] for r in res['backgrounds']),
     'distinct_backgrounds_seen': len(set(seen_b)),
     'each_background_at_most_once': len(set(seen_b)) == len(seen_b) and seen_b == sched_b,
-    'all_57_backgrounds_used': sorted(seen_b) == ['%02d.jpg' % k for k in range(57)],
+    'theme': THEME, 'background_count': NB,
+    'all_backgrounds_used': sorted(seen_b) == ['%02d.jpg' % k for k in range(NB)],
     'garden_scenes': len(gardens), 'garden_scenes_clean': sum(r['ok'] for r in gardens),
     'text_cards_seen_on_screen': sum(1 for r in res['backgrounds'] if r['type'] == 'garden-text' and r['ok']),
     'ends_black': max(res['end_frame_mean_rgb']) < 8,
@@ -355,7 +370,9 @@ s = res['summary'] = {
 s['pass'] = (s['at_least_5_00'] and s['each_photo_once'] and s['photo_slots_ok'] == s['photo_slots']
              and s['background_slots_ok'] == s['background_slots'] and s['each_background_at_most_once']
              and s['garden_scenes_clean'] == s['garden_scenes'] and s['ends_black']
-             and (version < 3 or s['all_57_backgrounds_used']))
+             and (version < 3 or s['all_backgrounds_used']))
+if NB == 57:
+    s['all_57_backgrounds_used'] = s['all_backgrounds_used']        # v5 key, kept for memorial readers
 s['style'] = res['style']['requested']
 s['style_ok'] = res['style']['matches_report'] and res['style']['photos_ok'] == res['style']['photos_checked']
 s['pass'] = s['pass'] and s['style_ok']

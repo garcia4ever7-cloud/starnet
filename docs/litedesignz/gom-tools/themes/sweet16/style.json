@@ -1,0 +1,46 @@
+{
+ "theme": "sweet16",
+ "label": "Sweet 16",
+ "look": "sweet 16 pack cover: Playfair, rose-pink script like its peonies and pink pills",
+ "script_font": "GreatVibes-Regular.ttf",
+ "text_font": "PlayfairDisplay.ttf",
+ "italic_font": "PlayfairDisplay-Italic.ttf",
+ "card_px": 44,
+ "caption_px": 39,
+ "name_px": 104,
+ "dates_px": 50,
+ "title_dates_px": [
+  42,
+  48
+ ],
+ "ink": [
+  90,
+  52,
+  66
+ ],
+ "glow": [
+  253,
+  245,
+  247
+ ],
+ "script": [
+  196,
+  92,
+  128
+ ],
+ "script_dark": [
+  140,
+  52,
+  88
+ ],
+ "title_glow": [
+  253,
+  247,
+  248
+ ],
+ "contrast": {
+  "ink_on_glow": 9.77,
+  "script_on_title_glow": 3.82,
+  "script_dark_on_title_glow": 7.22
+ }
+}

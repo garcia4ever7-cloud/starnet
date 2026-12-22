@@ -1,0 +1,46 @@
+{
+ "theme": "graduation",
+ "label": "Graduation",
+ "look": "graduation pack cover: serif with a gold rule; navy ink + gold script (school colours)",
+ "script_font": "GreatVibes-Regular.ttf",
+ "text_font": "CormorantGaramond-Medium.ttf",
+ "italic_font": "CormorantGaramond-Italic.ttf",
+ "card_px": 50,
+ "caption_px": 44,
+ "name_px": 118,
+ "dates_px": 60,
+ "title_dates_px": [
+  50,
+  58
+ ],
+ "ink": [
+  34,
+  50,
+  84
+ ],
+ "glow": [
+  249,
+  248,
+  243
+ ],
+ "script": [
+  166,
+  130,
+  64
+ ],
+ "script_dark": [
+  118,
+  90,
+  36
+ ],
+ "title_glow": [
+  252,
+  250,
+  243
+ ],
+ "contrast": {
+  "ink_on_glow": 11.95,
+  "script_on_title_glow": 3.41,
+  "script_dark_on_title_glow": 6.17
+ }
+}

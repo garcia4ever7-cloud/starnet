@@ -1,0 +1,42 @@
+{
+ "about": "gom_build v8 themes (2026-12-22): each theme = a background folder (00 = intro, 01..NN scenes, LAYOUT.json) and a text style. memorial is the default and keeps the v7 look exactly. Same song for every theme (gom-music-nostalgic-long, owner 2026-12-11). Contrast: ink >= 7:1 on its glow, script >= 3.3:1 (memorial gold) on the title glow.",
+ "default": "memorial",
+ "themes": {
+  "memorial": {
+   "label": "Memorial (Garden of Memories)",
+   "etsy_pack_listing": 4635920575,
+   "bgs": "bgs",
+   "style": "themes/memorial/style.json"
+  },
+  "wedding": {
+   "label": "Wedding",
+   "etsy_pack_listing": 4639672419,
+   "bgs": "themes/wedding/bgs",
+   "style": "themes/wedding/style.json"
+  },
+  "quinceanera": {
+   "label": "Quinceañera",
+   "etsy_pack_listing": 4640166209,
+   "bgs": "themes/quinceanera/bgs",
+   "style": "themes/quinceanera/style.json"
+  },
+  "sweet16": {
+   "label": "Sweet 16",
+   "etsy_pack_listing": 4640181405,
+   "bgs": "themes/sweet16/bgs",
+   "style": "themes/sweet16/style.json"
+  },
+  "engagement": {
+   "label": "Engagement",
+   "etsy_pack_listing": 4645407149,
+   "bgs": "themes/engagement/bgs",
+   "style": "themes/engagement/style.json"
+  },
+  "graduation": {
+   "label": "Graduation",
+   "etsy_pack_listing": 4645449197,
+   "bgs": "themes/graduation/bgs",
+   "style": "themes/graduation/style.json"
+  }
+ }
+}

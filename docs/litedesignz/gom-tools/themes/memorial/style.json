@@ -1,0 +1,46 @@
+{
+ "theme": "memorial",
+ "label": "Memorial (Garden of Memories)",
+ "look": "the v7 approved look: warm brown Cormorant on a cream glow, gold script name (unchanged)",
+ "script_font": "GreatVibes-Regular.ttf",
+ "text_font": "CormorantGaramond-Medium.ttf",
+ "italic_font": "CormorantGaramond-Italic.ttf",
+ "card_px": 50,
+ "caption_px": 44,
+ "name_px": 118,
+ "dates_px": 60,
+ "title_dates_px": [
+  50,
+  58
+ ],
+ "ink": [
+  74,
+  52,
+  38
+ ],
+ "glow": [
+  250,
+  244,
+  234
+ ],
+ "script": [
+  176,
+  128,
+  62
+ ],
+ "script_dark": [
+  122,
+  84,
+  40
+ ],
+ "title_glow": [
+  252,
+  248,
+  240
+ ],
+ "contrast": {
+  "ink_on_glow": 10.6,
+  "script_on_title_glow": 3.3,
+  "script_dark_on_title_glow": 6.34
+ }
+}

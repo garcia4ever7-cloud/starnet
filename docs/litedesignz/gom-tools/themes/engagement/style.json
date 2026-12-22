@@ -1,0 +1,46 @@
+{
+ "theme": "engagement",
+ "label": "Engagement",
+ "look": "engagement pack cover: olive serif with an antique-gold rule",
+ "script_font": "GreatVibes-Regular.ttf",
+ "text_font": "CormorantGaramond-Medium.ttf",
+ "italic_font": "CormorantGaramond-Italic.ttf",
+ "card_px": 50,
+ "caption_px": 44,
+ "name_px": 118,
+ "dates_px": 60,
+ "title_dates_px": [
+  50,
+  58
+ ],
+ "ink": [
+  56,
+  68,
+  44
+ ],
+ "glow": [
+  250,
+  248,
+  240
+ ],
+ "script": [
+  160,
+  128,
+  76
+ ],
+ "script_dark": [
+  114,
+  92,
+  50
+ ],
+ "title_glow": [
+  252,
+  249,
+  241
+ ],
+ "contrast": {
+  "ink_on_glow": 9.72,
+  "script_on_title_glow": 3.51,
+  "script_dark_on_title_glow": 6.06
+ }
+}

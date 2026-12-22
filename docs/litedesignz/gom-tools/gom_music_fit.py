@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Garden of Memories song, fitted to a video's length (owner's choice 2026-12-11: gom-music-nostalgic-long.mp3).
 
-  python3 gom_music_fit.py OUT.mp3 --order PHOTOS_DIR [--text FILE]   # every order: fit to that video's planned length
+  python3 gom_music_fit.py OUT.mp3 --order PHOTOS_DIR [--text FILE] [--theme NAME]   # every order: fit to its planned length
   python3 gom_music_fit.py OUT.mp3 [--length SECONDS] [--list]
 
 EVERY slideshow order gets this song automatically: no "pick the song" step, no asking. The song is "Nostalgic violin
@@ -22,6 +22,8 @@ gom_build.py makes the video as long as the song (min 5:00), so the song starts 
 ending lands as the video fades out. --order works out the length the photos and text need (gom_build.py's own
 plan, no music) and picks the SHORTEST version that still covers it (a song shorter than the video would loop).
 Each version is levelled to -16 LUFS (gain rounded to 0.1 dB). Never overwrites OUT.
+Themes (v8, 2026-12-22): pass the order's --theme (memorial default) - the five packs have 59 backgrounds and their own
+fonts, so the planned length comes from that theme's plan. The song is the same for every theme (owner).
 Source + licence: music/src/ (Pixabay Content License, no Content ID; never share or commit the bare track).
 The earlier three-song theme (test5/test2) lives on in gom_music_fit.py.bak-20261211-nostalgic.
 """
@@ -90,12 +92,13 @@ def lufs(path):
     return float(re.search(r'I:\s+(-?[\d.]+) LUFS', err).group(1))
 
 
-def order_length(photos_dir, text):
+def order_length(photos_dir, text, theme='memorial'):
     """Length gom_build.py plans for this order without music (photos at 5-14 s, cards' reading time, min 5:00)."""
     import importlib.util
     spec = importlib.util.spec_from_file_location('gom_build', os.path.join(HERE, 'gom_build.py'))
     gb = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gb)
+    gb.set_theme(theme)                    # v8: that theme's background count and card font decide the plan
     photos, _ = gb.check_photos(photos_dir)
     secs = [c['seconds'] for c in gb.make_cards(gb.parse_text(text)[0])] if text else []
     P, G, G_text, G_plain, L, g, target = gb.plan(len(photos), 0.0, secs)
@@ -114,6 +117,7 @@ def main():
     ap.add_argument('--order', metavar='PHOTOS_DIR', help="fit to this order's planned video length")
     ap.add_argument('--text', metavar='FILE', help="the order's text.txt (with --order)")
     ap.add_argument('--list', action='store_true', help='show the versions and exit')
+    ap.add_argument('--theme', default='memorial', help="the order's theme (with --order; default memorial)")
     a = ap.parse_args()
     vs = sorted(((n, p, x, length(p, x)) for n, p, x in versions()), key=lambda v: v[3])
     usable = [v for v in vs if v[3] >= 300.0]                 # every version must cover the 5:00 minimum
@@ -131,8 +135,8 @@ def main():
         print('missing source %s' % NOS, file=sys.stderr)
         return 4
     if a.order:
-        need, n, c = order_length(a.order, a.text)
-        print('order: %d photos, %d text cards -> planned video %s (%.3f s)' % (n, c, mmss(need), need))
+        need, n, c = order_length(a.order, a.text, a.theme)
+        print('order (theme %s): %d photos, %d text cards -> planned video %s (%.3f s)' % (a.theme, n, c, mmss(need), need))
     else:
         need = a.length if a.length is not None else full[3]
     if need <= full[3] + 0.05:
