@@ -25,8 +25,33 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
   memory `.../knowledge/knowledge.md`; digest `Download/litedesignz-operator-digest.md`. Two products WAITING FOR THE OWNER:
   retirement signs (cycle 20261221-160951, rec. $9.04) and quinceañera signs (cycle 20261221-182236, rec. $9.99).
   Weekly run is NOT scheduled yet (crontab change was refused by the permission system — owner adds the line, see block below).
+- **Dependability checkpoint (2026-12-22 evening):** atomic state writes, PID-reuse-proof lock, `auto` resume-first mode, market text
+  cleaned before agents read it, digest no longer overwritten by tests. Engine tests 41/41, pipeline 16/16; wrapper verified under a
+  cron-like empty environment; cycle products verified in the OUTBOX page (22 rows). Local backups: `/sdcard/Download/starnet-backups/20261222/`
+  (git bundles of both repos + business state + the paid flower art, with SHA256SUMS). Ready-to-push branch `safe-push-20261222`
+  (held commits excluded) — NOT pushed: owner's yes needed.
 - **Next session:** shop LOGO — brief `docs/handoffs/2026-12-21-next-session-shop-logo.md`. Other open items: owner ticks Etsy's AI
   box on 4645616402 if shown; next sign sets (Retirement / Bridal shower); weekly chain prompt could adopt the workflow (re-grant needed).
+
+### 2026-12-22 evening — dependability checkpoint (no push, no restart, no spend)
+- **Found and fixed (each with a test):** (1) the test suite copied a FAKE digest over the owner's `Download/litedesignz-operator-digest.md`
+  (it showed a test cycle) — digest now only leaves the real workspace; real digest regenerated. (2) `state.json` and other state files
+  were rewritten in place — a crash mid-write could make a cycle unresumable — now temp+fsync+rename everywhere. (3) the lock trusted a
+  bare PID (Android reuses PIDs) — now PID + kernel start time. (4) the weekly run would strand an interrupted cycle — `auto` resumes
+  interrupted/blocked cycles first (never needs_person / awaiting approval). (5) other sellers' titles/tags flowed raw to SCOUT (shell
+  tools) — now cleaned + named as data. (6) profile wording implied auto_within_policy could publish — documented as report-only.
+- **Verified live:** wrapper under `env -i HOME PATH SHELL` (cron-like) with `BO_UNTIL=research`: env loaded, Etsy read, `auto` started a
+  cycle, real SCOUT run 10/10 tools $0, in-flight products skipped, exit 0 (test cycle `20261221-191444` left `stopped_at_research`, never
+  auto-resumed). OUTBOX through the real page: 22 rows for the two cycle products; agent config fingerprint unchanged; no browser left.
+  `git fsck` clean on both repos.
+- **Backups (local, owner's phone storage):** `/sdcard/Download/starnet-backups/20261222/` — incremental git bundles (local-only commits on
+  top of the GitHub tips: restore with `git clone`/`git fetch <bundle>` after fetching GitHub), business state tarball, the 3 paid 8K art
+  layers, SHA256SUMS, README. The bundle includes the two held private commits (Etsy audit JSON, Lambda pages) — that is why it stays
+  local; never upload it to the public repo.
+- **Push prepared, not done:** `~/starnet` branch `safe-push-20261222` = GitHub `feat/harness-backend-station-20261124` + this session's
+  safe commits (cherry-picked, held commits excluded, scanned). On the owner's yes:
+  `git -C ~/starnet push origin safe-push-20261222:feat/harness-backend-station-20261124` (fast-forward) and
+  `git -C ~/starnet push origin phone-port-v0.15.4` (live code: skill commits d8803676d, 0cbd9c7a2).
 
 ### 2026-12-22 — autonomous-business-operator built, two real cycles run to the owner's approval line ($0)
 - **Engine** `scripts/business_operator.py` (+ `businesses/litedesignz/profile.json`, `scripts/business_operator_scheduled.sh`,
