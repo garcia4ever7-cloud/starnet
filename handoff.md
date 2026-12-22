@@ -148,6 +148,34 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
+### 2026-12-22 ~12:05 PST — owner's yes: custom-video listing 4634585355 UPDATED LIVE; AI choice = owner tap; today's work built into StarNet
+- **LIVE (owner: "yes to putting it all up on Etsy"):** `etsy_draft.py live-update 4634585355 <custom-video-themes-20261222/listing/spec.json>
+  --owner-authorized`. Run 1 (11:51): personalization 3 questions POSTed + read back OK, then STOPPED at (c): the read-back compare saw
+  `WHAT&#39;S` vs `WHAT'S` (Etsy HTML-escapes text on read; the stored text was right — unescaped = spec exactly). Fix: `etsy_text()`
+  unescape in `cmd_update` + verify's title check (backup `etsy_draft.py.bak-20261222-unescape`, test added, 143/143). Run 2 (11:52):
+  all 5 steps — personalization re-sent identically, text "match the spec", 9 photos up / 8 old deleted, PDF up then old PDF deleted,
+  **VERIFY 12/12 PASS**, state active, price $200 unchanged. Re-read by etsy_sync 11:54 (title, tags, description, 8->9 images).
+  Undo material: `W/.etsy-personalization-backups/4634585355-20261222T195159Z.json` (the old 1 question) + the 8 old photos in
+  `W/webdesigner/workshop/hf-listing-refs-20261222/`.
+- **"Made with AI" choice — the API CANNOT set it [Certain]:** Etsy OpenAPI 3.0.0 updateListing has no AI field, and GET listing returns
+  none (only who_made=i_did, when_made=2020_2026 on all four). So for **4646150293, 4646142668, 4645616402 (and 4634585355)** it was
+  NOT set and could not be read — **owner taps it** in `https://www.etsy.com/your/shops/me/listing-editor/edit/<id>`. Every listing
+  carries the AI note in its description (verify checks it).
+- **Built into StarNet (owner: "build what you do into StarNet's infrastructure"):**
+  1. `scripts/routine_grant_check.mjs` (read-only; recomputes each granted routine's grantDrive with the live tree's granted-context.js;
+     exit 1 = LAPSED) — **crontab Sun 18:00** (backup `~/.local/state/starnet/crontab.bak-20261222-grantcheck`), report to NIGHT4CHRIST's
+     `litedesignz/routine-grant-check.txt` + `Download/starnet-routine-grant-check.txt`; tested under `env -i` (chain HOLDS).
+  2. TEAM-SYNC.md "What Etsy's API can and cannot do" (AI choice + shop icon/banner = owner taps; entity-escaped read-back; grant check)
+     — synced to 8 agents' `litedesignz/` (etsy_sync hand run 11:54). ADD-A-LISTING.md + Claude Code skill `etsy-add-listing` same rule.
+  3. PUBLISHER custom skill "Etsy draft listings (API)" — new section "What the API cannot do" (route edit, read back: active, guard allow,
+     scan safe; old body in `~/.local/share/StarNet/skill-backups/publisher-etsy-draft-listings-api-20261222.md`).
+  4. `business_operator.py approve` now returns `owner_taps` and puts the AI-choice editor link in next_action (engine tests 91/91).
+  - **NIGHT4CHRIST deliberately untouched** (dossier/skills) so the Mon 12-28 grant stays valid; it reads the rule via synced TEAM-SYNC.
+- **Next 3 steps:** (1) owner: tick the AI choice on 4646150293, 4646142668, 4645616402, 4634585355 in the editor and look at 4634585355
+  in the app (cover, theme dropdown); optionally upload the 15 s six-theme clip as its listing video; (2) owner: pick logo A/B/C +
+  banner in `Download/litedesignz-logo-pick/` and upload in the Etsy app; (3) after Mon 12-28 03:00: read the chain result, then add the
+  LiteDesignz block to NIGHT4CHRIST + re-grant (run `routine_grant_check.mjs` after).
+
 ### 2026-12-22 ~11:55 PST — chain grant VERIFIED good for Mon 12-28; shop-logo method answered (read-only, $0, nothing sent anywhere)
 - **Session start (read live):** `~/starnet` feat/harness-backend @043297ec7, `~/starnet-next` phone-port-v0.15.4 @b790a283d. **The phone
   rebooted 11:07 PST; Termux:Boot restarted StarNet** (boot.log 11:07-11:08): launcher 30971, **sidecar 31368**, cwd `~/starnet-next`,
@@ -168,7 +196,7 @@ See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session ha
   would NOT help; the owner changes the icon/banner in the Etsy app / Shop Manager. Live shop (GET /shops/68905930): icon =
   **our `icon-500x500-v4.png`** (pixel diff 3.1 vs the live 500x500 JPEG), `image_url_760x100` null = **no banner**.
   Pick folder for the owner: `Download/litedesignz-logo-pick/` (live icon, options sheet, A/B/C at 500 px, banner 3360x840, README).
-- **Not done (deliberately):** `etsy_draft.py live-update 4634585355` (waits on the owner's yes after the samples); Openverse photo swap
+- **Not done (deliberately, at 11:55):** ~~`etsy_draft.py live-update 4634585355`~~ (DONE 12:05 on the owner's yes, block above); Openverse photo swap
   (today's 10 searches were used this morning); no restart, no spend, no push.
 - **Next 3 steps:** (1) owner: watch the 6 theme samples, then yes/no to the 4634585355 listing update (one command, APPLY.md);
   (2) owner: pick icon A/B/C (+ banner yes/no) and upload it in the Etsy app; tell Claude which, to record; (3) after the Mon 12-28 03:00 run,

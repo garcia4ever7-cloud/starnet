@@ -665,6 +665,9 @@ try:
 finally:
     shutil.rmtree(TMP, ignore_errors=True)
 
+# 2026-12-22: Etsy's read-back HTML-escapes text; the first live-update stopped on "WHAT&#39;S" vs "WHAT'S"
+ok(ED.etsy_text("WHAT&#39;S INCLUDED &amp; more &quot;x&quot;") == 'WHAT\'S INCLUDED & more "x"' and ED.etsy_text(None) == "",
+   "etsy_text unescapes Etsy's HTML entities (read-back compare)")
 ok(not REAL_CALLS, "no real network or key function was ever called (%s)" % REAL_CALLS)
 ok([snap(p) for p in REAL_PATHS] == REAL_BEFORE, "the real workspace ledger and backup folder are unchanged")
 print("%d/%d PASS" % (sum(RESULTS), len(RESULTS)) if all(RESULTS) else "%d/%d PASS - %d FAILED" % (

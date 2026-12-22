@@ -1327,13 +1327,16 @@ def approve(prof, cid, price=None, publish=False, i_approve=False):
                             "at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}) + "\n")
     st["status"] = "published" if state_after == "active" else "draft_ready"
     st["listing_id"] = int(lid); st["listing_url"] = url
-    st["next_action"] = ("Live: %s" % url) if state_after == "active" else (
-        "Verified draft %s — tap Publish in Etsy (%s) or run approve again with --publish" % (lid, url))
-    packet["result"] = {"listing_id": int(lid), "state": state_after, "url": url}
+    # 2026-12-22: Etsy's API cannot set or read the "made with AI" choice — it is always an owner tap in the editor
+    ai_tap = "tick the AI / made-with-AI choice in the Etsy editor https://www.etsy.com/your/shops/me/listing-editor/edit/%s " \
+             "(the API cannot set it)" % lid
+    st["next_action"] = ("Live: %s — owner: %s" % (url, ai_tap)) if state_after == "active" else (
+        "Verified draft %s — %s, then tap Publish in Etsy (%s) or run approve again with --publish" % (lid, ai_tap, url))
+    packet["result"] = {"listing_id": int(lid), "state": state_after, "url": url, "owner_taps": [ai_tap]}
     write_atomic(os.path.join(d, "APPROVAL-PACKET.json"), json.dumps(packet, indent=1, ensure_ascii=False))
     save(dict(st, dir=d))
     write_knowledge(prof)
-    return {"ok": True, "listing_id": lid, "state": state_after, "url": url}
+    return {"ok": True, "listing_id": lid, "state": state_after, "url": url, "owner_taps": [ai_tap]}
 
 
 PREFLIGHT = True   # tests switch it off

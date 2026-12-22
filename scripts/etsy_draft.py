@@ -53,7 +53,7 @@ SPEC.json: {"title","description","price","tags":[..],"images":[path | {"path","
               "instructions" + "max_allowed_characters" (text_input only), "options":[label|{"label"}] (dropdown only)}]}
 Defaults copy the live LiteDesignz listing 4635920575 (digital download, i_did, 2020_2026, taxonomy 12486, qty 999).
 """
-import base64, hashlib, json, mimetypes, os, secrets, socket, sys, threading, time, unicodedata, uuid
+import base64, hashlib, html, json, mimetypes, os, secrets, socket, sys, threading, time, unicodedata, uuid
 import urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -193,6 +193,11 @@ def api_json(method, path, obj):
 
 
 # ---------- OAuth login (PKCE S256) ----------
+def etsy_text(s):
+    """Etsy's API returns listing text HTML-escaped (&#39; &amp; &quot;); the stored text is what we sent (2026-12-22)."""
+    return html.unescape(s or "")
+
+
 def b64url(b):
     return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
 
@@ -566,7 +571,7 @@ def cmd_verify(lid, spec_path=None):
         check(False, "digital files readable (HTTP %s)" % c2)
     if spec_path:
         spec = json.load(open(spec_path))
-        check(l.get("title") == spec.get("title"), "title matches the spec")
+        check(etsy_text(l.get("title")) == spec.get("title"), "title matches the spec")
         check(money(l.get("price")) == money(spec.get("price")), "price matches the spec (%s)" % money(spec.get("price")))
         want = sorted(t.lower() for t in spec.get("tags") or [])
         check(sorted(t.lower() for t in l.get("tags") or []) == want, "tags match the spec")
@@ -706,9 +711,10 @@ def cmd_update(lid, spec_path, authorized=False):
     if c != 200:
         die("updateListing HTTP %s: %s" % (c, r.get("error")))
     c, back = api("GET", "/listings/%s" % lid)
-    ok = back.get("state") == ("active" if live else "draft") and back.get("title") == spec["title"] and \
-        sorted(t.lower() for t in back.get("tags") or []) == sorted(t.lower() for t in spec.get("tags") or []) and \
-        (back.get("description") or "").strip() == spec["description"].strip()
+    # 2026-12-22: Etsy's read-back HTML-escapes text (an apostrophe comes back as &#39;) - unescape before comparing
+    ok = back.get("state") == ("active" if live else "draft") and etsy_text(back.get("title")) == spec["title"] and \
+        sorted(etsy_text(t).lower() for t in back.get("tags") or []) == sorted(t.lower() for t in spec.get("tags") or []) and \
+        etsy_text(back.get("description")).strip() == spec["description"].strip()
     print("Updated %s %s: state=%s, title/description/tags %s" % ("LIVE listing" if live else "draft", lid, back.get("state"),
                                                                  "match the spec" if ok else "DIFFER"))
     row = {"op": "update", "listing_id": int(lid), "spec": os.path.abspath(spec_path), "spec_hash": spec_hash(spec), "ok": ok}

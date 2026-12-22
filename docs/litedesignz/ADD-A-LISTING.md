@@ -38,8 +38,9 @@ Same steps for Claude Duet (browser), Claude Code (`etsy-add-listing` skill) and
   alt text on every image, a PDF download (no ZIP, 20 MB max) or with a tag over 20 characters — then the same
   command without `--dry-run`. Draft only; the tool cannot publish.
 - **Browser (Duet):** create the listing on etsy.com, save as draft.
-- **AI box:** in the Etsy listing form tick the AI / "designed by" option if the form shows one (the API has no field
-  for it — the owner or Duet ticks it in the browser before publishing).
+- **AI box:** in the Etsy listing form tick the AI / "designed by" option if the form shows one. The API has NO field to set
+  or read it (Etsy OpenAPI checked 2026-12-22) — the owner or Duet ticks it in the editor; never report it as set from the API.
+  Same for the shop icon/banner (owner, Etsy app).
 
 ## 6. Verify three times
 1. **Before sending:** the dry run passes (house rules, files exist).
@@ -61,4 +62,5 @@ file counts, the three verify results quoted, and "tick the AI box if shown". **
 - `etsy_draft.py live-update ID SPEC --owner-authorized [--dry-run]`: pre-check → personalize → text → replace-assets → verify,
   stopping at the first failure. `replace-assets` now uploads each new file BEFORE deleting the old one (never 0 files) and refuses an
   active listing that would pass 20 images. Tests: `python3 -I scripts/test_etsy_personalization.py` (offline).
+  Read-back compares unescape Etsy's HTML entities (`&#39;` = apostrophe) — first real live-update 4634585355 on 2026-12-22, 12/12 PASS.
 

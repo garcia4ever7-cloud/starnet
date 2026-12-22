@@ -151,6 +151,17 @@ StarNet skill "Etsy draft listings (API)"). Check any listing read-only: `python
 - The listing update (Theme dropdown via Etsy personalization, new photos per theme) is PREPARED, not live — the owner
   says yes after the samples (`Download/litedesignz-video-samples/themes/`).
 
+## What Etsy's API can and cannot do (checked in Etsy's own OpenAPI spec, 2026-12-22)
+- CAN (scripts/etsy_draft.py): drafts, title/description/tags, photos + alt text, PDF files, personalization questions
+  (the theme dropdown), verify, publish (owner's yes only).
+- CANNOT: the **"made with AI" / AI generator choice** (no field to set or even read — only who_made/when_made exist) and the
+  **shop icon / banner** (updateShop takes only title, announcement, sale messages). Those are the OWNER'S taps in the Etsy
+  app / listing editor `https://www.etsy.com/your/shops/me/listing-editor/edit/<id>`. Never report them as done from the API.
+- Etsy's read-back HTML-escapes text (an apostrophe comes back as `&#39;`); etsy_draft.py unescapes before comparing.
+- Before Monday's chain: `node ~/starnet/scripts/routine_grant_check.mjs` (also runs Sundays 18:00; report in
+  NIGHT4CHRIST's `litedesignz/routine-grant-check.txt`). LAPSED = the owner re-grants in SCHEDULES; changing NIGHT4CHRIST's
+  dossier, model or the routine's prompt makes it lapse.
+
 ## Next work
 1. Owner: add Anthropic credit (or choose a model plan), re-grant the chain.
 2. Duet: alt text on all 5 listings; memorial pack to 5+ photos and memorial-only text; custom video download as PDF.
