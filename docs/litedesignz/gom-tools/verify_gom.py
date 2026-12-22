@@ -4,7 +4,8 @@
 v6 (2026-12-22, themes): BGS_DIR is the theme's background folder (memorial: slideshow/bgs; packs:
 slideshow/themes/<theme>/bgs). The background count comes from the report (gom_build v8 'background_count'; 57 before)
 and must match the folder; backgrounds are looked up by file name; the cream of the original-style frame is the
-theme's glow; a missing LAYOUT.json key falls back to the builder's 0.40 edge. Everything else as v5.
+theme's glow; a missing LAYOUT.json key falls back to the builder's 0.40 edge; the last scene is checked before the closing
+name card appears. Everything else as v5.
 Style (v4): at every photo slot, full-resolution pixels are compared with the photo itself and with the background
 behind it: on the outer 1-2 px ring of the photo, just outside it, a band just inside the feather, and the centre.
 original = hard edge (ring = photo, outside = cream frame); soft-edge = the ring blends to the garden (ring nearer the
@@ -197,7 +198,10 @@ for i, b in enumerate(rep['backgrounds']):
                    runner_up_mse=round(scores[1][0], 1), text_box_mse=round(inside, 1),
                    ok='%02d.jpg' % k0 == b['file'] and scores[0][0] <= GARDEN_MAX_MSE and inside >= TEXT_MIN_MSE)
     else:
-        t = (s + e) / 2 if i != last_i else min((s + e) / 2, e - 6)
+        # v6: the last scene is checked BEFORE the closing name card appears (gom_build shows it from T - OUTRO + 0.5);
+        # with the card on screen a clean garden could pass or fail by luck (wedding test 12-22: mse 60.3 vs limit 60).
+        outro = rep['lengths'].get('outro_s', 10.0)
+        t = (s + e) / 2 if i != last_i else min((s + e) / 2, e - 6, e - outro + 0.5 - 0.6)
         t = max(t, s + 1.2)
         frac = (t - s) / (e - s)
         fr = frame(t).resize((AW, AH), Image.BILINEAR)

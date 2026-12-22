@@ -89,7 +89,36 @@ def load_order(d):
     if not os.path.isdir(os.path.join(d, 'photos')):
         die(2, 'no photos/ folder in %s' % d)
     o['_text'] = os.path.join(d, 'text.txt') if os.path.isfile(os.path.join(d, 'text.txt')) else None
+    if o['_text']:
+        normalize_text(o['_text'])
     return o
+
+
+MARKER_SAME_LINE = re.compile(r'^(\s*)@(opening|story|closing)[ \t]*[:\-]?[ \t]+(\S.*)$')
+
+
+def normalize_text(path):
+    """An easy slip (seen in a real agent run, 2026-12-22): '@opening Two hearts...' on ONE line. gom_build reads a
+    marker only when it is alone on its line, so the marker would show on screen. Put the marker on its own line and the
+    words on the next (the words themselves are never changed); the original is kept as text.txt.orig."""
+    raw = open(path, encoding='utf-8').read()
+    lines, fixed = raw.split('\n'), 0
+    out = []
+    for ln in lines:
+        m = MARKER_SAME_LINE.match(ln)
+        if m:
+            out += ['@' + m.group(2), m.group(3)]
+            fixed += 1
+        else:
+            out.append(ln)
+    if fixed:
+        keep = path + '.orig'
+        if not os.path.exists(keep):
+            shutil.copyfile(path, keep)
+        open(path, 'w', encoding='utf-8').write('\n'.join(out))
+        print('NOTE: text.txt had %d marker line(s) with words on the same line; put each marker on its own line '
+              '(words unchanged; original kept as text.txt.orig)' % fixed)
+    return fixed
 
 
 def build_args(o, d):
