@@ -24,6 +24,17 @@ Use this when the Commander says something like "find our next profitable produc
   [--price X] [--publish]` (draft → verify → optional publish → read-back → outcome recorded). Never run it yourself, and never
   type `--i-approve` for anyone: it exists so the owner's decision stays the owner's.
 
+## Flowers: never the same flowers across listings (owner's standing rule, 2026-12-22)
+- Every product wears its own flower LOOK (main flowers + supporting flowers + palette), defined in the business profile
+  (`brand.looks`) and tracked per live listing in `business/<business>/looks-registry.json`. The program picks the look at the
+  concept stage: a matching pair of ONE occasion (signs + advice cards) shares its partner's look; anything else gets a look no
+  listing or unfinished cycle uses. When every look is taken the cycle stops for a person ("LOOK (new flowers needed…)"):
+  new floral art costs Higgsfield credits, so only the owner can say yes.
+- STORYWRITER and COPYWRITER are told the product's flowers; captions, alt text and descriptions name only those.
+- The flower library (`litedesignz/FLOWERS.md` in each agent's folder; DESIGNER's style `litedesignz-flower-library`) lists
+  what every live listing already uses, untaken looks, and real flowers by colour (light first), season, occasion, meaning,
+  how they photograph and what image models get wrong. Read it before proposing a new look.
+
 ## What the crew does in a cycle
 - **inventory** (program): reads every listing in the shop; nothing the shop already sells can be proposed (occasion x product type).
 - **research — SCOUT:** real Etsy search data plus the business memory → 2-6 new candidates, each with quoted evidence and a price band.
