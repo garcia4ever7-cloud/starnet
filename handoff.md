@@ -270,6 +270,27 @@ See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session ha
   (add `--publish` to go live), same for 20261221-182236 / 20261221-194936; (2) check `business-operator.log` after the Wednesday
   04:10 run; (3) decide whether NIGHT4CHRIST (or another agent) should carry the operator skill (needs a chain re-grant for NIGHT4CHRIST).
 
+### 2026-12-22 night — read-only check after the 10x push (only this file changed; no publish, no push, no Etsy login)
+- **Cycle 20261221-194936 (retirement ADVICE CARDS) FINISHED** at the owner's line: `awaiting_owner_approval`, all 10 stages done,
+  8 agent runs, **$0 booked** (each run $0, Codex). Products waiting for the owner (pictures `Download/litedesignz-review-<id>.jpg`):
+  20261221-160951 retirement signs (rec. $9.04), 20261221-182236 quinceañera signs (rec. $9.99), 20261221-194936 retirement advice
+  cards (rec. $4.99).
+- **Why $9.04, not $8.99:** HARVEST used the market scan's median for "retirement party signs" (12,370 active listings, median $9.04)
+  as its recommendation, and `gate_strategy` only checks the template band ($6-$15). The engine knows neither .99 endings nor the
+  shop's own price ladder (live graduation bundle 4645616402 = $8.99). It is a recommendation: approve with `--price 8.99` to keep
+  the ladder. Proposed fix (NOT built): profile rule for .99 endings + same-type price alignment in `gate_strategy`.
+- **Weekly schedule — owner adds the line** (`crontab -e`). crond is RUNNING (PID 1056); the crontab already sets SHELL/PATH/HOME
+  for the 6-hourly etsy_sync line; the wrapper is executable with a Termux shebang. Exact line (Wednesdays 04:10; prefix
+  `BO_COUNT=2 ` for two products per run). It has never fired yet:
+  `10 4 * * 3 /data/data/com.termux/files/home/starnet/scripts/business_operator_scheduled.sh litedesignz >> /data/data/com.termux/files/home/.local/state/starnet/business-operator.cron.out 2>&1`
+- **Restart (owner's own Termux tab; loads the updated operator skill):** `.spend-pending` must be empty → `kill 19271; kill 19294`
+  (launcher, then sidecar — PIDs read 12-22 night; re-read with `pgrep -af 'start-starnet.sh|node sidecar/index.js'`) → wait until
+  `curl -s -m 2 http://127.0.0.1:8787/api/health` stops answering → `cd ~ && setsid nohup bash ~/start-starnet.sh >> ~/.local/state/starnet/launcher.out 2>&1 < /dev/null &`.
+- **Git:** GitHub station `f0f2d514c`, phone-port `a7bd265bd` (unchanged); this note is a LOCAL commit only.
+- **Next 3 steps:** (1) owner reviews the 3 pictures and approves the yeses (retirement signs suggested at `--price 8.99`);
+  (2) owner adds the cron line and restarts StarNet; (3) build the price-ending rule, then `auto --type advice-cards` for
+  graduation advice cards (pairs with live listing 4645616402).
+
 ### 2026-12-21 late afternoon PST — PUBLISHED (owner's explicit authorisation): listing 4645616402 is ACTIVE
 - Live: https://www.etsy.com/listing/4645616402/graduation-party-sign-bundle-class-of — Graduation Party Sign Bundle v2 (garden florals), $8.99.
 - Done via `etsy_draft.py`: `update` (text) → `replace-assets` (first live run: 5 images + 5 PDFs uploaded 201, old deleted 204) →
