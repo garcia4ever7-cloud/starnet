@@ -411,5 +411,42 @@ with tempfile.TemporaryDirectory() as tR:
     finally:
         B.W = _ow
 
+# ---- approve is resumable and never makes a second draft ----
+with tempfile.TemporaryDirectory() as tP:
+    _ow = B.W; B.W = tP; _etsy2 = B.etsy
+    try:
+        spP = os.path.join(tP, "etsy-spec.json"); json.dump({"title": "T", "price": "5.99"}, open(spP, "w"))
+        def mk(cid_, status_, extra=None):
+            d_ = B.cycle_dir("litedesignz", cid_); os.makedirs(d_)
+            json.dump(dict({"id": cid_, "status": status_, "stages": {}, "business": "litedesignz"}, **(extra or {})), open(os.path.join(d_, "state.json"), "w"))
+            json.dump({"etsy_spec": spP}, open(os.path.join(d_, "APPROVAL-PACKET.json"), "w"))
+            return d_
+        callsP = []
+        def fakeP(args, timeout=900):
+            callsP.append(args[0])
+            if args[0] == "draft": return 1, "Draft created: listing 901 (state=draft)\nERROR: draft 901 made, but these uploads failed: x"
+            if args[0] == "resume": return 0, "resume: complete\n"
+            if args[0] == "verify": return 0, "VERIFY: PASS\n"
+            if args[0] == "publish": return 0, "Etsy reports listing 901 state=active\nPublic URL: https://www.etsy.com/listing/901/x\n"
+            return 1, "?"
+        B.etsy = fakeP
+        dP = mk("20261222-150000", "awaiting_owner_approval")
+        rP = B.approve(prof, "20261222-150000", i_approve=True)
+        ok(rP["ok"] and callsP == ["draft", "resume", "verify"] and json.load(open(os.path.join(dP, "state.json")))["status"] == "draft_ready",
+           "a draft whose uploads failed is finished with resume, verified, and left as a draft (no --publish)")
+        callsP.clear()
+        try:
+            B.approve(prof, "20261222-150000", i_approve=True); ok(False, "draft_ready without --publish must refuse")
+        except SystemExit as e:
+            ok("--publish" in str(e) and callsP == [], "a verified draft is not drafted again; approve asks for --publish")
+        try:
+            B.approve(prof, "20261222-150000", i_approve=True, publish=True, price="7.99"); ok(False, "price on an existing draft must refuse")
+        except SystemExit as e:
+            ok("change its price in Etsy" in str(e) and callsP == [], "a new price is refused once the draft exists (it would not reach Etsy)")
+        rP2 = B.approve(prof, "20261222-150000", i_approve=True, publish=True)
+        ok(rP2["ok"] and rP2["state"] == "active" and callsP == ["verify", "publish"], "approve --publish later publishes THAT draft (verify first, no new draft)")
+    finally:
+        B.W = _ow; B.etsy = _etsy2
+
 print("RESULT:", "PASS" if not fails else "FAIL (%d)" % len(fails))
 sys.exit(1 if fails else 0)

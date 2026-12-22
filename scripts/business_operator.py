@@ -1056,16 +1056,25 @@ def etsy(args, timeout=900):
 
 
 def approve(prof, cid, price=None, publish=False, i_approve=False):
-    """The owner's approval as ONE command: draft -> verify -> optional publish -> read back -> record outcome -> state."""
+    """The owner's approval as ONE command: draft -> verify -> optional publish -> read back -> record outcome -> state.
+    Resumable (12-22): a draft whose uploads failed is finished with `etsy_draft.py resume`, a verified draft
+    (draft_ready) can be published later with --publish, and no path ever makes a second draft for one cycle."""
     if not i_approve:
         sys.exit("approve is the OWNER's decision: add --i-approve to confirm (agents and Claude never run this on their own)")
     d = cycle_dir(prof["business"], cid)
     st = json.load(open(os.path.join(d, "state.json")))
-    if st.get("status") != "awaiting_owner_approval":
-        sys.exit("cycle %s is %s, not awaiting_owner_approval — nothing done" % (cid, st.get("status")))
+    status = st.get("status")
+    if status not in ("awaiting_owner_approval", "draft_incomplete", "draft_failed_verify", "draft_ready"):
+        sys.exit("cycle %s is %s, not awaiting_owner_approval — nothing done" % (cid, status))
+    if status == "draft_ready" and not publish:
+        sys.exit("cycle %s already has a verified draft (%s) — add --publish to publish it, or tap Publish in Etsy" % (
+            cid, st.get("listing_id")))
     packet = json.load(open(os.path.join(d, "APPROVAL-PACKET.json")))
     spec_path = packet["etsy_spec"]
+    lid = str(st["listing_id"]) if status != "awaiting_owner_approval" and st.get("listing_id") else None
     if price is not None:
+        if lid:
+            sys.exit("cycle %s already has draft %s: change its price in Etsy (a new price here would not reach that draft)" % (cid, lid))
         spec = json.load(open(spec_path))
         p = float(price)
         if not 0.2 <= p <= 1000:
@@ -1073,20 +1082,32 @@ def approve(prof, cid, price=None, publish=False, i_approve=False):
         spec["price"] = "%.2f" % p
         write_atomic(spec_path, json.dumps(spec, indent=1, ensure_ascii=False))
         packet["owner_price"] = spec["price"]
-    code, out = etsy(["draft", spec_path])
-    m = re.search(r"Draft created: listing (\d+)", out)
-    if code != 0 or not m:
-        return {"ok": False, "step": "draft", "output": out[-800:]}
-    lid = m.group(1)
+
+    def mark(status_, lid_):
+        st["status"] = status_; st["listing_id"] = int(lid_); save(dict(st, dir=d))
+    if lid is None:
+        code, out = etsy(["draft", spec_path])
+        m = re.search(r"Draft created: listing (\d+)", out)
+        if not m:
+            return {"ok": False, "step": "draft", "output": out[-800:]}
+        lid = m.group(1)
+        if code != 0:                       # the draft exists but some uploads failed: finish them, never a second draft
+            mark("draft_incomplete", lid)
+            status = "draft_incomplete"
+    if status == "draft_incomplete":
+        code, rout = etsy(["resume", lid, spec_path])
+        if code != 0 or "resume: complete" not in rout:
+            mark("draft_incomplete", lid)
+            return {"ok": False, "step": "resume", "listing_id": lid, "output": rout[-800:]}
     code, vout = etsy(["verify", lid, spec_path])
     if code != 0 or "VERIFY: PASS" not in vout:
-        st["status"] = "draft_failed_verify"; st["listing_id"] = int(lid); save(dict(st, dir=d))
+        mark("draft_failed_verify", lid)
         return {"ok": False, "step": "verify", "listing_id": lid, "output": vout[-800:]}
     state_after, url = "draft", "https://www.etsy.com/your/shops/me/listing-editor/edit/%s" % lid
     if publish:
         code, pout = etsy(["publish", lid, spec_path, "--owner-authorized"])
         if code != 0 or "state=active" not in pout:
-            st["status"] = "draft_ready"; st["listing_id"] = int(lid); save(dict(st, dir=d))
+            mark("draft_ready", lid)
             return {"ok": False, "step": "publish", "listing_id": lid, "output": pout[-800:]}
         state_after = "active"
         mu = re.search(r"Public URL: (\S+)", pout)
@@ -1098,7 +1119,8 @@ def approve(prof, cid, price=None, publish=False, i_approve=False):
                             "at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}) + "\n")
     st["status"] = "published" if state_after == "active" else "draft_ready"
     st["listing_id"] = int(lid); st["listing_url"] = url
-    st["next_action"] = ("Live: %s" % url) if state_after == "active" else ("Verified draft %s — tap Publish in Etsy: %s" % (lid, url))
+    st["next_action"] = ("Live: %s" % url) if state_after == "active" else (
+        "Verified draft %s — tap Publish in Etsy (%s) or run approve again with --publish" % (lid, url))
     packet["result"] = {"listing_id": int(lid), "state": state_after, "url": url}
     write_atomic(os.path.join(d, "APPROVAL-PACKET.json"), json.dumps(packet, indent=1, ensure_ascii=False))
     save(dict(st, dir=d))
