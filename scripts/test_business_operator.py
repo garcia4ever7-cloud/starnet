@@ -135,6 +135,19 @@ with tempfile.TemporaryDirectory() as t5:
     finally:
         B.run_agent = _saved_ra; B.gate_render = _saved_gr; B.contact_sheet = _saved_cs; B.log = _lg2
 
+with tempfile.TemporaryDirectory() as t6:
+    _ow = B.W; B.W = t6
+    os.makedirs(os.path.join(t6, "agent/etsy-shop"))
+    json.dump({"listings": [{"listing_id": 1, "state": "active", "occasion": "quinceanera", "type": "slideshow-backgrounds",
+                             "title": "Quinceañera Slideshow Backgrounds, 59 Floral"},
+                            {"listing_id": 2, "state": "inactive", "occasion": "wedding", "type": "slideshow-backgrounds", "title": "Wedding Slideshow"}]},
+              open(os.path.join(t6, prof["inventory"]["file"]), "w"))
+    ok(B.matching_line(prof, {"occasion": "quinceanera", "product_type": "printable-signs"}) == "Matches the LiteDesignz Quinceañera slideshow backgrounds"
+       and B.matching_line(prof, {"occasion": "wedding", "product_type": "printable-signs"}) == ""
+       and B.matching_line(prof, {"occasion": "retirement", "product_type": "printable-signs"}) == "",
+       "cross-sell line only when an ACTIVE matching listing exists")
+    B.W = _ow
+
 # ---- QC routing by kind (12-22: every QC blocker used to go back to STORYWRITER, rewording the product needlessly) ----
 with tempfile.TemporaryDirectory() as t3:
     seen = []

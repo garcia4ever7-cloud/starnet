@@ -385,6 +385,9 @@ def st_create(state):
     tmpl = prof["templates"][strat["product_type"].lower()]
     spec_path = os.path.join(state["dir"], "out", "spec.json")
     spec = json.load(open(spec_path))
+    m = matching_line(prof, strat)
+    if m and not spec.get("matches"):        # cross-sell, only when the inventory PROVES the matching listing is live
+        spec["matches"] = m; json.dump(spec, open(spec_path, "w"), indent=1, ensure_ascii=False)
     out = os.path.join(W, "webdesigner", "outbox", prof["business"], "cycle-" + state["id"], spec["slug"])
     import litedesignz_signs as G
     arts = [os.path.join(W, a) for a in prof["brand"]["art_layers"]]
@@ -401,6 +404,21 @@ def st_create(state):
     f = gate_render(state, rep)
     return f, "%d PDFs (%s), %d listing images in %s" % (len(rep["pdfs"]), ", ".join("%.1fMB" % (p["bytes"] / 1e6) for p in rep["pdfs"]),
                                                        len(rep["listing"]), out.replace(W + "/", "W/"))
+
+
+def matching_line(prof, pick):
+    """'Matches the LiteDesignz Quinceañera slideshow backgrounds' — only if an ACTIVE listing of another type exists for the
+    same occasion (12-22: the quinceañera sign cycle did not mention the live quinceañera backgrounds pack)."""
+    try:
+        inv = json.load(open(os.path.join(W, prof["inventory"]["file"])))["listings"]
+    except Exception:  # noqa: BLE001
+        return ""
+    occ, typ = str(pick.get("occasion", "")).lower(), str(pick.get("product_type", "")).lower()
+    for i in inv:
+        if i.get("state") == "active" and i.get("occasion") == occ and i.get("type") != typ and i.get("type") == "slideshow-backgrounds":
+            name = (i.get("title") or "").split(" Slideshow")[0].strip() or occ.title()
+            return "Matches the %s %s slideshow backgrounds" % (prof["display_name"], name)
+    return ""
 
 
 def contact_sheet(state):
@@ -660,6 +678,12 @@ def write_knowledge(prof):
         rows = [json.loads(l) for l in open(os.path.join(kd, "outcomes.jsonl")) if l.strip()]
     except FileNotFoundError:
         pass
+    # one record per cycle (a resumed cycle runs `learn` again: the LAST record wins), events kept apart
+    latest = {}
+    for r in rows:
+        if "status" in r:
+            latest[r["cycle"]] = r
+    rows = list(latest.values()) + [r for r in rows if r.get("event")]
     perf = None
     pf = sorted(x for x in os.listdir(kd) if x.startswith("performance-")) if os.path.isdir(kd) else []
     if pf:

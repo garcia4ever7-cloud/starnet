@@ -19,8 +19,36 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 - **Workflow (reusable):** TEAM-SYNC.md "Product workflow v2": inventory check → SCOUT → HARVEST → STORYWRITER spec →
   `litedesignz_signs.py` (v1 gold / v2 `--style garden --art ...`) → COPYWRITER → QC_EDITOR → PUBLISHER draft → owner yes → publish.
   Agents run for real via `scripts/litedesignz_agent.mjs` (Codex runs book $0). Tests: `python3 -I scripts/test_litedesignz_pipeline.py`.
+- **AUTONOMOUS BUSINESS OPERATOR (2026-12-22):** `python3 -I scripts/business_operator.py cycle --business litedesignz` runs a full
+  cycle with the real agents ($0, Codex) and stops at `awaiting_owner_approval` (never touches Etsy/money/prices). Profile
+  `businesses/litedesignz/profile.json`; cycles + REPORT.md + APPROVAL-PACKET.json under `W/agent/business/litedesignz/cycles/`;
+  memory `.../knowledge/knowledge.md`; digest `Download/litedesignz-operator-digest.md`. Two products WAITING FOR THE OWNER:
+  retirement signs (cycle 20261221-160951, rec. $9.04) and quinceañera signs (cycle 20261221-182236, rec. $9.99).
+  Weekly run is NOT scheduled yet (crontab change was refused by the permission system — owner adds the line, see block below).
 - **Next session:** shop LOGO — brief `docs/handoffs/2026-12-21-next-session-shop-logo.md`. Other open items: owner ticks Etsy's AI
   box on 4645616402 if shown; next sign sets (Retirement / Bridal shower); weekly chain prompt could adopt the workflow (re-grant needed).
+
+### 2026-12-22 — autonomous-business-operator built, two real cycles run to the owner's approval line ($0)
+- **Engine** `scripts/business_operator.py` (+ `businesses/litedesignz/profile.json`, `scripts/business_operator_scheduled.sh`,
+  tests `scripts/test_business_operator.py` 32/32): inventory → SCOUT → HARVEST → STORYWRITER → template build → DESIGNER → code
+  gates + QC_EDITOR → COPYWRITER → decision (APPROVAL-PACKET, Outbox registration, REPORT.md) → learn. Routing by kind (wording →
+  STORYWRITER, listing → COPYWRITER, layout → person); minor points + listing-image polish after 3 QC rounds → owner's report;
+  reviewer "missing file" claims checked against its inputs; lock; preflight; interrupted-stage recovery; resume --from/--feedback;
+  in-flight duplicate refusal; inventory-proven cross-sell line; digest; record-outcome; views/day learning.
+- **Cycle 1** (retirement signs, 20261221-160951): long, because every round exposed a real defect, each now fixed + tested —
+  stale files across retries, layout vs wording routing, "Kind Words" read as one word (script now set word by word: gap 1 px →
+  41 px), italic line overflow, flowers ghosting through panels (now opaque), overlapping cover (negative gap), contact-sheet
+  misreads, detail caption clipping/crop, unbalanced grid, a reviewer's false "files missing" claim. Final: DESIGNER PASS, QC PASS,
+  awaiting owner. 39 agent runs, $0.
+- **Cycle 2** (quinceañera signs, 20261221-182236): from scratch, untouched — every stage passed FIRST TRY, 0 retries, 6 agent
+  runs, $0, ~16 min; SCOUT skipped retirement (in flight); HARVEST used a .99 price point.
+- **Library skill** `~/starnet-next/sidecar/skills/library/autonomous-business-operator.md` (commit d8803676d) — parsed by StarNet's
+  own catalog (76 skills); LOADS AT THE NEXT SIDECAR RESTART (owner's yes). Station tests: bundle-source-integrity 29, class-loadouts
+  2656, catalog suites — all OK.
+- **Owner actions to make it run itself:** (1) add the weekly line: `(crontab -l; echo "10 4 * * 3 $HOME/starnet/scripts/business_operator_scheduled.sh litedesignz") | crontab -`;
+  (2) restart the sidecar when convenient (loads the skill); (3) review/approve the two packets; after publishing run
+  `business_operator.py record-outcome --cycle <id> --listing <id>`; (4) Etsy re-login with `transactions_r` to learn from sales.
+- Live sign bundle 4645616402 could get the same quality upgrades (opaque panels, word gap, honest cover) — owner's call (live listing).
 
 ### 2026-12-21 evening — logo work finished locally; DESIGNER got a brand system + self-checking layout (nothing live changed)
 - **Logo concepts (free session):** all 9 files were ALREADY in MY WORK → DELIVERABLES (run logo-deliverables-20261221, kept; checked once
