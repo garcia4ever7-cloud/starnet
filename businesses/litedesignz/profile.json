@@ -1,171 +1,415 @@
 {
-  "business": "litedesignz",
-  "display_name": "LiteDesignz",
-  "note": "Business profile for the autonomous-business-operator engine (scripts/business_operator.py). Public facts and policy only: NO keys, tokens or customer data (this repo is public).",
-  "shop": {
-    "platform": "etsy",
-    "shop_id": 68905930,
-    "url": "https://www.etsy.com/shop/LiteDesignz"
-  },
-  "brand": {
-    "style_file": "webdesigner/styles/litedesignz-wedding-stationery.md",
-    "brand_doc": "docs/litedesignz/BRAND.md",
-    "house_rules": "docs/litedesignz/TEAM-SYNC.md",
-    "art_layers": [
-      "webdesigner/workshop/hf-litedesignz-grad-signs-v2/art-0-top-garland.png",
-      "webdesigner/workshop/hf-litedesignz-grad-signs-v2/art-1-bottom-bouquet.png",
-      "webdesigner/workshop/hf-litedesignz-grad-signs-v2/art-2-diagonal-corners.png"
-    ],
-    "art_provenance_ai": true,
-    "ai_note": "The floral artwork was made with help from AI image tools and chosen and checked by LiteDesignz. All lettering and layout were set by LiteDesignz."
-  },
-  "inventory": {
-    "command": [
-      "python3",
-      "-I",
-      "scripts/litedesignz_inventory.py"
-    ],
-    "check": [
-      "python3",
-      "-I",
-      "scripts/litedesignz_inventory.py",
-      "check"
-    ],
-    "file": "agent/etsy-shop/inventory.json"
-  },
-  "research": {
-    "market_command": [
-      "python3",
-      "-I",
-      "scripts/litedesignz_market.py"
-    ],
-    "candidate_queries": [
-      "retirement party signs | retirement party sign",
-      "bridal shower signs | bridal shower sign bundle",
-      "baby shower signs | baby shower sign bundle",
-      "baptism signs | baptism sign printable",
-      "anniversary party signs | anniversary party sign",
-      "sweet 16 signs | sweet 16 party sign",
-      "quinceanera signs | quinceanera sign printable",
-      "wedding sign bundle | wedding sign bundle printable",
-      "memorial service signs | celebration of life sign",
-      "birthday party signs | birthday party sign bundle",
-      "graduation advice cards | graduation advice cards printable",
-      "retirement advice cards | retirement advice cards",
-      "baby shower advice cards | baby shower advice cards printable",
-      "bridal shower advice cards | bridal shower advice cards",
-      "wedding advice cards | wedding advice cards printable"
-    ]
-  },
-  "templates": {
-    "printable-signs": {
-      "builder": "garden-signs",
-      "sizes": [
-        "8x10",
-        "11x14",
-        "16x20",
-        "18x24"
-      ],
-      "signs_min": 5,
-      "signs_max": 8,
-      "script_max": 16,
-      "line_max": 48,
-      "sub_max": 40,
-      "taxonomy_id": 1334,
-      "price_floor": 6.0,
-      "price_ceiling": 15.0
-    },
-    "advice-cards": {
-      "builder": "garden-cards",
-      "note": "Fill-in advice/wishes cards + a matching 8x10 table sign (2026-12-22). Category 1350 (Party Games) = what 25 of the top 50 'retirement advice cards' listings use (probed 2026-12-22); market median $4-5.",
-      "sizes": [
-        "5x7",
-        "4x6",
-        "letter-2up"
-      ],
-      "signs_min": 2,
-      "signs_max": 4,
-      "script_max": 18,
-      "line_max": 34,
-      "sub_max": 36,
-      "sign_line_max": 48,
-      "slug_suffix": "advice-cards",
-      "example_spec": "businesses/litedesignz/examples/advice-cards.spec.json",
-      "taxonomy_id": 1350,
-      "price_floor": 3.0,
-      "price_ceiling": 9.0
-    }
-  },
-  "agents": {
-    "research": "scout",
-    "strategy": "harvest",
-    "concept": "storywriter",
-    "design_review": "webdesigner",
-    "qc": "qceditor",
-    "listing": "copywriter",
-    "publish": "publisher",
-    "lead": "agent"
-  },
-  "cost_mode": "zero",
-  "model_overrides_for_zero_cost": {
-    "webdesigner": [
-      "codex",
-      "gpt-6-luna"
-    ],
-    "qceditor": [
-      "codex",
-      "gpt-6-luna"
-    ],
-    "publisher": [
-      "codex",
-      "gpt-6-luna"
-    ],
-    "agent": [
-      "codex",
-      "gpt-6-luna"
-    ]
-  },
-  "publish_policy": {
-    "mode": "approval_required",
-    "explain": "approval_required = the cycle stops at a checked listing packet and asks the owner. auto_within_policy is RESERVED: in this engine version it only REPORTS that a product would qualify (rules in auto_rules). The engine never creates a draft, publishes or sets a price on its own; only the owner's `business_operator.py approve ... --i-approve` command does (owner rule 2026-12-22). Only the owner changes this field.",
-    "auto_rules": {
-      "product_types": [
-        "printable-signs"
-      ],
-      "max_price": 12.0,
-      "max_auto_per_week": 1,
-      "requires_all_gates": true
-    },
-    "owner_authorized_on": null
-  },
-  "spelling_allow": [
-    "litedesignz",
-    "quinceanera",
-    "quinceañera",
-    "xv",
-    "grad",
-    "graduate",
-    "selfie",
-    "photobooth",
-    "dessert",
-    "keepsake",
-    "canva",
-    "capcut",
-    "etsy",
-    "pdf",
-    "pdfs",
-    "dpi",
-    "mr",
-    "mrs",
-    "bff",
-    "bae",
-    "lol",
-    "ok",
-    "okay",
-    "retiree",
-    "retirees"
+ "business": "litedesignz",
+ "display_name": "LiteDesignz",
+ "note": "Business profile for the autonomous-business-operator engine (scripts/business_operator.py). Public facts and policy only: NO keys, tokens or customer data (this repo is public).",
+ "shop": {
+  "platform": "etsy",
+  "shop_id": 68905930,
+  "url": "https://www.etsy.com/shop/LiteDesignz"
+ },
+ "brand": {
+  "style_file": "webdesigner/styles/litedesignz-wedding-stationery.md",
+  "brand_doc": "docs/litedesignz/BRAND.md",
+  "house_rules": "docs/litedesignz/TEAM-SYNC.md",
+  "art_layers": [
+   "webdesigner/workshop/hf-litedesignz-grad-signs-v2/art-0-top-garland.png",
+   "webdesigner/workshop/hf-litedesignz-grad-signs-v2/art-1-bottom-bouquet.png",
+   "webdesigner/workshop/hf-litedesignz-grad-signs-v2/art-2-diagonal-corners.png"
   ],
-  "learning": {
-    "dir": "agent/business/litedesignz/knowledge"
+  "art_provenance_ai": true,
+  "ai_note": "The floral artwork was made with help from AI image tools and chosen and checked by LiteDesignz. All lettering and layout were set by LiteDesignz.",
+  "looks": {
+   "garden-blush-roses": {
+    "name": "Garden blush roses (Graduation, 2026-12-21)",
+    "flowers_main": [
+     "blush and peach garden roses",
+     "ivory ranunculus",
+     "pale pink sweet peas"
+    ],
+    "flowers_support": [
+     "champagne spray roses",
+     "white stock",
+     "jasmine vine",
+     "eucalyptus",
+     "dusty miller",
+     "maidenhair fern"
+    ],
+    "art_layers": [
+     "webdesigner/workshop/hf-litedesignz-grad-signs-v2/art-0-top-garland.png",
+     "webdesigner/workshop/hf-litedesignz-grad-signs-v2/art-1-bottom-bouquet.png",
+     "webdesigner/workshop/hf-litedesignz-grad-signs-v2/art-2-diagonal-corners.png"
+    ],
+    "paper": [
+     251,
+     246,
+     239
+    ],
+    "colorway_garden": {},
+    "panel_centers": [
+     0.61,
+     0.4,
+     0.52
+    ],
+    "higgsfield_jobs": [
+     "ef20a298",
+     "dca771b1",
+     "382f365f"
+    ]
+   },
+   "pastel-meadow": {
+    "name": "Pastel meadow (Retirement pair, 2026-12-22; owner's reference bouquets)",
+    "flowers_main": [
+     "sky-blue delphinium",
+     "coral and peach dahlias",
+     "white chamomile",
+     "lilac stock",
+     "pale pink and peach carnations",
+     "soft pink gerbera"
+    ],
+    "flowers_support": [
+     "white tulips",
+     "lavender scabiosa",
+     "blue oxypetalum (tweedia)",
+     "white cosmos",
+     "yellow craspedia",
+     "olive sprigs",
+     "feathery grasses"
+    ],
+    "art_layers": [
+     "webdesigner/workshop/hf-litedesignz-looks/pastel-meadow/art-0-top-garland.png",
+     "webdesigner/workshop/hf-litedesignz-looks/pastel-meadow/art-1-bottom-bouquet.png",
+     "webdesigner/workshop/hf-litedesignz-looks/pastel-meadow/art-2-diagonal-corners.png"
+    ],
+    "paper": [
+     250,
+     250,
+     247
+    ],
+    "colorway_garden": {
+     "panel": [
+      255,
+      255,
+      253
+     ],
+     "outline": [
+      205,
+      212,
+      226
+     ],
+     "pill": [
+      84,
+      108,
+      145
+     ],
+     "pill_text": [
+      255,
+      255,
+      255
+     ],
+     "ink": [
+      56,
+      64,
+      86
+     ],
+     "ink2": [
+      92,
+      100,
+      116
+     ],
+     "rule": [
+      205,
+      212,
+      226
+     ],
+     "dot": [
+      84,
+      108,
+      145
+     ],
+     "shadow": [
+      120,
+      128,
+      145
+     ],
+     "line_ink": [
+      172,
+      181,
+      198
+     ]
+    },
+    "panel_centers": [
+     0.716,
+     0.411,
+     0.556
+    ],
+    "card_panels": [
+     [
+      0.655,
+      0.57
+     ],
+     [
+      0.381,
+      0.62
+     ],
+     [
+      0.546,
+      0.55
+     ]
+    ],
+    "higgsfield_jobs": [
+     "5b185fc3",
+     "0343fb90",
+     "4972e38c"
+    ]
+   },
+   "bougainvillea-talavera": {
+    "name": "Bougainvillea & Talavera (Quinceañera, 2026-12-22)",
+    "flowers_main": [
+     "fuchsia and magenta bougainvillea",
+     "cream and blush alstroemeria"
+    ],
+    "flowers_support": [
+     "white astilbe",
+     "creamy plumeria",
+     "cobalt-and-white Talavera pot"
+    ],
+    "art_layers": [
+     "webdesigner/workshop/hf-litedesignz-looks/bougainvillea-talavera/art-0-top-garland.png",
+     "webdesigner/workshop/hf-litedesignz-looks/bougainvillea-talavera/art-1-bottom-bouquet.png",
+     "webdesigner/workshop/hf-litedesignz-looks/bougainvillea-talavera/art-2-diagonal-corners.png"
+    ],
+    "paper": [
+     252,
+     246,
+     247
+    ],
+    "colorway_garden": {
+     "panel": [
+      255,
+      252,
+      252
+     ],
+     "outline": [
+      190,
+      202,
+      232
+     ],
+     "pill": [
+      36,
+      72,
+      150
+     ],
+     "pill_text": [
+      255,
+      255,
+      255
+     ],
+     "ink": [
+      112,
+      30,
+      72
+     ],
+     "ink2": [
+      112,
+      82,
+      98
+     ],
+     "rule": [
+      228,
+      190,
+      206
+     ],
+     "dot": [
+      196,
+      44,
+      112
+     ],
+     "shadow": [
+      150,
+      110,
+      125
+     ],
+     "line_ink": [
+      206,
+      172,
+      190
+     ]
+    },
+    "panel_centers": [
+     0.633,
+     0.405,
+     0.524
+    ],
+    "card_panels": [
+     [
+      0.608,
+      0.56
+     ],
+     [
+      0.375,
+      0.62
+     ],
+     [
+      0.514,
+      0.6
+     ]
+    ],
+    "higgsfield_jobs": [
+     "9d4d0d59",
+     "76633f15",
+     "0bee5baf"
+    ]
+   }
+  },
+  "looks_rule": "Owner 2026-12-22: every listing and product uses different flowers; only a matching pair of ONE occasion shares a look. Register: W/agent/business/litedesignz/looks-registry.json; library: docs/litedesignz/FLOWERS.md."
+ },
+ "inventory": {
+  "command": [
+   "python3",
+   "-I",
+   "scripts/litedesignz_inventory.py"
+  ],
+  "check": [
+   "python3",
+   "-I",
+   "scripts/litedesignz_inventory.py",
+   "check"
+  ],
+  "file": "agent/etsy-shop/inventory.json"
+ },
+ "research": {
+  "market_command": [
+   "python3",
+   "-I",
+   "scripts/litedesignz_market.py"
+  ],
+  "candidate_queries": [
+   "retirement party signs | retirement party sign",
+   "bridal shower signs | bridal shower sign bundle",
+   "baby shower signs | baby shower sign bundle",
+   "baptism signs | baptism sign printable",
+   "anniversary party signs | anniversary party sign",
+   "sweet 16 signs | sweet 16 party sign",
+   "quinceanera signs | quinceanera sign printable",
+   "wedding sign bundle | wedding sign bundle printable",
+   "memorial service signs | celebration of life sign",
+   "birthday party signs | birthday party sign bundle",
+   "graduation advice cards | graduation advice cards printable",
+   "retirement advice cards | retirement advice cards",
+   "baby shower advice cards | baby shower advice cards printable",
+   "bridal shower advice cards | bridal shower advice cards",
+   "wedding advice cards | wedding advice cards printable"
+  ]
+ },
+ "templates": {
+  "printable-signs": {
+   "builder": "garden-signs",
+   "sizes": [
+    "8x10",
+    "11x14",
+    "16x20",
+    "18x24"
+   ],
+   "signs_min": 5,
+   "signs_max": 8,
+   "script_max": 16,
+   "line_max": 48,
+   "sub_max": 40,
+   "taxonomy_id": 1334,
+   "price_floor": 6.0,
+   "price_ceiling": 15.0
+  },
+  "advice-cards": {
+   "builder": "garden-cards",
+   "note": "Fill-in advice/wishes cards + a matching 8x10 table sign (2026-12-22). Category 1350 (Party Games) = what 25 of the top 50 'retirement advice cards' listings use (probed 2026-12-22); market median $4-5.",
+   "sizes": [
+    "5x7",
+    "4x6",
+    "letter-2up"
+   ],
+   "signs_min": 2,
+   "signs_max": 4,
+   "script_max": 18,
+   "line_max": 34,
+   "sub_max": 36,
+   "sign_line_max": 48,
+   "slug_suffix": "advice-cards",
+   "example_spec": "businesses/litedesignz/examples/advice-cards.spec.json",
+   "taxonomy_id": 1350,
+   "price_floor": 3.0,
+   "price_ceiling": 9.0
   }
+ },
+ "agents": {
+  "research": "scout",
+  "strategy": "harvest",
+  "concept": "storywriter",
+  "design_review": "webdesigner",
+  "qc": "qceditor",
+  "listing": "copywriter",
+  "publish": "publisher",
+  "lead": "agent"
+ },
+ "cost_mode": "zero",
+ "model_overrides_for_zero_cost": {
+  "webdesigner": [
+   "codex",
+   "gpt-6-luna"
+  ],
+  "qceditor": [
+   "codex",
+   "gpt-6-luna"
+  ],
+  "publisher": [
+   "codex",
+   "gpt-6-luna"
+  ],
+  "agent": [
+   "codex",
+   "gpt-6-luna"
+  ]
+ },
+ "publish_policy": {
+  "mode": "approval_required",
+  "explain": "approval_required = the cycle stops at a checked listing packet and asks the owner. auto_within_policy is RESERVED: in this engine version it only REPORTS that a product would qualify (rules in auto_rules). The engine never creates a draft, publishes or sets a price on its own; only the owner's `business_operator.py approve ... --i-approve` command does (owner rule 2026-12-22). Only the owner changes this field.",
+  "auto_rules": {
+   "product_types": [
+    "printable-signs"
+   ],
+   "max_price": 12.0,
+   "max_auto_per_week": 1,
+   "requires_all_gates": true
+  },
+  "owner_authorized_on": null
+ },
+ "spelling_allow": [
+  "litedesignz",
+  "quinceanera",
+  "quinceañera",
+  "xv",
+  "grad",
+  "graduate",
+  "selfie",
+  "photobooth",
+  "dessert",
+  "keepsake",
+  "canva",
+  "capcut",
+  "etsy",
+  "pdf",
+  "pdfs",
+  "dpi",
+  "mr",
+  "mrs",
+  "bff",
+  "bae",
+  "lol",
+  "ok",
+  "okay",
+  "retiree",
+  "retirees"
+ ],
+ "learning": {
+  "dir": "agent/business/litedesignz/knowledge"
+ }
 }

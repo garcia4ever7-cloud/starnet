@@ -24,7 +24,8 @@ Usage (python3 -I scripts/etsy_draft.py ...):
   update LISTING_ID SPEC.json           DRAFTS only: set title, description, tags from the spec; read back (2026-12-21)
   resume LISTING_ID SPEC.json           DRAFTS only: upload the images/files a failed run did not finish (2026-12-21)
   publish LISTING_ID SPEC.json --owner-authorized   ONE draft -> active, only with the owner's explicit yes; verify first
-  replace-assets LISTING_ID SPEC.json   DRAFTS only: swap all images + files for the spec's (apply a redesign; untested live)
+  replace-assets LISTING_ID SPEC.json [--owner-authorized]   swap all images + files for the spec's (drafts; ACTIVE listings
+                                         only with --owner-authorized: images first, then files swapped one at a time)
   Duplicate guard (draft): refuses when any shop listing (active/draft/inactive/expired/sold out) has the same title,
   or the same spec already made a draft (ledger W/.etsy-drafts.jsonl). --allow-duplicate overrides, on purpose only.
 House rules (LiteDesignz, 2026-12-15; checked before anything is sent): AI note in the description, alt text on every
@@ -478,6 +479,18 @@ def draft_or_die(lid):
     return l
 
 
+def draft_or_live(lid, authorized=False):
+    """A draft, or (2026-12-22) an ACTIVE listing when the owner authorized changing it (--owner-authorized)."""
+    c, l = api("GET", "/listings/%s" % lid)
+    if c != 200:
+        die("getListing %s HTTP %s: %s" % (lid, c, l.get("error")))
+    if int(l.get("shop_id") or 0) != SHOP_ID:
+        die("listing %s is not in shop %s - refused" % (lid, SHOP_ID))
+    if l.get("state") == "draft" or (l.get("state") == "active" and authorized):
+        return l
+    die("listing %s is state=%r - changing it needs a draft, or --owner-authorized for an active listing; nothing sent" % (lid, l.get("state")))
+
+
 def upload_assets(lid, images, files, start_img=1, start_file=1):
     problems = []
     for rank, img in enumerate(images, start_img):
@@ -559,18 +572,38 @@ def cmd_publish(lid, spec_path, authorized=False):
         sys.exit(1)
 
 
-def cmd_replace_assets(lid, spec_path):
-    """DRAFTS only (2026-12-21; NOT yet run live): swap ALL images and digital files of a draft for the spec's —
+def cmd_replace_assets(lid, spec_path, authorized=False):
+    """Drafts, or ACTIVE listings with --owner-authorized (2026-12-22): swap ALL images and digital files for the spec's —
     upload the new ones first, then delete the old ones, then read back. Used to apply an approved redesign to the same
     draft instead of making a second listing. Endpoints per Etsy's spec: deleteListingImage
     DELETE /shops/{shop}/listings/{id}/images/{image_id}, deleteListingFile DELETE /shops/{shop}/listings/{id}/files/{file_id}."""
     spec = json.load(open(spec_path))
     _, images, files = build_payload(spec)
-    draft_or_die(lid)
+    live = draft_or_live(lid, authorized).get("state") == "active"
     c, l = api("GET", "/listings/%s?includes=Images" % lid)
     old_i = [i["listing_image_id"] for i in l.get("images") or []]
     c2, fl = api("GET", "/shops/%d/listings/%s/files" % (SHOP_ID, lid))
     old_f = [f["listing_file_id"] for f in (fl.get("results") or [])] if c2 == 200 else []
+    if live and len(images) + len(old_i) <= 20 and files and old_f:
+        # an ACTIVE listing is never left without its files: images go up first, then each old file is swapped for a new one
+        # one at a time (Etsy caps a listing at 5 files), so a buyer always has at least len(old)-1 files to download
+        problems = upload_assets(lid, images, [])
+        if problems:
+            die("new image uploads failed %s - old assets left in place" % problems)
+        for iid in old_i:
+            c, r = api("DELETE", "/shops/%d/listings/%s/images/%s" % (SHOP_ID, lid, iid)); print("  delete image %s: HTTP %s" % (iid, c))
+        for k, f in enumerate(files):
+            if k < len(old_f):
+                c, r = api("DELETE", "/shops/%d/listings/%s/files/%s" % (SHOP_ID, lid, old_f[k])); print("  delete file %s: HTTP %s" % (old_f[k], c))
+            p_ = upload_assets(lid, [], [f], start_file=k + 1)
+            if p_:
+                die("file upload failed %s after deleting old file %s - rerun replace-assets to finish (listing keeps %d files)" % (
+                    p_, old_f[k] if k < len(old_f) else "-", len(old_f) - 1))
+        for fid in old_f[len(files):]:
+            c, r = api("DELETE", "/shops/%d/listings/%s/files/%s" % (SHOP_ID, lid, fid)); print("  delete file %s: HTTP %s" % (fid, c))
+        ledger_add({"op": "replace-assets", "listing_id": int(lid), "spec": os.path.abspath(spec_path), "spec_hash": spec_hash(spec), "live": True})
+        print("replace-assets done (live listing); run: etsy_draft.py verify %s %s" % (lid, spec_path))
+        return
     if len(images) + len(old_i) > 20 or len(files) + len(old_f) > 5:
         # Etsy caps a listing at 20 images / 5 files: delete first when both sets do not fit together
         for fid in old_f:
@@ -647,6 +680,6 @@ if __name__ == "__main__":
     elif a[0] == "publish" and len(a) > 2:
         cmd_publish(a[1], a[2], authorized="--owner-authorized" in a)
     elif a[0] == "replace-assets" and len(a) > 2:
-        cmd_replace_assets(a[1], a[2])
+        cmd_replace_assets(a[1], a[2], authorized="--owner-authorized" in a)
     else:
         die("unknown command; see --help")

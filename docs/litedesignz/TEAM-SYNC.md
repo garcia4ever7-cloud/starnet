@@ -40,6 +40,13 @@ YouTube Shorts / reels. Its routines stay OFF until the owner starts that work.
   chosen and checked by LiteDesignz." Owner ticks the AI / "designed by" box in the Etsy form if it shows one.
 - **Alt text on every photo — DONE** (all 39 photos across the 4 pack listings, Dec 20); 13 tags (20 characters or less each), title 140 or less, 5-10 photos.
 - **Publish is the owner's one tap.** Every helper stops at a checked draft.
+- **NEVER the same flowers across listings (owner's standing rule, 2026-12-22).** Every listing and product has its own
+  flowers: no two listings share a MAIN flower; only a matching pair of ONE occasion (signs + advice cards) shares one look.
+  Before choosing flowers read `FLOWERS.md` (in your `litedesignz/` folder; master `docs/litedesignz/FLOWERS.md`): section 2
+  lists what each live listing already uses (Graduation = garden roses, ranunculus, sweet peas; Retirement = pastel meadow:
+  delphinium, coral dahlias, chamomile, stock, carnations, gerbera; Quinceañera signs = bougainvillea + alstroemeria + Talavera;
+  Sweet 16 pack = peonies), section 3 lists untaken looks, section 4 the real-flower library (light first: season, colour,
+  occasion, how it photographs, AI tells). Captions, alt text and descriptions name the listing's OWN flowers only.
 
 How to add a listing: `docs/litedesignz/ADD-A-LISTING.md` (Claude Code skill `etsy-add-listing`; PUBLISHER's
 StarNet skill "Etsy draft listings (API)"). Check any listing read-only: `python3 -I ~/starnet/scripts/etsy_draft.py verify <id>`.

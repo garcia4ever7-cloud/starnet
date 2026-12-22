@@ -18,6 +18,9 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
   https://www.etsy.com/listing/4645616402/graduation-party-sign-bundle-class-of. **+3 agent-made products LIVE since 2026-12-22
   ~03:25 PST (owner's "publish ... do it now"):** 4646150293 retirement signs $8.99, 4646142668 quinceañera signs $8.99,
   4646152787 retirement advice cards $4.99 — each with 2 Higgsfield scene photos (see CURRENT STATE). Shop: 11 active, 0 drafts.
+  **Since 12-22 ~05:15 every listing wears its OWN flowers** (owner's standing rule): Graduation = garden roses (unchanged);
+  Retirement signs + cards = "pastel meadow" (delphinium, coral dahlias, chamomile, stock, carnations, gerbera); Quinceañera =
+  "bougainvillea & Talavera". Read `docs/litedesignz/FLOWERS.md` before making anything.
 - **Workflow (reusable):** TEAM-SYNC.md "Product workflow v2": inventory check → SCOUT → HARVEST → STORYWRITER spec →
   `litedesignz_signs.py` (v1 gold / v2 `--style garden --art ...`) → COPYWRITER → QC_EDITOR → PUBLISHER draft → owner yes → publish.
   Agents run for real via `scripts/litedesignz_agent.mjs` (Codex runs book $0). Tests: `python3 -I scripts/test_litedesignz_pipeline.py`.
@@ -141,6 +144,44 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
+
+### 2026-12-22 ~05:15 PST — owner: "every listing needs different flowers" → 3 live listings re-flowered; flower library + rule in every skill; engine enforces it
+- **Owner's references used:** `/storage/emulated/0/Download/flowers/` IMG_6273 (pastel wrapped bouquet), IMG_6269 (coral carnation +
+  alstroemeria), IMG_6648 (Pinterest pastel bridal collage). Cropped before upload (no person, tattoo, app screen/username, florist
+  sticker): `W/webdesigner/workshop/hf-flower-refs-20261222/cropped/`. Used only for flower kinds, colours and mix.
+- **New looks (Higgsfield nano_banana_3, 8K transparent, 3 layouts each, 6 × 6.25 = 37.5 credits, checked at 100 %: real anatomy):**
+  `pastel-meadow` (sky-blue delphinium, coral/peach dahlias, chamomile, lilac stock, pink/peach carnations, pink gerbera + white tulips,
+  scabiosa, tweedia, cosmos, craspedia; olive/grasses; NO roses/ranunculus/sweet peas/eucalyptus = Graduation's) and
+  `bougainvillea-talavera` (fuchsia/magenta bougainvillea, cream/blush alstroemeria + white astilbe, plumeria, one cobalt Talavera pot).
+  Layers: `W/webdesigner/workshop/hf-litedesignz-looks/<look>/art-{0,1,2}-*.png` (Central Outbox: 6 entries). Palettes: Retirement soft
+  white + dusty-blue pill + slate script; Quinceañera pale blush + cobalt pill + berry script (all text ≥ 5.3:1). Graduation untouched.
+- **Products rebuilt** (spec look + palette + measured panels + truthful captions; backups `<product>.bak-20261222-flowers/`,
+  `out/spec.json.bak-20261222-flowers`): retirement signs, quinceañera signs (7 signs × 4 sizes, PDFs ≤ 16.0 MB), retirement cards
+  (writing lines 5/6/5/5). **New scenes** (12 × 2 = 24 credits, picks s00/s03/s04/s06/s09/s11 in
+  `W/webdesigner/workshop/hf-listing-scenes-20261222b/PICKS.json`), real files composited, 0 placeholder pixels left.
+- **Live Etsy update (owner: "update the listings now"):** new guarded `etsy_draft.py replace-assets ID SPEC --owner-authorized` for
+  ACTIVE listings (images first, then files swapped one at a time — never fewer than 4 files). 4646150293, 4646142668, 4646152787:
+  22/22 calls each, verify 11/11, still active, photo 1 + alt texts new, Etsy file sizes = the new PDFs (MiB). Shop 11 active.
+- **Credits:** this turn 61.5 (= quotes). **Not from Claude Code:** two "Genjutsu Lite – Motion Transfer" charges (20 + 20) at
+  04:55/04:58 PST, like the 42-credit Seedance video at 03:02. Balance now **58.09**.
+- **Rule + research everywhere:** `docs/litedesignz/FLOWERS.md` (register of taken flowers per live listing and pack, 14 untaken
+  looks, ~110 real flowers by colour with season/role/occasion/meaning/how they photograph/AI tells, occasion guide, generation
+  checklist). Copies: Claude Code `etsy-rules` skill (§0 + `flowers.md`) and `etsy-add-listing`; DESIGNER style
+  `litedesignz-flower-library` (+ index); TEAM-SYNC house rule; 8 agents' `litedesignz/` folders (etsy_sync now also syncs FLOWERS.md
+  to STORYWRITER + COPYWRITER); `autonomous-business-operator` library skill (`~/starnet-next`, loads at the NEXT sidecar restart).
+  Memory: `feedback_never_same_flowers.md`.
+- **Engine:** `brand.looks` + `looks-registry.json` (4 live listings recorded); pick at concept (pairs share, else unused, else
+  `LOOK (new flowers needed…)` → needs_person before any agent run); flowers named in STORYWRITER/COPYWRITER prompts; approve records
+  the look; SCOUT told the pairable products (now: graduation advice-cards (waiting), quinceañera advice-cards). Renderer palette via
+  `colorway.garden` (default pixel-identical). Tests: engine 91/91, pipeline 25/25 (live-swap mock), bundle-source-integrity 29,
+  skill-market-catalog 20.
+- **Heads-up for Wed 12-23 04:10 weekly run:** all three looks are taken, so it can only make a pairable product (quinceañera advice
+  cards); anything else stops at concept asking for a new look (new art = credits = owner).
+- **Git:** local commits only (this repo + `~/starnet-next` skill); nothing pushed.
+- **Next 3 steps:** (1) owner looks at the 3 listings in the Etsy app; (2) approve/reject graduation cards (`approve --business
+  litedesignz --cycle 20261222-024522 --i-approve [--publish]`; it pairs with Graduation's look by design); (3) choose the next look
+  from FLOWERS.md §3 (≈ 37.5 credits for 3 layers) before the next new occasion, and restart StarNet when convenient so agents load the
+  updated operator skill.
 
 ### 2026-12-22 ~03:35 PST — owner: "publish the listing they made and have Higgsfield make the images better using my shop as references" → 3 listings LIVE; graduation advice cards made ($0, waiting); NIGHT4CHRIST carries the operator skill
 - **Session start (Sync rule, read live):** branch `feat/harness-backend`, HEAD `f8136642a`; sidecar 5541 (launcher 5501), cwd `~/starnet-next`,

@@ -446,6 +446,19 @@ def listing_images(spec, proofs, out, sizes, render=None):
 # =====================================================================================================================
 FONT_DIR = os.path.expanduser("~/.local/share/fonts/litedesignz")
 COCOA, TAUPE2, CARAMEL, CHAMPAGNE, IVORY2 = (74, 58, 49), (96, 80, 70), (185, 143, 98), (226, 208, 180), (251, 246, 239)
+def garden_palette(spec):
+    """Per-look colours for the garden style (12-22 owner rule: every listing looks different). Read from
+    spec["colorway"]["garden"]; every key defaults to the v2 colours, so a spec without them renders exactly as before."""
+    g = ((spec or {}).get("colorway") or {}).get("garden") or {}
+
+    def c(k, d):
+        v = g.get(k)
+        return tuple(int(x) for x in v[:3]) if isinstance(v, (list, tuple)) and len(v) >= 3 else d
+    return {"panel": c("panel", (252, 248, 242)), "outline": c("outline", CHAMPAGNE), "pill": c("pill", CARAMEL),
+            "pill_text": c("pill_text", (255, 255, 255)), "ink": c("ink", COCOA), "ink2": c("ink2", TAUPE2),
+            "rule": c("rule", CHAMPAGNE), "dot": c("dot", CARAMEL), "shadow": c("shadow", (150, 125, 105)),
+            "line_ink": c("line_ink", LINE_INK)}
+
 _gf = {}
 
 
@@ -518,6 +531,7 @@ def render_sign_garden(sign, spec, size_px, seed=0, art_path=None, watermark=Non
     w, h = size_px
     u = w / 100.0
     canvas = paper((w, h), spec.get("colorway", {}).get("paper", list(IVORY2)), seed=seed + 3).convert("RGBA")
+    pal = garden_palette(spec)
     art = _art_layer(art_path, (w, h))
     if art is not None:
         canvas.alpha_composite(art)
@@ -556,31 +570,31 @@ def render_sign_garden(sign, spec, size_px, seed=0, art_path=None, watermark=Non
     py0 = int(min(max(centre * h - ph / 2, 6 * u), h - ph - 6 * u))
     sh = Image.new("L", (w, h), 0)
     ImageDraw.Draw(sh).rounded_rectangle([px0, py0 + int(1.2 * u), px0 + pw, py0 + ph + int(1.2 * u)], radius=int(3 * u), fill=60)
-    canvas.paste((150, 125, 105), (0, 0), sh.filter(ImageFilter.GaussianBlur(2.5 * u)))
+    canvas.paste(pal["shadow"], (0, 0), sh.filter(ImageFilter.GaussianBlur(2.5 * u)))
     panel = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(panel).rounded_rectangle([px0, py0, px0 + pw, py0 + ph], radius=int(3 * u), fill=(252, 248, 242, 255))   # fully opaque: at 98% DESIGNER still saw leaves ghost through (12-22)
+    ImageDraw.Draw(panel).rounded_rectangle([px0, py0, px0 + pw, py0 + ph], radius=int(3 * u), fill=pal["panel"] + (255,))   # fully opaque: at 98% DESIGNER still saw leaves ghost through (12-22)
     canvas.alpha_composite(panel)
     d = ImageDraw.Draw(canvas)
     d.rounded_rectangle([px0 + int(1.4 * u), py0 + int(1.4 * u), px0 + pw - int(1.4 * u), py0 + ph - int(1.4 * u)],
-                        radius=int(2.4 * u), outline=CHAMPAGNE, width=max(2, int(0.18 * u)))
+                        radius=int(2.4 * u), outline=pal["outline"], width=max(2, int(0.18 * u)))
     y = py0 + (ph - parts_h) / 2 + 0.6 * u
     if pill_txt:        # caramel pill badge, white tracked capitals (the wedding listing's badge)
         tw_ = B.text_w(d, pill_txt, pf, ptrack)
-        d.rounded_rectangle([cx - tw_ / 2 - 2.8 * u, y - 1.0 * u, cx + tw_ / 2 + 2.8 * u, y + 3.7 * u], radius=int(2.4 * u), fill=CARAMEL)
-        B.center_text(d, cx, y - 0.05 * u, pill_txt, pf, (255, 255, 255), ptrack)
+        d.rounded_rectangle([cx - tw_ / 2 - 2.8 * u, y - 1.0 * u, cx + tw_ / 2 + 2.8 * u, y + 3.7 * u], radius=int(2.4 * u), fill=pal["pill"])
+        B.center_text(d, cx, y - 0.05 * u, pill_txt, pf, pal["pill_text"], ptrack)
         y += 3.6 * u + 3.4 * u
-    _draw_script(d, cx, y, sign["script"], sf, COCOA)
+    _draw_script(d, cx, y, sign["script"], sf, pal["ink"])
     y += script_h + 3.2 * u
     for ln in lines:
-        B.center_text(d, cx, y, ln, lsf, TAUPE2, track)
+        B.center_text(d, cx, y, ln, lsf, pal["ink2"], track)
         y += 2.9 * u * 1.7
     if sub:
         y += 0.4 * u
-        d.line([(cx - 7 * u, y), (cx - 1.2 * u, y)], fill=CHAMPAGNE, width=max(2, int(.16 * u)))
-        d.line([(cx + 1.2 * u, y), (cx + 7 * u, y)], fill=CHAMPAGNE, width=max(2, int(.16 * u)))
-        d.ellipse([cx - .5 * u, y - .5 * u, cx + .5 * u, y + .5 * u], fill=CARAMEL)
+        d.line([(cx - 7 * u, y), (cx - 1.2 * u, y)], fill=pal["rule"], width=max(2, int(.16 * u)))
+        d.line([(cx + 1.2 * u, y), (cx + 7 * u, y)], fill=pal["rule"], width=max(2, int(.16 * u)))
+        d.ellipse([cx - .5 * u, y - .5 * u, cx + .5 * u, y + .5 * u], fill=pal["dot"])
         y += 2.4 * u
-        d.text((cx, y), sub, font=subf, fill=COCOA, anchor="ma")
+        d.text((cx, y), sub, font=subf, fill=pal["ink"], anchor="ma")
     if watermark:
         B.center_text(d, cx, h - 3.2 * u, watermark.upper(), gfont("sans", 1.6 * u), (190, 60, 60), int(.3 * u))
     return canvas.convert("RGB")
@@ -662,43 +676,45 @@ def render_card_garden(card, spec, size_px, seed=0, art_path=None, layout=None):
     w, h = size_px
     u = w / 100.0
     canvas = paper((w, h), spec.get("colorway", {}).get("paper", list(IVORY2)), seed=seed + 5).convert("RGBA")
+    pal = garden_palette(spec)
     art = _art_layer(art_path, (w, h))
     if art is not None:
         canvas.alpha_composite(art)
-    centre, frac = CARD_PANELS[(seed if layout is None else layout) % len(CARD_PANELS)]
+    panels = [tuple(x) for x in (spec.get("card_panels") or CARD_PANELS)]   # a flower look may bring its own measured open space
+    centre, frac = panels[(seed if layout is None else layout) % len(panels)]
     pw, ph = int(w * 0.80), int(h * frac)
     px0 = (w - pw) // 2
     py0 = int(min(max(centre * h - ph / 2, 3 * u), h - ph - 3 * u))
     sh = Image.new("L", (w, h), 0)
     ImageDraw.Draw(sh).rounded_rectangle([px0, py0 + int(1.2 * u), px0 + pw, py0 + ph + int(1.2 * u)], radius=int(3 * u), fill=60)
-    canvas.paste((150, 125, 105), (0, 0), sh.filter(ImageFilter.GaussianBlur(2.5 * u)))
+    canvas.paste(pal["shadow"], (0, 0), sh.filter(ImageFilter.GaussianBlur(2.5 * u)))
     panel = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(panel).rounded_rectangle([px0, py0, px0 + pw, py0 + ph], radius=int(3 * u), fill=(252, 248, 242, 255))
+    ImageDraw.Draw(panel).rounded_rectangle([px0, py0, px0 + pw, py0 + ph], radius=int(3 * u), fill=pal["panel"] + (255,))
     canvas.alpha_composite(panel)
     d = ImageDraw.Draw(canvas)
     d.rounded_rectangle([px0 + int(1.4 * u), py0 + int(1.4 * u), px0 + pw - int(1.4 * u), py0 + ph - int(1.4 * u)],
-                        radius=int(2.4 * u), outline=CHAMPAGNE, width=max(2, int(0.18 * u)))
+                        radius=int(2.4 * u), outline=pal["outline"], width=max(2, int(0.18 * u)))
     cx = w / 2
     inner = pw * 0.84
     x0, x1 = cx - inner / 2, cx + inner / 2
     y = py0 + 6.0 * u
     sf = _fit_script(d, card["script"], inner, int(12.5 * u))
-    y += _draw_script(d, cx, y, card["script"], sf, COCOA) + 3.0 * u
+    y += _draw_script(d, cx, y, card["script"], sf, pal["ink"]) + 3.0 * u
     line = (card.get("line") or "").upper()
     ltrack = int(0.7 * u)
     lsf = _fit(d, "sans", line, inner, int(3.1 * u), track=ltrack)
     if line:
-        B.center_text(d, cx, y, line, lsf, TAUPE2, ltrack)
+        B.center_text(d, cx, y, line, lsf, pal["ink2"], ltrack)
         y += lsf.size * 1.6
     sub = card.get("sub_italic") or ""
     if sub:
         subf = _fit(d, "serif-italic", sub, inner, int(4.2 * u))
-        d.text((cx, y + 0.4 * u), sub, font=subf, fill=COCOA, anchor="ma")
+        d.text((cx, y + 0.4 * u), sub, font=subf, fill=pal["ink"], anchor="ma")
         y += subf.size * 1.35 + 0.4 * u
     y += 1.8 * u
-    d.line([(cx - 7 * u, y), (cx - 1.2 * u, y)], fill=CHAMPAGNE, width=max(2, int(.16 * u)))
-    d.line([(cx + 1.2 * u, y), (cx + 7 * u, y)], fill=CHAMPAGNE, width=max(2, int(.16 * u)))
-    d.ellipse([cx - .5 * u, y - .5 * u, cx + .5 * u, y + .5 * u], fill=CARAMEL)
+    d.line([(cx - 7 * u, y), (cx - 1.2 * u, y)], fill=pal["rule"], width=max(2, int(.16 * u)))
+    d.line([(cx + 1.2 * u, y), (cx + 7 * u, y)], fill=pal["rule"], width=max(2, int(.16 * u)))
+    d.ellipse([cx - .5 * u, y - .5 * u, cx + .5 * u, y + .5 * u], fill=pal["dot"])
     sign_off = card.get("signoff", spec.get("signoff", "With love,"))
     bottom = py0 + ph - 6.0 * u
     gap = 7.0 * u
@@ -713,13 +729,13 @@ def render_card_garden(card, spec, size_px, seed=0, art_path=None, layout=None):
         yy = y + (k + 1) * gap
         xa = x0
         if numbered:
-            d.text((x0, yy - 0.5 * u), "%d." % (k + 1), font=nf, fill=TAUPE2, anchor="ls")
+            d.text((x0, yy - 0.5 * u), "%d." % (k + 1), font=nf, fill=pal["ink2"], anchor="ls")
             xa = x0 + 5.0 * u
-        d.line([(xa, yy), (x1, yy)], fill=LINE_INK, width=lw)
+        d.line([(xa, yy), (x1, yy)], fill=pal["line_ink"], width=lw)
     if sign_off:
         sof = gfont("serif-italic", 3.8 * u)
-        d.text((x0, bottom - 0.5 * u), sign_off, font=sof, fill=COCOA, anchor="ls")
-        d.line([(x0 + d.textlength(sign_off, font=sof) + 2.0 * u, bottom), (x1, bottom)], fill=LINE_INK, width=lw)
+        d.text((x0, bottom - 0.5 * u), sign_off, font=sof, fill=pal["ink"], anchor="ls")
+        d.line([(x0 + d.textlength(sign_off, font=sof) + 2.0 * u, bottom), (x1, bottom)], fill=pal["line_ink"], width=lw)
     out = canvas.convert("RGB")
     out.info["writing_lines"] = n
     return out
@@ -834,7 +850,7 @@ def listing_images_cards(spec, rep, out, sizes, big_card, ts):
     # 03 detail: one card large, a close crop of its lettering and writing lines, and the caption
     c = B.new_canvas(); d = ImageDraw.Draw(c)
     _shadow_paste(c, big_card, 170, 110, 1580)
-    centre, frac = CARD_PANELS[0]
+    centre, frac = tuple((spec.get("card_panels") or CARD_PANELS)[0])
     top = int((centre - frac / 2) * big_card.height)
     cw0, chh = 1350, 810
     cx0 = (big_card.width - cw0) // 2

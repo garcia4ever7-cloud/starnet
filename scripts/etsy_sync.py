@@ -24,8 +24,8 @@ OUT = os.path.join(ed.WS, "agent", "etsy-shop")
 MIRRORS = [os.path.join(ed.WS, a, "etsy-shop") for a in ("publisher", "scout", "webdesigner", "qceditor")]
 # The team docs (docs/litedesignz/) are copied into each Etsy agent's workspace on every sync, so agents read a fresh copy.
 TEAM_DOCS = [os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "litedesignz", n)
-             for n in ("TEAM-SYNC.md", "ADD-A-LISTING.md")]
-TEAM_AGENTS = ("agent", "publisher", "scout", "webdesigner", "qceditor", "harvest")
+             for n in ("TEAM-SYNC.md", "ADD-A-LISTING.md", "FLOWERS.md")]   # FLOWERS.md 12-22: never the same flowers across listings
+TEAM_AGENTS = ("agent", "publisher", "scout", "webdesigner", "qceditor", "harvest", "storywriter", "copywriter")
 API = ed.API
 TRACK = ("title", "state", "price", "quantity", "tags", "views", "num_favorers", "description_sha", "image_count",
          "last_modified_timestamp", "is_private", "should_auto_renew", "shop_section_id", "taxonomy_id")

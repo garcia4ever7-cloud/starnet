@@ -3,7 +3,7 @@
 Synthetic backgrounds (no network, no Etsy, no credits): QC passes distinct images and catches a planted crop and a
 planted mirror; a dark image is refused; the PDF's xref offsets and its link annotation are right; listing text keeps
 the house rules; the prompt pack is 59 unique prompts with 5 distinct flowers each."""
-import os, random, re, sys, tempfile
+import json, os, random, re, sys, tempfile
 from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -119,6 +119,49 @@ ok(_c.info.get("writing_lines", 0) >= 4, "a card leaves room for 4+ writing line
 ok(I.classify("Retirement Advice Cards Printable + Table Sign", I.TYPES, None) == "advice-cards"
    and I.classify("Graduation Party Sign Bundle, Class of 2027", I.TYPES, None) == "printable-signs",
    "inventory knows advice-card listings (so the shop never makes the same set twice) and still knows sign bundles")
+
+# ---- 2026-12-22: replace-assets on an ACTIVE listing (owner-authorized) never leaves the listing without files ----
+_api0, _mp0, _ledger0 = ED.api, ED.multipart, ED.ledger_add
+_state = {"files": [101, 102, 103, 104, 105], "images": [11, 12, 13], "calls": [], "minfiles": 5, "next": 900}
+def _fake_api(method, path, data=None, headers=None):
+    _state["calls"].append((method, path))
+    if method == "GET" and path.startswith("/listings/") and "includes" not in path:
+        return 200, {"state": "active", "shop_id": ED.SHOP_ID}
+    if method == "GET" and "includes=Images" in path:
+        return 200, {"images": [{"listing_image_id": i} for i in _state["images"]]}
+    if method == "GET" and path.endswith("/files"):
+        return 200, {"results": [{"listing_file_id": f} for f in _state["files"]]}
+    if method == "POST" and path.endswith("/files"):
+        _state["next"] += 1; _state["files"].append(_state["next"]); return 201, {"listing_file_id": _state["next"]}
+    if method == "POST" and path.endswith("/images"):
+        _state["next"] += 1; _state["images"].append(_state["next"]); return 201, {"listing_image_id": _state["next"]}
+    if method == "DELETE" and "/files/" in path:
+        _state["files"].remove(int(path.rsplit("/", 1)[1])); _state["minfiles"] = min(_state["minfiles"], len(_state["files"])); return 204, {}
+    if method == "DELETE" and "/images/" in path:
+        _state["images"].remove(int(path.rsplit("/", 1)[1])); return 204, {}
+    return 500, {"error": "unexpected"}
+with tempfile.TemporaryDirectory() as _tl:
+    _pdfs = []
+    for _k in range(5):
+        _pp = os.path.join(_tl, "f%d.pdf" % _k); open(_pp, "wb").write(b"%PDF-1.4 test"); _pdfs.append(_pp)
+    _img = os.path.join(_tl, "a.jpg"); Image.new("RGB", (40, 30), (200, 200, 200)).save(_img)
+    _sp = os.path.join(_tl, "spec.json")
+    json.dump({"title": "T", "description": "made with help from AI image tools", "price": "4.99", "tags": ["a"] * 13,
+               "images": [{"path": _img, "alt_text": "x"}] * 6, "files": _pdfs, "taxonomy_id": 1}, open(_sp, "w"))
+    ED.api, ED.multipart, ED.ledger_add = _fake_api, (lambda fields, files: (b"", "multipart/form-data")), (lambda row: None)
+    try:
+        try:
+            ED.cmd_replace_assets("1", _sp); ok(False, "an active listing without --owner-authorized must be refused")
+        except SystemExit:
+            ok(not [c for c in _state["calls"] if c[0] in ("POST", "DELETE")], "replace-assets refuses an ACTIVE listing without --owner-authorized; nothing sent")
+        ED.cmd_replace_assets("1", _sp, authorized=True)
+        posts_i = [i for i, c in enumerate(_state["calls"]) if c[0] == "POST" and c[1].endswith("/images")]
+        dels_i = [i for i, c in enumerate(_state["calls"]) if c[0] == "DELETE" and "/images/" in c[1]]
+        ok(len(_state["files"]) == 5 and _state["minfiles"] >= 4 and not set(_state["files"]) & {101, 102, 103, 104, 105},
+           "live swap: all 5 files replaced one at a time, the listing never had fewer than 4 files (min %d)" % _state["minfiles"])
+        ok(len(_state["images"]) == 6 and max(posts_i) < min(dels_i), "live swap: the 6 new images go up before the old ones are deleted")
+    finally:
+        ED.api, ED.multipart, ED.ledger_add = _api0, _mp0, _ledger0
 
 print("RESULT:", "PASS" if not fails else "FAIL (%d)" % len(fails))
 sys.exit(1 if fails else 0)

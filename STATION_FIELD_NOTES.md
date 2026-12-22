@@ -2782,3 +2782,26 @@ Headers: `x-starnet-token`, `Content-Type: application/json`, `Origin: http://12
   page session plus the desk code.
 - **Listing scene photos (LiteDesignz):** `scripts/litedesignz_scene_composite.py` + `scripts/litedesignz_scene_listing.py` — Higgsfield
   scene with a flat chroma-blue placeholder, exact product warped onto it (see handoff 12-22 ~03:30 block).
+
+## Flower looks: never the same flowers across listings (2026-12-22, owner's standing rule; built + used live)
+- **Why:** every printable product used `brand.art_layers` (one set of 3 floral layers), so Graduation, Quinceañera and Retirement
+  signs looked identical. Now `businesses/litedesignz/profile.json` → `brand.looks` (art layers, paper, `colorway_garden`
+  palette, measured `panel_centers` / `card_panels`, flowers) + registry `W/agent/business/litedesignz/looks-registry.json`.
+- **Engine (`business_operator.py`):** `pick_look` at the concept stage (a matching pair of ONE occasion shares its partner's
+  look; others get an unused look; none free → `LOOK (new flowers needed…)` → needs_person before any agent run);
+  `apply_look` in create; STORYWRITER + COPYWRITER prompts name the look's flowers; `approve` records the look;
+  `pairable_products` tells SCOUT which products need no new art. Tests 91/91.
+- **Renderer (`litedesignz_signs.py`):** `garden_palette(spec)` reads `colorway.garden` (keys panel, outline, pill, pill_text,
+  ink, ink2, rule, dot, shadow, line_ink); a spec without it renders pixel-identical to before (proved by render diff).
+  `spec.card_panels` overrides `CARD_PANELS`.
+- **`scripts/litedesignz_look_measure.py`:** open-space band of the CENTRAL 40 % strip from the layer's alpha. Calibrated on the
+  Graduation layers (0.588/0.49, 0.343/0.69, 0.501/0.62 ≈ the renderer's 0.585, 0.37, 0.51). A 70–80 % strip is wrong (panels sit
+  over flower edges on purpose). Cards need ≥ 3 writing lines (pastel garland needed panel 0.57 → 5 lines).
+- **Live listing assets:** `etsy_draft.py replace-assets ID SPEC --owner-authorized` works on ACTIVE listings: images uploaded
+  first, old images deleted, then each of the 5 files swapped one at a time (Etsy caps 5 files) so a buyer always has ≥ 4.
+  Used live 12-22 on 4646150293 / 4646142668 / 4646152787: 22/22 calls each, verify 11/11. Etsy reports file sizes in MiB —
+  compare against local bytes / 1048576 to prove the NEW PDFs are live (filenames do not change).
+- **Higgsfield 8K transparent layers** (nano_banana_3, 3:4, 6.25 credits each) download at ~5 MB/min here and can drop mid-way:
+  use `curl -C -` with retries; a partial PNG previews top-down with `ImageFile.LOAD_TRUNCATED_IMAGES`.
+- **Placeholder check:** once designs contain real blue (delphinium, Talavera), scan only for the chroma colour family
+  (r<50, b>200, b−g>120), not "bluish" pixels.

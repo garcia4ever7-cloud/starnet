@@ -534,6 +534,43 @@ with tempfile.TemporaryDirectory() as tQ:
                "approve refuses a packet price the rule disagrees with ($9.04 vs $8.99) until the owner picks one; nothing sent")
         rQ = B.approve(prof, cidQ, i_approve=True, price="9.04")
         ok(rQ["ok"] and callsQ == ["draft", "verify"], "an explicit --price is the owner's decision and goes through")
+        # ---- 2026-12-22 owner rule: every listing has its own flowers (looks registry) ----
+        profL = json.loads(json.dumps(prof))
+        profL["brand"]["looks"] = {"look-a": {"art_layers": profL["brand"]["art_layers"], "flowers_main": ["garden roses"]},
+                                   "look-b": {"art_layers": ["x/b0.png", "x/b1.png", "x/b2.png"], "flowers_main": ["delphinium"],
+                                              "paper": [250, 250, 248], "colorway_garden": {"ink": [52, 62, 84]},
+                                              "card_panels": [[0.6, 0.5], [0.4, 0.6], [0.5, 0.6]]},
+                                   "look-c": {"art_layers": ["x/c0.png"], "flowers_main": ["bougainvillea"]}}
+        ok(B.default_look(profL) == "look-a", "products made before looks wear the look whose art is brand.art_layers")
+        cidA = "20261222-165000"; dA = B.cycle_dir("litedesignz", cidA); os.makedirs(os.path.join(dA, "out"))
+        spA = os.path.join(tQ, "specA.json"); json.dump({"title": "T", "price": "8.99", "look": "look-a"}, open(spA, "w"))
+        json.dump({"id": cidA, "status": "awaiting_owner_approval", "stages": {}, "business": "litedesignz"}, open(os.path.join(dA, "state.json"), "w"))
+        json.dump({"etsy_spec": spA, "product": {"occasion": "graduation", "product_type": "printable-signs"}}, open(os.path.join(dA, "APPROVAL-PACKET.json"), "w"))
+        B.etsy = lambda args, timeout=900: (0, "Draft created: listing 1 (state=draft)") if args[0] == "draft" else (0, "VERIFY: PASS")
+        rA = B.approve(profL, cidA, i_approve=True)
+        regA = B.looks_registry(profL).get("listings", {}).get("1", {})
+        ok(rA["ok"] and regA.get("look") == "look-a" and regA.get("occasion") == "graduation" and regA.get("type") == "printable-signs",
+           "approve records the listing's flower look in the registry")
+        lk, why = B.pick_look(profL, "Graduation", "advice-cards")
+        ok(lk == "look-a" and "matching set" in why, "the matching pair of one occasion shares its partner's look")
+        lk2, _ = B.pick_look(profL, "retirement", "printable-signs")
+        ok(lk2 == "look-b", "a new occasion gets a look no listing uses")
+        B.record_look(profL, 2, "look-b", "retirement", "printable-signs"); B.record_look(profL, 3, "look-c", "quinceanera", "printable-signs")
+        lk3, why3 = B.pick_look(profL, "birthday", "printable-signs")
+        ok(lk3 is None and "already used" in why3 and "Higgsfield" in why3, "every look taken: no reuse, a person must add a new look")
+        ok(B.pick_look(profL, "retirement", "advice-cards")[0] == "look-b", "retirement cards pair with the retirement signs' look")
+        ok(B.pairable_products(profL) == ["graduation advice-cards", "quinceanera advice-cards", "retirement advice-cards"],
+           "pairable products (no new art needed) = the other line of each occasion that wears a look")
+        spL = {"colorway": {"paper": [1, 2, 3]}, "panel_centers": [0.5]}
+        arts = B.apply_look(profL, spL, "look-b")
+        ok(spL["look"] == "look-b" and spL["colorway"]["paper"] == [250, 250, 248] and spL["colorway"]["garden"]["ink"] == [52, 62, 84]
+           and spL["card_panels"][0] == [0.6, 0.5] and arts[0].endswith("x/b0.png"), "apply_look sets the look's colours, panels and art")
+        dL = B.cycle_dir("litedesignz", "20261222-170000"); os.makedirs(os.path.join(dL, "out"))
+        json.dump({"pick": {"occasion": "birthday", "product_type": "printable-signs", "recommended_price": 8.99}},
+                  open(os.path.join(dL, "out", "strategy.json"), "w"))
+        B.run_agent = lambda *a, **k: (_ for _ in ()).throw(AssertionError("no agent run when no look is free"))
+        fL, _s = B.st_concept({"profile": profL, "dir": dL, "id": "20261222-170000", "stages": {}})
+        ok(len(fL) == 1 and fL[0].startswith("LOOK (") and _s is None, "concept stops before any agent run when no flower look is free")
     finally:
         B.W = _ow; B.run_agent = _ra; B.etsy = _etsy3
 
