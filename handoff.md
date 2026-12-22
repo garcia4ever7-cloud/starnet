@@ -145,6 +145,24 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
+### 2026-12-22 ~05:25 PST — owner: "Restart and push. And commit." (restart done; phone-port pushed; feat/harness-backend NOT pushed)
+- **Restart (owner's yes, clean `env -i` recipe):** receipts 0 and no runs in flight first; old launcher 5501 / sidecar 5541 stopped by
+  PID (graceful SIGTERM shutdown). **New: launcher 22594, sidecar 22620**, cwd `~/starnet-next`, health ok, no CLAUDE* vars and no
+  preload shim in its environment, ARMED (file unchanged), receipts 0, config CONSISTENT. Chain `ebc4f07d` grant intact
+  (`orchestrator`, digest `cb99ede2…` still matches; next Mon 12-28 03:00 PST). The running catalog now holds the updated
+  `autonomous-business-operator` skill (5,905 chars, flower-rule section confirmed via GET /api/skills). No log errors since boot.
+- **Pushed:** `phone-port-v0.15.4` a7bd265bd → **b790a283d** on GitHub (operator skill flower rule; fast-forward, gitleaks clean,
+  verified with `git ls-remote`). Note: `~/starnet-next`'s origin is the LOCAL `~/starnet` repo — a push there is only hop one;
+  hop two is `git -C ~/starnet push origin phone-port-v0.15.4`.
+- **NOT pushed: `~/starnet feat/harness-backend`.** The held private commits 32afbe2b7 (Etsy audit) and e1488c0cd (Lambda pages) are
+  in its history and on no GitHub branch, so any push of it would publish them (repo is PUBLIC). Today's local commits there
+  (f8136642a, b1f573796, 19fb77838 + this note) can go up the established safe way on the owner's yes: cherry-pick onto
+  `origin/feat/harness-backend-station-20261124` in a worktree and push that branch fast-forward.
+- **Committed:** only this note (nothing else of this session was uncommitted; the `~/starnet-next` sidecar/index.js GPT-4o reviewer
+  edit stays uncommitted by the owner's decision).
+- **Next 3 steps:** (1) owner: yes/no to the safe cherry-pick push of today's `~/starnet` commits; (2) look at the 3 re-flowered
+  listings in the Etsy app; (3) graduation cards approve/reject, then pick the next flower look before any new occasion.
+
 ### 2026-12-22 ~05:15 PST — owner: "every listing needs different flowers" → 3 live listings re-flowered; flower library + rule in every skill; engine enforces it
 - **Owner's references used:** `/storage/emulated/0/Download/flowers/` IMG_6273 (pastel wrapped bouquet), IMG_6269 (coral carnation +
   alstroemeria), IMG_6648 (Pinterest pastel bridal collage). Cropped before upload (no person, tattoo, app screen/username, florist
