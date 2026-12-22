@@ -30,6 +30,10 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
   cron-like empty environment; cycle products verified in the OUTBOX page (22 rows). Local backups: `/sdcard/Download/starnet-backups/20261222/`
   (git bundles of both repos + business state + the paid flower art, with SHA256SUMS). Ready-to-push branch `safe-push-20261222`
   (held commits excluded) — NOT pushed: owner's yes needed.
+- **GitHub after the 12-22 night push (verified with `git ls-remote`):** `feat/harness-backend-station-20261124` = 4d494123d (fast-forward
+  from 5ae105cea, cherry-picked from local `feat/harness-backend`, held commits 32afbe2b7/e1488c0cd excluded, secret scan clean);
+  `phone-port-v0.15.4` = a7bd265bd (skill docs only). The local branch `safe-push-20261222` is what was pushed; build the next push
+  the same way (cherry-pick onto `origin/feat/harness-backend-station-20261124` in a worktree), never push `feat/harness-backend` itself.
 - **10x upgrade (2026-12-22 night, PUSHED with the owner's "make things 10 times better then push"):** second product line
   `advice-cards` (fill-in cards 5x7/4x6/US Letter two-copies-per-page + matching 8x10 table sign); `auto --count N` batches;
   owner's ONE command `business_operator.py approve --business litedesignz --cycle <id> --i-approve [--price X] [--publish]`;
