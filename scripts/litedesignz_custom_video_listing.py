@@ -119,7 +119,7 @@ def themes_info():
         n = 0
         while os.path.isfile(os.path.join(d, '%02d.jpg' % n)):
             n += 1
-        out[k] = {'label': t['label'], 'script': tuple(st['script']), 'script_dark': tuple(st['script_dark']),
+        out[k] = {'label': t['label'].split(' (')[0], 'script': tuple(st['script']),   # 'Memorial', not '... (Garden of Memories)' 'script_dark': tuple(st['script_dark']),
                   'ink': tuple(st['ink']), 'bgs': d, 'count': n}
     return out
 
@@ -191,8 +191,7 @@ def theme_image(plan, T, k, fr, scene_bg=None):
     img = to_size(img)
     bottom_pill(img, '%s THEME' % t['label'].upper(),
                 '%d GARDEN SCENES  ·  YOUR PHOTOS  ·  YOUR WORDS  ·  MUSIC' % t['count'])
-    extra = (' On the laptop, tablet and phone: a photo scene, a text card and the closing name card from the same '
-             'sample.' if k == 'graduation' else '')
+    extra = (' Laptop, tablet and phone show a photo, a text card and the closing card.' if k == 'graduation' else '')
     alt = ('%s theme of our custom slideshow video: a TV in %s plays the sample\'s opening title card, a name in script over '
            'a light flower garden from our %s pack.%s Caption: %s theme, %d garden scenes, your photos, your words, '
            'music. Sample names and photos are placeholders; the setting was made with help from AI image tools.'
@@ -242,10 +241,10 @@ def included(plan, T, order):
     d = ImageDraw.Draw(c)
     centre(d, OUT_W / 2, 70, "What's Included", serif(150), COCOA)
     gold_rule(d, OUT_W / 2, 300)
-    n_min = min(T[k]['count'] for k in order)
+    n_min, n_max = min(T[k]['count'] for k in order), max(T[k]['count'] for k in order)
     items = ['Your choice of 6 themes', 'Up to 60 photos, whole and never cropped', 'Soft-edge or framed photo style',
              'Your own words, shown exactly as written', 'A title card with the names and dates',
-             '%d or more garden scenes in every theme' % n_min, 'Music included, fitted to your video',
+             '%d to %d garden scenes per theme' % (n_min, n_max), 'Music included, fitted to your video',
              'HD 1920 x 1080 MP4, 5 minutes or longer', 'Ready within 48 hours of receiving everything']
     for i, s in enumerate(items):
         y = 420 + i * 178
@@ -255,9 +254,9 @@ def included(plan, T, order):
     screen(c, Image.open(b).convert('RGB'), (1840, 560, 2860, 1134), bezel=10, radius=14)
     screen(c, Image.open(a).convert('RGB'), (1760, 1220, 2780, 1794), bezel=10, radius=14)
     alt = ('What\'s included: your choice of 6 themes; up to 60 photos, whole and never cropped; soft-edge or framed '
-           'photo style; your own words shown exactly as written; a title card with names and dates; %d or more garden '
-           'scenes in every theme; music included, fitted to your video; HD 1920 x 1080 MP4, 5 minutes or longer; ready '
-           'within 48 hours. Two sample frames on screens: a text card and a photo scene.' % n_min)
+           'photo style; your own words shown exactly as written; a title card with names and dates; %d to %d garden '
+           'scenes per theme; music included, fitted to your video; HD 1920 x 1080 MP4, 5 minutes or longer; ready '
+           'within 48 hours. Two sample frames on screens: a text card and a photo scene.' % (n_min, n_max))
     return c, alt
 
 

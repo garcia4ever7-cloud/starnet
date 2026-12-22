@@ -45,6 +45,9 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
   sales totals once the next Etsy login grants transactions_r; one review picture per waiting product in Download/.
   ~~THREE products now wait for the owner~~ → all three PUBLISHED 2026-12-22 (listings above). Waiting now: graduation ADVICE
   CARDS (cycle 20261222-024522, $4.99, pairs with 4645616402) — see CURRENT STATE.
+- **2026-12-22 (later): custom slideshow videos in ANY theme** — builder v8 `--theme`, six 1080p samples (verify PASS) in
+  `Download/litedesignz-video-samples/themes/`, listing 4634585355 update PREPARED (Theme dropdown, 9 new photos, PDF) — apply only on
+  the owner's yes; **owner re-grants chain ebc4f07d before Mon 12-28 03:00.** Details: CURRENT STATE, first block.
 - **Next session:** shop LOGO — brief `docs/handoffs/2026-12-21-next-session-shop-logo.md`. Other open items: owner ticks Etsy's AI
   box on 4645616402 if shown; next sign sets (Retirement / Bridal shower); weekly chain prompt could adopt the workflow (re-grant needed).
 
@@ -145,19 +148,54 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
-### 2026-12-22 ~08:00 PST — IN PROGRESS: custom slideshow videos in ANY theme (owner-approved plan; interim note, updated below when done)
-- **Done + committed locally (f22ffd1e2, 1ca892689):** gom_build v8 `--theme` (memorial byte-identical to v7, proven), 5 packs
-  downloaded from the owner's link-shared Drive (59 x 1920x1080 each, `W/webdesigner/slideshow/themes/<t>/`), per-theme style +
-  LAYOUT (checked by eye), music fit `--theme`, verify_gom v6, gom_order.py, etsy_draft.py personalize/live-update (+ replace-assets
-  never-0-files fix; 142/142 offline tests), StarNet: DESIGNER + NIGHT4CHRIST custom skills, DESIGNER/PUBLISHER/NIGHT4CHRIST
-  dossier block (rev 6364, CONSISTENT), SLIDESHOW-THEMES.md synced doc.
-- **OWNER ACTION (before Mon 12-28 03:00):** NIGHT4CHRIST's dossier changed (owner chose "both"), so chain ebc4f07d's grant
-  fingerprint moved cb99ede2 -> 849bd40c. Re-grant: SCHEDULES -> chain row -> EDIT TASK -> change one word -> SAVE CHANGES ->
-  "Keep allowing" -> desk code from `grep "Confirm at the desk" ~/.local/state/starnet/sidecar.log | tail -1`.
-- **Running when this note was written:** 1080p theme samples (memorial done: verify PASS, Download/litedesignz-video-samples/
-  themes/memorial-sample.mp4); Higgsfield mockups made (10 credits, owner: "use higgsfield for mockups"); listing package next.
-- If this block is the newest one, the session stopped early: resume with the sample chains
-  (`W/webdesigner/slideshow/samples/themes/_tools/run_chain.sh`), then `scripts/litedesignz_custom_video_listing.py PLAN.json`.
+### 2026-12-22 ~09:00 PST — DONE: custom slideshow videos in ANY theme (owner's request; plan approved; NOTHING sent to Etsy)
+- **Session start (Sync rule, read live):** `~/starnet` feat/harness-backend @856bd536f, live code `~/starnet-next` @b790a283d
+  (unchanged this session), sidecar 22620 (launcher 22594), health ok, ARMED, `.spend-pending` 0. No restart.
+- **Builder v8 (W/webdesigner/slideshow, copies in docs/litedesignz/gom-tools/):** `gom_build.py --theme memorial|wedding|
+  quinceanera|sweet16|engagement|graduation` = that pack's own backgrounds + a matched text style (`themes/themes.json`,
+  `themes/<t>/style.json`, `themes/<t>/bgs/00..58` + LAYOUT.json). **Memorial proven byte-identical to v7** (360p A/B: same
+  sha256, 9000/9000 frames, audio). The 5 packs came from the owner's link-shared Drive folders ("LiteDesignz <Theme> Garden
+  Backgrounds (59)", 59 x 1920x1080 each; JPGs + `bgs/SOURCES.json` with Drive ids stay in W, never in git). `gom_music_fit.py
+  --theme` (same song for every theme), `verify_gom.py` v6, `gom_order.py init|proof|render --owner-approved`, `gom_sample_cut.py`,
+  `theme_setup.py` + `theme_layout.py` (edges checked by eye on 5 contact sheets).
+- **Samples (all 1080p, all verify PASS, 5:01.44 each, all backgrounds once, 3 text cards):** `Download/litedesignz-video-samples/
+  themes/<theme>-sample.mp4` (~50-70 s highlights) + `-stills.jpg`, `themes-overview.jpg`, `listing-video-six-themes-15s.mp4`
+  (optional Etsy listing video, no sound). Full videos: `W/webdesigner/slideshow/samples/themes/<t>/out/`. Sample photos: 60 CC0
+  (Openverse, PROVENANCE.md per theme, no faces; quinceañera/graduation mostly décor because Openverse allows 10 searches/day);
+  memorial = the fictional AI "Ricardo Alvarez" set.
+- **StarNet can take an order alone — proven:** DESIGNER (codex, $0) ran the new skill twice. Run 1 found two real defects (it wrote
+  `@opening words` on one line; verify sampled the last scene under the closing name card, mse 60.3 vs 60) -> both fixed
+  (`gom_order.py` splits such lines; verify checks before the name card) + skill example + background render/poll step. Run 2
+  (`orders/test-wedding-2`): folder, init, proof, background render, **verify PASS** (59/59, 2 cards + caption), 19 tools, $0.
+- **StarNet records (routes, read back):** custom skills DESIGNER "LiteDesignz slideshow order (any theme)" + NIGHT4CHRIST "Route a
+  LiteDesignz slideshow order"; PUBLISHER skill gained "live listings are owner-only"; 12-22 LiteDesignz context block for
+  DESIGNER, PUBLISHER, NIGHT4CHRIST (owner chose "both"; save rev 6363 -> 6364, CONSISTENT); `SLIDESHOW-THEMES.md` synced to 8
+  agents (etsy_sync hand run 08:01: 11 listings, 0 changes).
+- **Listing update PREPARED, not sent:** `W/webdesigner/outbox/litedesignz/custom-video-themes-20261222/listing/` — spec.json, 9
+  photos 3000x2250 (cover = this listing's own TV scene with all six title cards; 6 themed Higgsfield TV scenes with the real
+  sample frames composited, graduation = a never-used 12-21 scene; how it works; what's included), alt.json, the new 4-page
+  instruction PDF (912 KB), REVIEW.jpg (+ `Download/litedesignz-review-custom-video-themes.jpg`), APPLY.md. Theme menu =
+  Etsy **personalization dropdown** (download listings cannot have variations: 0 of 586 checked; Etsy docs allow up to 5
+  questions incl. dropdowns): "Choose your theme" (required) + "Names, dates and event date" (required) + "Photo style"
+  (optional). Text drafted by COPYWRITER (codex, $0), edited; QC_EDITOR (codex, $0) FAIL -> 1 valid fix (57 to 59 scenes), 5
+  overruled in writing (QC-NOTES.md). `etsy_draft.py live-update ... --dry-run`: every check passed. Live listing re-read
+  08:5x: unchanged (active, $200, 8 photos, 1 PDF, 13 tags).
+- **Etsy tool:** `etsy_draft.py personalize / update --owner-authorized (active) / live-update`, verify reads questions back;
+  **fix:** live replace-assets used to delete a 1-file listing's only PDF before uploading the new one (now upload first).
+  `scripts/test_etsy_personalization.py` 142/142 offline; pipeline tests PASS.
+- **Spend:** Higgsfield 12 credits (owner: "use higgsfield for mockups"; quote 2/scene shown first): 5 themed scenes + 1
+  replacement (the first quinceañera scene copied that pack's photo 9 courtyard too closely). Balance 58.09 -> 46.09.
+  Everything else $0 (codex agent runs, local renders, free Drive/Openverse downloads).
+- **Commits (local):** f22ffd1e2, 1ca892689, bb6b8664d, 464c33d05, + this note; pushed the safe way (see the next lines).
+- **OWNER ACTIONS:** (1) **before Mon 12-28 03:00 re-grant chain ebc4f07d** (NIGHT4CHRIST dossier changed; grant digest
+  cb99ede2 -> 849bd40c): SCHEDULES -> chain row -> EDIT TASK -> change one word -> SAVE CHANGES -> "Keep allowing" -> desk code
+  from `grep "Confirm at the desk" ~/.local/state/starnet/sidecar.log | tail -1`. (2) Watch the 6 samples; say yes/no to the theme
+  looks. (3) After the samples: yes to the listing update -> `python3 -I ~/starnet/scripts/etsy_draft.py live-update 4634585355
+  <listing>/spec.json --owner-authorized` (APPLY.md). (4) Optional: upload the 15 s clip as the listing video; re-upload the
+  updated skill to claude.ai (`Download/litedesignz-for-duet/garden-of-memories-slideshow-skill/`; the synced copy is Nov-30).
+- **Next 3 steps:** (1) owner reviews samples + REVIEW.jpg -> apply the listing update (one command) and check it in the app;
+  (2) re-grant the chain before Monday; (3) first real themed order through NIGHT4CHRIST -> DESIGNER (proof -> owner yes ->
+  render), and swap the quinceañera/graduation filler sample photos for better CC0 ones when Openverse allows more searches.
 
 ### 2026-12-22 ~05:35 PST — owner's yes: the 02:00 handoff note e257d7ac1 pushed the same safe way (station 4b93933b8)
 - Cherry-picked (`-x`) in a worktree onto GitHub's station branch as `safe-push-20261222c` → `feat/harness-backend-station-20261124`

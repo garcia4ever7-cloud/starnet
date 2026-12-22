@@ -55,7 +55,7 @@ StarNet skill "Etsy draft listings (API)"). Check any listing read-only: `python
 - Alt text: **DONE** (all 39 photos across the 4 pack listings, Dec 20).
 - Memorial backgrounds 4635920575 has 4 photos (aim 5-10) and its description still says the set is for weddings,
   sweet sixteens etc. — now that each occasion has its own pack, make it memorial only.
-- Custom video 4634585355: its instant download is a PNG instruction sheet; a PDF is the shop standard.
+- Custom video 4634585355: ~~its instant download is a PNG instruction sheet~~ (re-read 12-22: it is a PDF; a new 4-page theme-aware instruction PDF is prepared with the listing update).
 - Pinterest pins week-of-2026-12-14: the wedding and Sweet 16 pins use memorial images and link to 4635920575 — remake
   them from each pack's own images and link to 4639672419 / 4640181405.
 

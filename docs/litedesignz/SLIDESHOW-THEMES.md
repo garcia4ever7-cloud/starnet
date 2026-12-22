@@ -48,3 +48,9 @@ The background JPGs and `bgs/SOURCES.json` (Drive ids) are the paid product: nev
 Download its 59 backgrounds into `themes/<key>/src/` (+ `SOURCES.src.json`), run `python3 -I theme_setup.py <key>`,
 check `themes/<key>/layout-sheet.jpg` by eye (fix `LAYOUT.json`, set `checked_by_eye`), add `themes/<key>/style.json`
 (ink ≥ 7:1 on its glow, script ≥ 3.3:1) and a `themes.json` row, then make a sample and get the owner's yes.
+
+## Status (2026-12-22)
+Six 1080p samples made and checked (verify PASS each): `Download/litedesignz-video-samples/themes/`. The listing update for
+4634585355 (Theme dropdown + new photos + instruction PDF) is PREPARED in
+`W/webdesigner/outbox/litedesignz/custom-video-themes-20261222/listing/` and goes live only on the owner's yes (APPLY.md).
+

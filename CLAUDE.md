@@ -8,6 +8,13 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## 2026-12-22: Custom slideshow videos in ANY shop theme — start at `handoff.md` CURRENT STATE ("DONE: custom slideshow videos")
+- `gom_build.py` v8 `--theme memorial|wedding|quinceanera|sweet16|engagement|graduation` (memorial byte-identical to v7); one order =
+  `gom_order.py init -> proof -> owner yes -> render --owner-approved`; agent doc `docs/litedesignz/SLIDESHOW-THEMES.md`; StarNet skills
+  DESIGNER "LiteDesignz slideshow order (any theme)" + NIGHT4CHRIST "Route a LiteDesignz slideshow order" (DESIGNER proved it alone, $0).
+- Listing 4634585355 update (Theme = Etsy personalization dropdown) PREPARED, not sent: `etsy_draft.py live-update` on the owner's yes.
+  Owner must re-grant chain ebc4f07d before Mon 12-28 03:00 (NIGHT4CHRIST dossier changed). Pack JPGs/Drive ids never go in git.
+
 ## 2026-12-21: START AT `handoff.md` "START HERE" — first LiteDesignz product sold live by the agents' workflow
 - Live listing 4645616402 (Graduation Party Sign Bundle, garden florals). Etsy tool `scripts/etsy_draft.py` (draft/update/
   replace-assets/verify/publish — publish only with the owner's explicit yes). Live code = `~/starnet-next`, not `~/starnet`.
