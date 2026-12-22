@@ -35,3 +35,10 @@ professional logo that matches the brand, and **change nothing live until the ow
 - Change the live logo, banner or any listing without the owner's explicit yes for that exact action.
 - Spend Higgsfield credits without a quote and the owner's yes (balance was ~25.6 credits after 2026-12-21).
 - Push the held local commits `32afbe2b7` (Etsy audit JSON) or `e1488c0cd` (Lambda pages) — they stay local on `feat/harness-backend`.
+
+## ANSWERED 2026-12-22 (read-only, $0)
+- Etsy OpenAPI 3.0.0 has NO shop icon/banner endpoint; `updateShop` (shops_w) edits only title, announcement, sale messages,
+  policy_additional. Adding shops_w would not help. Method = the owner in the Etsy app / Shop Manager.
+- Live icon = `icon-500x500-v4.png` (pixel diff 3.1); no banner set (`image_url_760x100` null).
+- Options A/B/C + banner (12-21 `litedesignz_brandmarks.py`, gate 4/4 PASS; DESIGNER recommends C) copied to `Download/litedesignz-logo-pick/`.
+- Open: the owner's pick and upload.

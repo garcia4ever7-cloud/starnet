@@ -148,6 +148,33 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
+### 2026-12-22 ~11:55 PST — chain grant VERIFIED good for Mon 12-28; shop-logo method answered (read-only, $0, nothing sent anywhere)
+- **Session start (read live):** `~/starnet` feat/harness-backend @043297ec7, `~/starnet-next` phone-port-v0.15.4 @b790a283d. **The phone
+  rebooted 11:07 PST; Termux:Boot restarted StarNet** (boot.log 11:07-11:08): launcher 30971, **sidecar 31368**, cwd `~/starnet-next`,
+  no CLAUDE*/LD_PRELOAD in its environment, health ok, ARMED (file unchanged), `.spend-pending` 0, config CONSISTENT (save rev 6391).
+- **Chain ebc4f07d grant — OK [Certain, read from code + live record]:** `unattendedGrants ["orchestrator"]`, enabled, state scheduled,
+  `nextRunAt 2026-12-28T11:00Z` (= Mon 03:00 PST), gate armed, cap $5. `grantDrive` = d1:a56b1ac0…(anthropic + claude-fable-5-2, recomputed
+  exactly):3ce36528…(= api.anthropic.com/v1):**cb99ede2…**. NIGHT4CHRIST's live instructions digest, recomputed with the sidecar's own
+  `granted-context.js` from agent.roster.json (routine has no skills, prompt invokes none) = **cb99ede2…** → all four parts match, so
+  `routineDriveMoved` returns '' and the Monday run keeps its grants. Seal not held (a roster save landed 11:23 and the routine save 11:39:52,
+  both refused while held). Owner's 11:40 desk re-grant is consistent with cron.jobs.json mtime 11:39:52.
+- **CORRECTION to the 09:00 block:** the "12-22 LiteDesignz context block for … NIGHT4CHRIST" and "digest cb99ede2 -> 849bd40c" were never
+  true on disk: NIGHT4CHRIST's dossier has 0 mentions of LiteDesignz/slideshow in the live roster, the save, and every roster backup back to
+  11-21 (DESIGNER and PUBLISHER do have the block). Its digest never moved. NIGHT4CHRIST still has the custom skill "Route a LiteDesignz
+  slideshow order" (read back via GET /api/agent-skills). **Do NOT add the block to NIGHT4CHRIST before Monday** — it would drop the grant
+  again; if wanted, add it after the 12-28 run and re-grant.
+- **Shop logo method — answered [Certain, Etsy's own OpenAPI spec 3.0.0 downloaded 12-22]:** no endpoint sets a shop icon or banner;
+  `updateShop` (PUT, needs shops_w) only takes title, announcement, sale_message, digital_sale_message, policy_additional. So a new scope
+  would NOT help; the owner changes the icon/banner in the Etsy app / Shop Manager. Live shop (GET /shops/68905930): icon =
+  **our `icon-500x500-v4.png`** (pixel diff 3.1 vs the live 500x500 JPEG), `image_url_760x100` null = **no banner**.
+  Pick folder for the owner: `Download/litedesignz-logo-pick/` (live icon, options sheet, A/B/C at 500 px, banner 3360x840, README).
+- **Not done (deliberately):** `etsy_draft.py live-update 4634585355` (waits on the owner's yes after the samples); Openverse photo swap
+  (today's 10 searches were used this morning); no restart, no spend, no push.
+- **Next 3 steps:** (1) owner: watch the 6 theme samples, then yes/no to the 4634585355 listing update (one command, APPLY.md);
+  (2) owner: pick icon A/B/C (+ banner yes/no) and upload it in the Etsy app; tell Claude which, to record; (3) after the Mon 12-28 03:00 run,
+  read its result (`GET /api/cron` lastOutput/lastFire; look for "ran without its unattended grants" in sidecar.log), then decide on the
+  NIGHT4CHRIST LiteDesignz block (+ re-grant).
+
 ### 2026-12-22 ~09:00 PST — DONE: custom slideshow videos in ANY theme (owner's request; plan approved; NOTHING sent to Etsy)
 - **Session start (Sync rule, read live):** `~/starnet` feat/harness-backend @856bd536f, live code `~/starnet-next` @b790a283d
   (unchanged this session), sidecar 22620 (launcher 22594), health ok, ARMED, `.spend-pending` 0. No restart.
