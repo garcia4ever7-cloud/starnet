@@ -2,7 +2,11 @@
   "business": "litedesignz",
   "display_name": "LiteDesignz",
   "note": "Business profile for the autonomous-business-operator engine (scripts/business_operator.py). Public facts and policy only: NO keys, tokens or customer data (this repo is public).",
-  "shop": {"platform": "etsy", "shop_id": 68905930, "url": "https://www.etsy.com/shop/LiteDesignz"},
+  "shop": {
+    "platform": "etsy",
+    "shop_id": 68905930,
+    "url": "https://www.etsy.com/shop/LiteDesignz"
+  },
   "brand": {
     "style_file": "webdesigner/styles/litedesignz-wedding-stationery.md",
     "brand_doc": "docs/litedesignz/BRAND.md",
@@ -15,10 +19,26 @@
     "art_provenance_ai": true,
     "ai_note": "The floral artwork was made with help from AI image tools and chosen and checked by LiteDesignz. All lettering and layout were set by LiteDesignz."
   },
-  "inventory": {"command": ["python3", "-I", "scripts/litedesignz_inventory.py"], "check": ["python3", "-I", "scripts/litedesignz_inventory.py", "check"],
-                "file": "agent/etsy-shop/inventory.json"},
+  "inventory": {
+    "command": [
+      "python3",
+      "-I",
+      "scripts/litedesignz_inventory.py"
+    ],
+    "check": [
+      "python3",
+      "-I",
+      "scripts/litedesignz_inventory.py",
+      "check"
+    ],
+    "file": "agent/etsy-shop/inventory.json"
+  },
   "research": {
-    "market_command": ["python3", "-I", "scripts/litedesignz_market.py"],
+    "market_command": [
+      "python3",
+      "-I",
+      "scripts/litedesignz_market.py"
+    ],
     "candidate_queries": [
       "retirement party signs | retirement party sign",
       "bridal shower signs | bridal shower sign bundle",
@@ -35,27 +55,90 @@
   "templates": {
     "printable-signs": {
       "builder": "garden-signs",
-      "sizes": ["8x10", "11x14", "16x20", "18x24"],
-      "signs_min": 5, "signs_max": 8,
-      "script_max": 16, "line_max": 48, "sub_max": 40,
+      "sizes": [
+        "8x10",
+        "11x14",
+        "16x20",
+        "18x24"
+      ],
+      "signs_min": 5,
+      "signs_max": 8,
+      "script_max": 16,
+      "line_max": 48,
+      "sub_max": 40,
       "taxonomy_id": 1334,
-      "price_floor": 6.0, "price_ceiling": 15.0
+      "price_floor": 6.0,
+      "price_ceiling": 15.0
     }
   },
   "agents": {
-    "research": "scout", "strategy": "harvest", "concept": "storywriter", "design_review": "webdesigner",
-    "qc": "qceditor", "listing": "copywriter", "publish": "publisher", "lead": "agent"
+    "research": "scout",
+    "strategy": "harvest",
+    "concept": "storywriter",
+    "design_review": "webdesigner",
+    "qc": "qceditor",
+    "listing": "copywriter",
+    "publish": "publisher",
+    "lead": "agent"
   },
   "cost_mode": "zero",
-  "model_overrides_for_zero_cost": {"webdesigner": ["codex", "gpt-6-luna"], "qceditor": ["codex", "gpt-6-luna"],
-                                    "publisher": ["codex", "gpt-6-luna"], "agent": ["codex", "gpt-6-luna"]},
+  "model_overrides_for_zero_cost": {
+    "webdesigner": [
+      "codex",
+      "gpt-6-luna"
+    ],
+    "qceditor": [
+      "codex",
+      "gpt-6-luna"
+    ],
+    "publisher": [
+      "codex",
+      "gpt-6-luna"
+    ],
+    "agent": [
+      "codex",
+      "gpt-6-luna"
+    ]
+  },
   "publish_policy": {
     "mode": "approval_required",
-    "explain": "approval_required = the cycle stops at a checked listing packet and asks the owner. auto_within_policy = the cycle may create the draft AND publish without asking, ONLY for products that match every rule in auto_rules and pass every gate. Only the owner changes this field.",
-    "auto_rules": {"product_types": ["printable-signs"], "max_price": 12.0, "max_auto_per_week": 1, "requires_all_gates": true},
+    "explain": "approval_required = the cycle stops at a checked listing packet and asks the owner. auto_within_policy is RESERVED: in this engine version it only REPORTS that a product would qualify (rules in auto_rules) — the engine never creates a draft, never publishes and never sets a price (owner rule 2026-12-22). Only the owner changes this field.",
+    "auto_rules": {
+      "product_types": [
+        "printable-signs"
+      ],
+      "max_price": 12.0,
+      "max_auto_per_week": 1,
+      "requires_all_gates": true
+    },
     "owner_authorized_on": null
   },
-  "spelling_allow": ["litedesignz", "quinceanera", "quinceañera", "xv", "grad", "graduate", "selfie", "photobooth", "dessert", "keepsake",
-                     "canva", "capcut", "etsy", "pdf", "pdfs", "dpi", "mr", "mrs", "bff", "bae", "lol", "ok", "okay"],
-  "learning": {"dir": "agent/business/litedesignz/knowledge"}
+  "spelling_allow": [
+    "litedesignz",
+    "quinceanera",
+    "quinceañera",
+    "xv",
+    "grad",
+    "graduate",
+    "selfie",
+    "photobooth",
+    "dessert",
+    "keepsake",
+    "canva",
+    "capcut",
+    "etsy",
+    "pdf",
+    "pdfs",
+    "dpi",
+    "mr",
+    "mrs",
+    "bff",
+    "bae",
+    "lol",
+    "ok",
+    "okay"
+  ],
+  "learning": {
+    "dir": "agent/business/litedesignz/knowledge"
+  }
 }

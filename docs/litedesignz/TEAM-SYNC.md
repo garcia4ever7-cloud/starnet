@@ -113,7 +113,9 @@ StarNet skill "Etsy draft listings (API)"). Check any listing read-only: `python
   `REPORT.md` + `APPROVAL-PACKET.json` in the cycle folder and the product registered in the Central Outbox (visible at once).
 - Owner loop: `business_operator.py digest` (also `Download/litedesignz-operator-digest.md`); after publishing a cycle's product,
   `record-outcome --cycle <id> --listing <id>` so its views feed the next decisions. `resume ... --feedback "text"` hands a person's
-  correction to the stage it resumes from. Weekly run: `scripts/business_operator_scheduled.sh` (crontab line is the owner's to add).
+  correction to the stage it resumes from. Weekly run: `scripts/business_operator_scheduled.sh` → `business_operator.py auto` (finishes a
+  cycle that was interrupted or blocked before starting a new one; the crontab line is the owner's to add). Verified under a cron-like
+  empty environment 12-22 (env loaded, Etsy read, real SCOUT run, exit 0).
 - Safety: one cycle per business at a time (lock); a down station or unsettled spend receipts stop the cycle as `blocked`
   without burning retries; a stage killed mid-run is detected and re-run on resume.
 - Profile (brand, templates, agents, publish policy): `~/starnet/businesses/litedesignz/profile.json`. Skill text: library skill
