@@ -120,6 +120,14 @@ StarNet skill "Etsy draft listings (API)"). Check any listing read-only: `python
   without burning retries; a stage killed mid-run is detected and re-run on resume.
 - Profile (brand, templates, agents, publish policy): `~/starnet/businesses/litedesignz/profile.json`. Skill text: library skill
   `autonomous-business-operator` (loads at the next sidecar restart).
+- **12-22 upgrades:** (1) a SECOND PRODUCT LINE — `advice-cards`: fill-in advice/wishes cards (2-4 designs, 5x7 + 4x6 + US Letter
+  two-per-page with crop marks) + a matching 8x10 table sign, same garden style, 5 PDFs, Etsy category 1350; cards and signs of one
+  occasion name each other when the other is LIVE. `cycle --type advice-cards` asks for that line. (2) `auto --count N` makes N
+  products in one run (wrapper: `BO_COUNT=N`). (3) The owner approves with ONE command:
+  `business_operator.py approve --business litedesignz --cycle <id> --i-approve [--price 9.99] [--publish]` = draft → verify →
+  (publish) → read-back → outcome recorded; agents and Claude never run it on their own. (4) Sales learning: per-listing order and
+  revenue totals (never buyer names or addresses) start flowing into the business memory after the owner's next `etsy_draft.py login`
+  (it now asks for transactions_r; until then the operator says so).
 
 ## Next work
 1. Owner: add Anthropic credit (or choose a model plan), re-grant the chain.

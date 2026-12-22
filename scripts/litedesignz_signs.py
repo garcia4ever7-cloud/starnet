@@ -281,14 +281,9 @@ def _pdf_inches(pages, path, iw, ih):
     return len(out)
 
 
-def print_guide(spec, out, sizes):
+def print_guide(spec, out, sizes, title="How to print your signs", rows=None):
     pw, ph = B.PAGE_SIZE; mx = 150
-    c = B.new_canvas(B.PAGE_SIZE); d = ImageDraw.Draw(c)
-    B.center_text(d, pw / 2, 150, "LITEDESIGNZ", B.font("label", 40), B.TAUPE, 12)
-    B.center_text(d, pw / 2, 230, "How to print your signs", B.font("display", 96), B.CHARCOAL)
-    B.gold_rule(d, pw / 2, 390, 170)
-    y = 450
-    rows = [("What you have", "%d signs in %d sizes, one PDF per size (one sign per page), 300 DPI: %s inches."
+    rows = rows or [("What you have", "%d signs in %d sizes, one PDF per size (one sign per page), 300 DPI: %s inches."
              % (len(spec["signs"]), len(sizes), ", ".join(s.replace("x", " x ") for s in sizes))),
             ("At home", "8 x 10 prints on US Letter cardstock: choose Actual size (100%), best quality, matte paper. "
                         "Trim to the outer border."),
@@ -303,13 +298,21 @@ def print_guide(spec, out, sizes):
             ("Questions", "Message LiteDesignz on Etsy. We answer within a day.")]
     ov = spec.get("guide_overrides", {})          # per-product truths (e.g. no border, no gold) replace the v1 wording
     rows = [(h1, ov.get(h1, body)) for h1, body in rows]
-    for h1, body in rows:
-        d.text((mx, y), h1, font=B.font("serif-bold", 46), fill=B.CHARCOAL)
-        y = B.paragraph(d, mx, y + 68, body, B.font("serif", 38), B.TAUPE, pw - 2 * mx) + 34
+    for bs in (38, 35, 32, 30):                   # 12-22: a longer guide (cards: 9 rows) shrinks to fit, never runs off the page
+        c = B.new_canvas(B.PAGE_SIZE); d = ImageDraw.Draw(c)
+        B.center_text(d, pw / 2, 150, "LITEDESIGNZ", B.font("label", 40), B.TAUPE, 12)
+        B.center_text(d, pw / 2, 230, title, B.font("display", 96), B.CHARCOAL)
+        B.gold_rule(d, pw / 2, 390, 170)
+        y = 450
+        for h1, body in rows:
+            d.text((mx, y), h1, font=B.font("serif-bold", bs + 8), fill=B.CHARCOAL)
+            y = B.paragraph(d, mx, y + round(bs * 1.8), body, B.font("serif", bs), B.TAUPE, pw - 2 * mx) + 34
+        if y <= ph - 80:
+            break
     path = os.path.join(out, "print", "%s-print-guide.pdf" % spec["slug"])
     b = io.BytesIO(); c.save(b, "JPEG", quality=88)
     size = P._pdf([(b.getvalue(), B.PAGE_SIZE, [])], path)
-    return {"path": path, "bytes": size, "pages": 1, "px": list(B.PAGE_SIZE)}
+    return {"path": path, "bytes": size, "pages": 1, "px": list(B.PAGE_SIZE), "fits": y <= ph - 80}
 
 
 def listing_images(spec, proofs, out, sizes, render=None):
@@ -638,13 +641,325 @@ def build_garden(spec_path, out, sizes, arts):
     json.dump(rep, open(os.path.join(out, "product.json"), "w"), indent=1)
     return rep
 
+
+# =====================================================================================================================
+# Fill-in ADVICE / WISHES CARDS (2026-12-22): the garden style on a card with writing lines, plus a matching 8 x 10 table
+# sign. Formats: 5 x 7 and 4 x 6 (one card per page) and US Letter landscape with two 5 x 7 cards and corner crop marks.
+# =====================================================================================================================
+CARD_SIZES = {"5x7": (5, 7), "4x6": (4, 6)}
+LETTER_2UP = "letter-2up"
+PAGE_INCHES = {**SIZES, **CARD_SIZES, LETTER_2UP: (11, 8.5)}
+# open space each art layout leaves for a big writing panel, (centre, height) as fractions of the card height, measured
+# from the art's alpha channel (12-22): garland leaves 30-86 % of the height open, bouquet 4-70 %, diagonal corners 20-82 %
+CARD_PANELS = [(0.585, 0.56), (0.37, 0.62), (0.51, 0.60)]
+LINE_INK = (196, 174, 146)     # writing lines: dark enough to write on once printed, quiet next to the lettering
+
+
+def render_card_garden(card, spec, size_px, seed=0, art_path=None, layout=None):
+    """One fill-in card: floral layer, an opaque cream panel sized to that art's open space, script headline, the prompt in
+    tracked capitals, an optional italic line, an ornament, then ruled (or numbered) writing lines and a sign-off line.
+    The number of writing lines that fit is returned in im.info["writing_lines"] (the render gate needs 3 or more)."""
+    w, h = size_px
+    u = w / 100.0
+    canvas = paper((w, h), spec.get("colorway", {}).get("paper", list(IVORY2)), seed=seed + 5).convert("RGBA")
+    art = _art_layer(art_path, (w, h))
+    if art is not None:
+        canvas.alpha_composite(art)
+    centre, frac = CARD_PANELS[(seed if layout is None else layout) % len(CARD_PANELS)]
+    pw, ph = int(w * 0.80), int(h * frac)
+    px0 = (w - pw) // 2
+    py0 = int(min(max(centre * h - ph / 2, 3 * u), h - ph - 3 * u))
+    sh = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(sh).rounded_rectangle([px0, py0 + int(1.2 * u), px0 + pw, py0 + ph + int(1.2 * u)], radius=int(3 * u), fill=60)
+    canvas.paste((150, 125, 105), (0, 0), sh.filter(ImageFilter.GaussianBlur(2.5 * u)))
+    panel = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(panel).rounded_rectangle([px0, py0, px0 + pw, py0 + ph], radius=int(3 * u), fill=(252, 248, 242, 255))
+    canvas.alpha_composite(panel)
+    d = ImageDraw.Draw(canvas)
+    d.rounded_rectangle([px0 + int(1.4 * u), py0 + int(1.4 * u), px0 + pw - int(1.4 * u), py0 + ph - int(1.4 * u)],
+                        radius=int(2.4 * u), outline=CHAMPAGNE, width=max(2, int(0.18 * u)))
+    cx = w / 2
+    inner = pw * 0.84
+    x0, x1 = cx - inner / 2, cx + inner / 2
+    y = py0 + 6.0 * u
+    sf = _fit_script(d, card["script"], inner, int(12.5 * u))
+    y += _draw_script(d, cx, y, card["script"], sf, COCOA) + 3.0 * u
+    line = (card.get("line") or "").upper()
+    ltrack = int(0.7 * u)
+    lsf = _fit(d, "sans", line, inner, int(3.1 * u), track=ltrack)
+    if line:
+        B.center_text(d, cx, y, line, lsf, TAUPE2, ltrack)
+        y += lsf.size * 1.6
+    sub = card.get("sub_italic") or ""
+    if sub:
+        subf = _fit(d, "serif-italic", sub, inner, int(4.2 * u))
+        d.text((cx, y + 0.4 * u), sub, font=subf, fill=COCOA, anchor="ma")
+        y += subf.size * 1.35 + 0.4 * u
+    y += 1.8 * u
+    d.line([(cx - 7 * u, y), (cx - 1.2 * u, y)], fill=CHAMPAGNE, width=max(2, int(.16 * u)))
+    d.line([(cx + 1.2 * u, y), (cx + 7 * u, y)], fill=CHAMPAGNE, width=max(2, int(.16 * u)))
+    d.ellipse([cx - .5 * u, y - .5 * u, cx + .5 * u, y + .5 * u], fill=CARAMEL)
+    sign_off = card.get("signoff", spec.get("signoff", "With love,"))
+    bottom = py0 + ph - 6.0 * u
+    gap = 7.0 * u
+    last = bottom - (gap if sign_off else 0)
+    n = max(0, int((last - y) // gap))
+    if n:
+        gap = (last - y) / n           # spread the lines evenly down to the sign-off (12-22 proof: a ragged gap above it)
+    numbered = str(card.get("style", "lines")).lower() == "numbered"
+    nf = gfont("serif", 3.6 * u)
+    lw = max(2, int(0.14 * u))
+    for k in range(n):
+        yy = y + (k + 1) * gap
+        xa = x0
+        if numbered:
+            d.text((x0, yy - 0.5 * u), "%d." % (k + 1), font=nf, fill=TAUPE2, anchor="ls")
+            xa = x0 + 5.0 * u
+        d.line([(xa, yy), (x1, yy)], fill=LINE_INK, width=lw)
+    if sign_off:
+        sof = gfont("serif-italic", 3.8 * u)
+        d.text((x0, bottom - 0.5 * u), sign_off, font=sof, fill=COCOA, anchor="ls")
+        d.line([(x0 + d.textlength(sign_off, font=sof) + 2.0 * u, bottom), (x1, bottom)], fill=LINE_INK, width=lw)
+    out = canvas.convert("RGB")
+    out.info["writing_lines"] = n
+    return out
+
+
+def letter_2up(card_img):
+    """US Letter landscape (11 x 8.5 in at 300 DPI) with two copies of one 5 x 7 card and corner crop marks. Horizontal marks
+    point only to the outside edges, so the two cards' marks never meet in the 1/4 in gap between them."""
+    pw_, ph_ = int(11 * DPI), int(8.5 * DPI)
+    page = Image.new("RGB", (pw_, ph_), (255, 255, 255))
+    d = ImageDraw.Draw(page)
+    cw_, ch_ = card_img.size
+    mid = int(0.25 * DPI)
+    xs = [(pw_ - 2 * cw_ - mid) // 2, (pw_ - 2 * cw_ - mid) // 2 + cw_ + mid]
+    y = (ph_ - ch_) // 2
+    ln, g = int(0.15 * DPI), int(0.05 * DPI)
+    for k, x in enumerate(xs):
+        page.paste(card_img, (x, y))
+        for cx_, cy_ in ((x, y), (x + cw_, y), (x, y + ch_), (x + cw_, y + ch_)):
+            sx = -1 if cx_ == x else 1
+            sy = -1 if cy_ == y else 1
+            d.line([(cx_, cy_ + sy * g), (cx_, cy_ + sy * (g + ln))], fill=(120, 120, 120), width=3)
+            outward = (k == 0 and sx == -1) or (k == 1 and sx == 1)
+            if outward:
+                d.line([(cx_ + sx * g, cy_), (cx_ + sx * (g + ln), cy_)], fill=(120, 120, 120), width=3)
+    B.center_text(d, pw_ / 2, ph_ - int(0.36 * DPI), "PRINT AT ACTUAL SIZE (100%)  ·  CUT ALONG THE MARKS: TWO 5 × 7 IN CARDS",
+                  gfont("sans", 0.1 * DPI), (140, 140, 140), int(0.02 * DPI))
+    return page
+
+
+def card_guide_rows(spec, sizes):
+    n = len(spec["signs"])
+    fm = " and ".join(z.replace("x", " × ") for z in sizes if z in CARD_SIZES)
+    what = "%d fill-in card designs as %s inch PDFs (one card per page)%s, plus an 8 × 10 inch table sign. All 300 DPI." % (
+        n, fm, ", and a US Letter PDF with two 5 × 7 cards per page" if LETTER_2UP in sizes else "")
+    return [("What you have", what),
+            ("At home", "Print the US Letter PDF on white cardstock, landscape, at Actual size (100%), then cut along the corner "
+                        "marks: each page gives two 5 × 7 cards. Matte cardstock takes pen best."),
+            ("At a print shop", "Upload the 5 × 7 or 4 × 6 PDF to Staples, FedEx Office, Walgreens or a local shop for card prints. "
+                                "The table sign prints at 8 × 10 and fits a standard frame."),
+            ("How many", "Each page is one card design: print as many copies as you have guests and mix the designs as you like."),
+            ("On the day", "Set the table sign beside a basket of cards and a few pens. Guests write by hand; the printed wording "
+                           "is fixed, not an editable template."),
+            ("Colour", "Screens and printers differ a little; print one test page before a big batch."),
+            ("Personal use", "Print as many copies as you like for your own event. Please do not resell or share the files."),
+            ("About the design", spec.get("ai_note", "")),
+            ("Questions", "Message LiteDesignz on Etsy. We answer within a day.")]
+
+
+def _shadow_paste(c, im, x, y, hgt, shadow=22):
+    wid = round(hgt * im.width / im.height)
+    sh = Image.new("L", c.size, 0)
+    ImageDraw.Draw(sh).rectangle([x + 14, y + 22, x + wid + 14, y + hgt + 22], fill=90)
+    c.paste((110, 95, 85), (0, 0), sh.filter(ImageFilter.GaussianBlur(shadow)))
+    c.paste(im.resize((wid, hgt), Image.LANCZOS), (int(x), int(y)))
+    return wid
+
+
+def listing_images_cards(spec, rep, out, sizes, big_card, ts):
+    L = os.path.join(out, "listing")
+    cw, ch = B.LISTING_SIZE
+    cards = [Image.open(p).convert("RGB") for p in rep["proofs"][:-1]]
+    sign = Image.open(rep["proofs"][-1]).convert("RGB")
+    n = len(cards)
+    name = spec["product_name"]
+    occ = spec["occasion"].lower()
+    fmt = "  ·  ".join([z.replace("x", "×") for z in sizes if z in CARD_SIZES] + (["LETTER 2-UP"] if LETTER_2UP in sizes else []))
+    res = []
+    # 01 cover: two cards and the table sign side by side, none overlapping, all bottom-aligned
+    c = Image.new("RGB", (cw, ch), (243, 233, 228)); d = ImageDraw.Draw(c)
+    gap = 80
+    hc = min(1180, int((cw - 4 * gap) / (2 * 5 / 7 + 0.8 * 4 / 5)))      # card height; the sign stands at 80 % of it
+    hs = int(hc * 0.8)
+    wc, ws = round(hc * 5 / 7), round(hs * 4 / 5)
+    x = (cw - (2 * wc + ws) - 2 * gap) // 2
+    base = 150 + hc + max(0, (ch - 190 - 150 - hc - 70) // 2)
+    shown = min(2, n)
+    for k in range(shown):
+        _shadow_paste(c, cards[k], x, base - hc, hc); x += wc + gap
+    _shadow_paste(c, sign, x, base - hs, hs)
+    band = Image.new("RGB", (cw, 190), B.IVORY); c.paste(band, (0, ch - 190)); d = ImageDraw.Draw(c)
+    B.center_text(d, cw / 2, ch - 160, name, B.font("display", 78), B.CHARCOAL)
+    B.center_text(d, cw / 2, 60, "%d FILL-IN CARD DESIGN%s + TABLE SIGN  ·  %s" % (n, "" if n == 1 else "S", fmt),
+                  B.font("label", 40), B.TAUPE, 6)
+    if n > shown:
+        more = "+ %d MORE CARD DESIGN%s IN THE SET" % (n - shown, "" if n - shown == 1 else "S")
+        mf = B.font("label", 34); mw = B.text_w(d, more, mf, 5)
+        my = base + max(24, (ch - 190 - base - 56) // 2)
+        d.rounded_rectangle([cw / 2 - mw / 2 - 34, my - 12, cw / 2 + mw / 2 + 34, my + 50], radius=30, fill=(139, 99, 62))
+        B.center_text(d, cw / 2, my, more, mf, (255, 255, 255), 5)
+    res.append((B.save_jpeg(c, os.path.join(L, "01-cover.jpg")),
+                spec.get("cover_alt") or "Two printable fill-in %s cards — %s — beside the matching table sign \"%s\", on a soft blush background." % (
+                    occ, " and ".join(spec["signs"][k]["script"] for k in range(shown)), spec["table_sign"]["script"])))
+    # 02 everything in the set: the card designs and the table sign, centred rows of up to 3
+    c = B.new_canvas(); d = ImageDraw.Draw(c)
+    B.center_text(d, cw / 2, 50, "All %d card designs + the table sign" % n, B.font("display", 80), B.CHARCOAL)
+    B.gold_rule(d, cw / 2, 185, 160)
+    items = cards + [sign]
+    cols = 3 if len(items) <= 6 else 4
+    rows_ = math.ceil(len(items) / cols)
+    hgt = int((ch - 290 - (rows_ - 1) * 50) / rows_)
+    for row in range(rows_):
+        its = items[row * cols:(row + 1) * cols]
+        widths = [round(hgt * im.width / im.height) for im in its]
+        g2 = (cw - sum(widths)) / (len(its) + 1)
+        x = g2
+        for im, wd in zip(its, widths):
+            _shadow_paste(c, im, x, 250 + row * (hgt + 50), hgt, shadow=16); x += wd + g2
+    res.append((B.save_jpeg(c, os.path.join(L, "02-all-designs.jpg")),
+                "Every page in the set: %d fill-in card designs (%s) and the table sign \"%s\"." % (
+                    n, ", ".join(x["script"] for x in spec["signs"]), spec["table_sign"]["script"])))
+    # 03 detail: one card large, a close crop of its lettering and writing lines, and the caption
+    c = B.new_canvas(); d = ImageDraw.Draw(c)
+    _shadow_paste(c, big_card, 170, 110, 1580)
+    centre, frac = CARD_PANELS[0]
+    top = int((centre - frac / 2) * big_card.height)
+    cw0, chh = 1350, 810
+    cx0 = (big_card.width - cw0) // 2
+    cy0 = max(0, min(top - 40, big_card.height - chh))
+    crop = big_card.crop((cx0, cy0, cx0 + cw0, cy0 + chh)).resize((900, 540), Image.LANCZOS)
+    d.rectangle([1420 - 12, 380 - 12, 2320 + 12, 920 + 12], fill=B.WHITE)
+    c.paste(crop, (1420, 380))
+    cap = spec.get("detail_caption", ["Room to write", "Typeset lettering on a cream panel, real-photo-style flowers and ruled "
+                                      "lines that take any pen, printed at 300 DPI."])
+    tsize = 54
+    while tsize > 30 and d.textlength(cap[0], font=B.font("display", tsize)) > 860:
+        tsize -= 2
+    yb = B.paragraph(d, 1440, 1060, cap[0], B.font("display", tsize), B.CHARCOAL, 860, leading=1.25, align="c")
+    B.paragraph(d, 1440, yb + 30, cap[1], B.font("serif", 40), B.TAUPE, 860, align="c")
+    res.append((B.save_jpeg(c, os.path.join(L, "03-detail.jpg")),
+                spec.get("detail_alt") or "A close look at the %s card: script lettering, the prompt in capitals and ruled writing lines." %
+                spec["signs"][0]["script"]))
+    # 04 formats, drawn to scale: 5x7, 4x6, the US Letter 2-up sheet and the 8x10 table sign
+    c = B.new_canvas(); d = ImageDraw.Draw(c)
+    B.center_text(d, cw / 2, 60, "Every format, ready to print", B.font("display", 84), B.CHARCOAL)
+    B.gold_rule(d, cw / 2, 200, 160)
+    shown_f = [(z, CARD_SIZES[z], cards[0], z.replace("x", " × ") + " in card") for z in sizes if z in CARD_SIZES]
+    if LETTER_2UP in sizes:
+        sheet = letter_2up(cards[0].resize((5 * DPI, 7 * DPI), Image.LANCZOS))
+        shown_f.append((LETTER_2UP, (11, 8.5), sheet, "US Letter · 2 per page"))
+    shown_f.append(("8x10", (8, 10), sign, "8 × 10 in table sign"))
+    tot = sum(v[1][0] for v in shown_f)
+    scale = min(1150 / 10.5, (cw - 2 * 150 - (len(shown_f) - 1) * 80) / tot)
+    x = int((cw - scale * tot - (len(shown_f) - 1) * 80) / 2)
+    maxh = int(max(v[1][1] for v in shown_f) * scale)
+    base = 260 + ((1600 - 260) - (maxh + 80)) // 2 + maxh
+    for z, (iw, ih), im, label in shown_f:
+        wpx, hpx = int(iw * scale), int(ih * scale)
+        _shadow_paste(c, im.resize((wpx, hpx), Image.LANCZOS), x, base - hpx, hpx, shadow=14)
+        B.center_text(d, x + wpx / 2, base + 40, label, B.font("serif-bold", 40), B.CHARCOAL)
+        x += wpx + 80
+    B.center_text(d, cw / 2, 1660, "One PDF per format · 300 DPI · print at home or at a print shop", B.font("serif", 40), B.TAUPE)
+    res.append((B.save_jpeg(c, os.path.join(L, "04-formats.jpg")),
+                "The formats in the set drawn to scale: %s." % ", ".join(v[3] for v in shown_f)))
+    # 05 how it works
+    c = B.new_canvas(); d = ImageDraw.Draw(c)
+    B.center_text(d, cw / 2, 90, "How it works", B.font("display", 110), B.CHARCOAL)
+    B.gold_rule(d, cw / 2, 260, 160)
+    steps = [("Download", "Get the PDFs from your Etsy purchases page right after checkout. Nothing is shipped."),
+             ("Print", "Print the cards on cardstock at home, two per US Letter page, or at a print shop."),
+             ("Set out", "Put the table sign by a basket of cards and pens. Guests write their %s." % spec.get("guests_write", "advice and wishes"))]
+    colw = (cw - 2 * 144) // 3
+    for i, (h1, body) in enumerate(steps):
+        x = 144 + i * colw + colw // 2
+        d.ellipse([x - 90, 420, x + 90, 600], outline=B.GOLD, width=5)
+        B.center_text(d, x, 448, str(i + 1), B.font("display", 110), B.GOLD)
+        B.center_text(d, x, 660, h1, B.font("serif-bold", 58), B.CHARCOAL)
+        B.paragraph(d, x - colw // 2 + 50, 760, body, B.font("serif", 42), B.TAUPE, colw - 100, align="c")
+    B.center_text(d, cw / 2, 1240, "Fill-in cards: guests write by hand · the printed wording is fixed (not an editable template)",
+                  B.font("serif-bold", 42), B.CHARCOAL)
+    B.center_text(d, cw / 2, 1320, "Digital download · printing, pens and frames are not included", B.font("serif", 42), B.TAUPE)
+    if spec.get("matches"):
+        B.center_text(d, cw / 2, 1420, spec["matches"], B.font("script", 64), B.GOLD)
+    res.append((B.save_jpeg(c, os.path.join(L, "05-how-it-works.jpg")),
+                "Three steps: download the PDFs from Etsy, print the cards, then set them out with the table sign and pens. Guests "
+                "write by hand; the printed wording is fixed, not an editable template."))
+    return [{"path": p, "alt_text": t} for p, t in res]
+
+
+def build_garden_cards(spec_path, out, sizes, arts):
+    """Advice/wishes cards: each card design on its floral layer (layouts rotate) + the matching 8 x 10 table sign; one PDF per
+    format (5x7, 4x6, letter-2up), the table-sign PDF, a print guide and 5 listing images."""
+    spec = json.load(open(spec_path))
+    slug = spec["slug"]
+    os.makedirs(out, exist_ok=True)
+    art_for = lambda i: arts[i % len(arts)] if arts else None
+    tops = spec.get("panel_centers") or [0.61, 0.4, 0.52]
+    cards = spec["signs"]
+    ts = spec["table_sign"]
+
+    def rend_card(cd, px, i):
+        return render_card_garden(cd, spec, px, seed=i, art_path=art_for(i))
+
+    def rend_sign(px):
+        s2 = dict(ts); s2.setdefault("panel_center", tops[0]); s2["line"] = (s2.get("line") or "").upper()
+        return render_sign_garden(s2, spec, px, seed=0, art_path=art_for(0))
+    rep = {"slug": slug, "style": "garden-cards", "spec": spec_path, "arts": arts, "pdfs": [], "proofs": [], "writing_lines": {}}
+    for i, cd in enumerate(cards):
+        im = rend_card(cd, (1050, 1470), i)
+        rep["writing_lines"][cd["id"]] = im.info.get("writing_lines", 0)
+        p = os.path.join(out, "proof", "%02d-%s.jpg" % (i + 1, cd["id"]))
+        B.save_jpeg(im, p, 92); rep["proofs"].append(p)
+    p = os.path.join(out, "proof", "%02d-table-sign.jpg" % (len(cards) + 1))
+    B.save_jpeg(rend_sign((1200, 1500)), p, 92); rep["proofs"].append(p)
+    full = {i: rend_card(cd, (5 * DPI, 7 * DPI), i) for i, cd in enumerate(cards)}
+    for sz in sizes:
+        iw, ih = PAGE_INCHES[sz]
+        px = (int(round(iw * DPI)), int(round(ih * DPI)))
+        if sz == LETTER_2UP:
+            pages = [(jpeg_bytes(letter_2up(full[i]), 86), px, []) for i in range(len(cards))]
+        elif sz == "5x7":
+            pages = [(jpeg_bytes(full[i], 88), px, []) for i in range(len(cards))]
+        else:
+            pages = [(jpeg_bytes(rend_card(cd, px, i), 88), px, []) for i, cd in enumerate(cards)]
+        path = os.path.join(out, "print", "%s-%s.pdf" % (slug, sz))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        size = _pdf_inches(pages, path, iw, ih)
+        rep["pdfs"].append({"size": sz, "path": path, "bytes": size, "pages": len(pages), "expect_pages": len(cards), "px": list(px)})
+        print("pdf %s: %d pages %dx%d px, %.1f MB" % (sz, len(pages), px[0], px[1], size / 1e6))
+    px = (8 * DPI, 10 * DPI)
+    path = os.path.join(out, "print", "%s-table-sign-8x10.pdf" % slug)
+    size = _pdf_inches([(jpeg_bytes(rend_sign(px), 88), px, [])], path, 8, 10)
+    rep["pdfs"].append({"size": "8x10", "path": path, "bytes": size, "pages": 1, "expect_pages": 1, "px": list(px), "role": "table-sign"})
+    use_wedding_type()
+    rep["guide"] = print_guide(spec, out, sizes, title="How to print your cards", rows=card_guide_rows(spec, sizes))
+    rep["listing"] = listing_images_cards(spec, rep, out, sizes, full[0], ts)
+    json.dump(rep, open(os.path.join(out, "product.json"), "w"), indent=1)
+    return rep
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if len(a) < 2 or a[0] != "build":
         print(__doc__); sys.exit(0)
     out = os.path.expanduser(a[a.index("--out") + 1]) if "--out" in a else "."
     sizes = (a[a.index("--sizes") + 1] if "--sizes" in a else "8x10,11x14,16x20,18x24").split(",")
-    if "--style" in a and a[a.index("--style") + 1] == "garden":
+    if "--style" in a and a[a.index("--style") + 1] == "cards":
+        arts = [os.path.expanduser(x) for x in (a[a.index("--art") + 1].split(",") if "--art" in a else [])]
+        build_garden_cards(a[1], out, (a[a.index("--sizes") + 1] if "--sizes" in a else "5x7,4x6,letter-2up").split(","), arts)
+    elif "--style" in a and a[a.index("--style") + 1] == "garden":
         arts = [os.path.expanduser(x) for x in (a[a.index("--art") + 1].split(",") if "--art" in a else [])]
         build_garden(a[1], out, sizes, arts)
     else:

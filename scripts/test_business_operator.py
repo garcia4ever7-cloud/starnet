@@ -273,5 +273,143 @@ with tempfile.TemporaryDirectory() as t7:
     ok([e["title"] for e in r0["examples"]] == ["Elegant Wedding Welcome Sign, Printable"],
        "competitor titles that read like instructions or links never reach the agents")
 
+# ---- 2026-12-22 10x: owner's one-command approval (mocked Etsy), privacy-safe sales, scopes ----
+with tempfile.TemporaryDirectory() as t8:
+    _ow = B.W; B.W = t8; _etsy = B.etsy; _pf = B.PREFLIGHT
+    try:
+        cid = "20261222-120000"; d8 = B.cycle_dir("litedesignz", cid); os.makedirs(d8)
+        spec_p = os.path.join(t8, "etsy-spec.json"); json.dump({"title": "T", "price": "9.04"}, open(spec_p, "w"))
+        json.dump({"id": cid, "status": "awaiting_owner_approval", "stages": {}, "business": "litedesignz"}, open(os.path.join(d8, "state.json"), "w"))
+        json.dump({"etsy_spec": spec_p}, open(os.path.join(d8, "APPROVAL-PACKET.json"), "w"))
+        calls8 = []
+        def fake(args, timeout=900):
+            calls8.append(args[0])
+            if args[0] == "draft": return 0, "Duplicate check ok\nDraft created: listing 555 (state=draft)\n"
+            if args[0] == "verify": return 0, "VERIFY: PASS (11 of 11 checks)\n"
+            if args[0] == "publish": return 0, "Etsy reports listing 555 state=active\nPublic URL: https://www.etsy.com/listing/555/x\n"
+            return 1, "?"
+        B.etsy = fake
+        try:
+            B.approve(prof, cid, i_approve=False); ok(False, "approve without --i-approve must refuse")
+        except SystemExit as e:
+            ok("OWNER" in str(e) and calls8 == [], "approve refuses without the owner's explicit --i-approve (nothing sent)")
+        r = B.approve(prof, cid, price="9.99", publish=True, i_approve=True)
+        st8 = json.load(open(os.path.join(d8, "state.json")))
+        ok(r["ok"] and calls8 == ["draft", "verify", "publish"] and json.load(open(spec_p))["price"] == "9.99"
+           and st8["status"] == "published" and st8["listing_id"] == 555,
+           "approve: owner's price -> draft -> verify -> publish -> state published with the listing id")
+        out_rows = [json.loads(l) for l in open(os.path.join(t8, prof["learning"]["dir"], "outcomes.jsonl"))]
+        ok(any(x.get("event") == "published" and x.get("listing_id") == 555 for x in out_rows), "approve records the outcome for learning")
+        try:
+            B.approve(prof, cid, i_approve=True); ok(False, "second approve must refuse")
+        except SystemExit as e:
+            ok("not awaiting_owner_approval" in str(e), "a cycle cannot be approved twice (no duplicate listing)")
+        cid2 = "20261222-130000"; d9 = B.cycle_dir("litedesignz", cid2); os.makedirs(d9)
+        json.dump({"id": cid2, "status": "awaiting_owner_approval", "stages": {}, "business": "litedesignz"}, open(os.path.join(d9, "state.json"), "w"))
+        json.dump({"etsy_spec": spec_p}, open(os.path.join(d9, "APPROVAL-PACKET.json"), "w"))
+        calls8.clear()
+        B.etsy = lambda args, timeout=900: (calls8.append(args[0]), (0, "Draft created: listing 777 (state=draft)") if args[0] == "draft" else (1, "VERIFY: FAIL"))[1]
+        r2 = B.approve(prof, cid2, i_approve=True, publish=True)
+        ok(not r2["ok"] and r2["step"] == "verify" and "publish" not in calls8, "a draft that fails verify is never published")
+        # privacy-safe sales aggregation
+        import etsy_draft as _ED
+        _api = _ED.api
+        _ED.api = lambda m, path, *a, **k: (200, {"count": 1, "results": [{"name": "Jane Buyer", "first_line": "1 Main St",
+                   "buyer_email": "x@y.z", "transactions": [{"listing_id": 555, "quantity": 2, "price": {"amount": 999, "divisor": 100}}]}]})
+        agg, note = B.read_sales(prof)
+        _ED.api = _api
+        ok(agg == {555: {"orders": 1, "units": 2, "revenue": 19.98}} and "Jane" not in json.dumps(agg) and "Main" not in json.dumps(agg),
+           "sales are stored as per-listing totals only — no buyer name, address or email")
+        _ED.api = lambda m, path, *a, **k: (403, {"error": "Access token lacks scope for this request (requires scope: transactions_r)."})
+        agg2, note2 = B.read_sales(prof); _ED.api = _api
+        ok(agg2 is None and "transactions_r" in note2, "without the scope the operator says exactly what the owner must grant")
+        ok("transactions_r" in _ED.SCOPES, "the next Etsy login requests transactions_r")
+    finally:
+        B.W = _ow; B.etsy = _etsy; B.PREFLIGHT = _pf
+
+# ---- batch: --count N runs N cycles, each its own folder, and stops at the first one a person must see ----
+with tempfile.TemporaryDirectory() as t9:
+    _ow = B.W; B.W = t9; _saved9 = dict(B.RUNNERS); _wk9 = B.write_knowledge; _pf9 = B.PREFLIGHT; _argv = sys.argv
+    B.PREFLIGHT = False
+    B.write_knowledge = lambda p: (open(os.path.join(t9, "k.md"), "w").write("k"), os.path.join(t9, "k.md"))[1]
+    import io, contextlib
+    try:
+        for s_ in B.STAGES: B.RUNNERS[s_] = (lambda n: (lambda st: ([], n)))(s_)
+        sys.argv = ["bo", "auto", "--business", "litedesignz", "--count", "3"]
+        with contextlib.redirect_stdout(io.StringIO()): B.main()
+        cyc = sorted(os.listdir(os.path.join(t9, "agent/business/litedesignz/cycles")))
+        ok(len(cyc) == 3 and len(set(cyc)) == 3, "auto --count 3 ran 3 cycles, each in its own folder (%s)" % ", ".join(cyc))
+        B.RUNNERS["qc"] = lambda st: (["LAYOUT (renderer, needs a person): x — y (fix: z)"], "qc")
+        sys.argv = ["bo", "auto", "--business", "litedesignz", "--count", "3"]
+        with contextlib.redirect_stdout(io.StringIO()): B.main()
+        cyc2 = sorted(os.listdir(os.path.join(t9, "agent/business/litedesignz/cycles")))
+        ok(len(cyc2) == 4, "a batch stops at the first cycle that needs a person (1 more cycle, not 3)")
+        ok(not os.path.exists(os.path.join(t9, "agent/business/litedesignz/.cycle.lock")), "the batch releases its lock")
+    finally:
+        B.W = _ow; B.RUNNERS.clear(); B.RUNNERS.update(_saved9); B.write_knowledge = _wk9; B.PREFLIGHT = _pf9; sys.argv = _argv
+
+# ---- 2026-12-22: second product line — fill-in advice cards (template "advice-cards", builder garden-cards) ----
+tc = prof["templates"]["advice-cards"]
+ex = json.load(open(os.path.join(B.REPO, tc["example_spec"])))
+st_c = {"profile": prof}
+ok(B.gate_concept(st_c, ex, tc) == [], "the advice-cards example spec passes the cards wording gate")
+bad = json.loads(json.dumps(ex)); bad["table_sign"]["script"] = ""; bad["signs"][0]["style"] = "dots"; bad["signs"][1]["signoff"] = "With all my love and hugs,"
+fb = B.gate_concept(st_c, bad, tc)
+ok(any("table_sign: script is empty" in x for x in fb) and any("style must be" in x for x in fb) and any("signoff" in x for x in fb),
+   "cards gate catches a missing table-sign headline, an unknown card style and a long sign-off")
+ok(B.gate_concept(st_c, dict(ex, signs=ex["signs"][:1]), tc)[0].startswith("need 2-4 card designs"), "cards need 2-4 designs")
+ok("need 5-8 signs" in " ".join(B.gate_concept(st_c, {"signs": []}, prof["templates"]["printable-signs"])), "sign wording gate unchanged")
+facts = B.product_facts(tc, ex)
+ok("fill-in" in facts and "8 x 10" in facts and "two 5 x 7" in facts and "5 PDFs" in facts, "listing facts for cards come from the template")
+st_f = {"profile": prof, "focus_type": "advice-cards", "id": "x", "dir": "/nonexistent"}
+_ifp = B.in_flight_picks; B.in_flight_picks = lambda st: {}
+fr = B.gate_research(st_f, {"candidates": [{"occasion": "zzz-test", "product_type": "printable-signs", "evidence": "e"},
+                                             {"occasion": "zzz-test2", "product_type": "advice-cards", "evidence": "e"}]})
+B.in_flight_picks = _ifp
+ok(any("for 'advice-cards' only" in x for x in fr) and not any("zzz-test2" in x for x in fr),
+   "--type advice-cards: research may only propose advice cards")
+with tempfile.TemporaryDirectory() as tA:
+    _ow = B.W; B.W = tA
+    try:
+        os.makedirs(os.path.join(tA, "agent/etsy-shop"))
+        json.dump({"listings": [{"listing_id": 1, "state": "active", "occasion": "graduation", "type": "printable-signs", "title": "Grad Sign Bundle"}]},
+                  open(os.path.join(tA, prof["inventory"]["file"]), "w"))
+        ok(B.matching_line(prof, {"occasion": "Graduation", "product_type": "advice-cards"}) == "Matches the LiteDesignz Graduation Party Signs",
+           "advice cards name the LIVE sign bundle of the same occasion (cross-sell)")
+        ok(B.matching_line(prof, {"occasion": "Retirement", "product_type": "advice-cards"}) == "", "no cross-sell line without a live match")
+    finally:
+        B.W = _ow
+    import litedesignz_signs as G
+    arts = [os.path.join(B.W, a_) for a_ in prof["brand"]["art_layers"]]
+    rep = G.build_garden_cards(os.path.join(B.REPO, tc["example_spec"]), os.path.join(tA, "prod"), tc["sizes"], arts)
+    gr = B.gate_render({"profile": prof}, rep)
+    ok(gr == [], "a real advice-cards build passes the print-file gate (pages, exact inches, 20 MB, writing lines, guide): %s" % gr[:2])
+    ok(sorted(p_["size"] for p_ in rep["pdfs"]) == ["4x6", "5x7", "8x10", "letter-2up"] and len(rep["pdfs"]) + 1 == 5,
+       "cards ship 5 files: 5x7, 4x6, US Letter 2-up, 8x10 table sign + guide")
+    rep2 = json.loads(json.dumps(rep)); rep2["pdfs"][0]["expect_pages"] = 9; rep2["writing_lines"]["wisdom"] = 1
+    gr2 = B.gate_render({"profile": prof}, rep2)
+    ok(any("expected 9" in x for x in gr2) and any("writing lines" in x for x in gr2), "the gate catches a wrong page count and a cramped card")
+
+# ---- review picture for the owner: made in the cycle folder; the phone copy only from the real workspace ----
+with tempfile.TemporaryDirectory() as tR:
+    from PIL import Image as _Im2
+    _ow = B.W; B.W = tR
+    try:
+        cidR = "20261222-140000"; dR = B.cycle_dir("litedesignz", cidR); os.makedirs(os.path.join(dR, "out"))
+        pdR = os.path.join(tR, "prod"); os.makedirs(os.path.join(pdR, "listing"))
+        imgs = []
+        for k in range(5):
+            pth = os.path.join(pdR, "listing", "%02d.jpg" % k); _Im2.new("RGB", (240, 180), (200, 180, 160)).save(pth); imgs.append({"path": pth, "alt_text": "x"})
+        json.dump({"listing": imgs, "pdfs": [], "guide": {}}, open(os.path.join(pdR, "product.json"), "w"))
+        json.dump({"product_name": "Test Cards"}, open(os.path.join(dR, "out", "spec.json"), "w"))
+        json.dump({"title": "Test title"}, open(os.path.join(dR, "out", "listing.json"), "w"))
+        stR = {"id": cidR, "business": "litedesignz", "dir": dR, "product_dir": pdR, "profile": prof}
+        realR = "/sdcard/Download/litedesignz-review-%s.jpg" % cidR
+        outR, phoneR = B.review_sheet(stR, {"recommended_price": 5.99})
+        ok(os.path.exists(outR) and phoneR is None and not os.path.exists(realR) and _Im2.open(outR).size[0] == 1440,
+           "the owner's review picture is made in the cycle folder; a test never writes it to the phone")
+    finally:
+        B.W = _ow
+
 print("RESULT:", "PASS" if not fails else "FAIL (%d)" % len(fails))
 sys.exit(1 if fails else 0)

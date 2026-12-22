@@ -14,6 +14,7 @@ LOG="$HOME/.local/state/starnet/business-operator.log"
   python3 -u -I scripts/business_operator.py performance --business "$BUSINESS"
   # auto = finish a cycle that was interrupted (phone reboot, kill) or blocked (station down) before starting a new one.
   # BO_UNTIL=<stage> stops early (used to test this script under cron's minimal environment without making a full product).
-  python3 -u -I scripts/business_operator.py auto --business "$BUSINESS" ${BO_UNTIL:+--until "$BO_UNTIL"}; echo "cycle exit $?"
+  # BO_COUNT=N makes up to N products per run (each a different pick; stops early when one needs a person). Default 1.
+  python3 -u -I scripts/business_operator.py auto --business "$BUSINESS" ${BO_UNTIL:+--until "$BO_UNTIL"} ${BO_COUNT:+--count "$BO_COUNT"}; echo "cycle exit $?"
   python3 -I scripts/business_operator.py digest --business "$BUSINESS" > /dev/null
 } >> "$LOG" 2>&1

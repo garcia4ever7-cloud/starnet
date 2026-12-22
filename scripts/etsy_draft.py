@@ -41,7 +41,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 API = "https://openapi.etsy.com/v3/application"
 AUTH_URL = "https://www.etsy.com/oauth/connect"
 TOKEN_URL = "https://openapi.etsy.com/v3/public/oauth/token"
-SCOPES = "listings_w listings_r shops_r"
+SCOPES = "listings_w listings_r shops_r transactions_r"   # transactions_r (2026-12-22): sales totals for the operator's learning; takes effect at the next `login`
 SHOP_ID = 68905930            # LiteDesignz (read live 2026-12-13)
 WS = os.path.expanduser("~/.local/share/StarNet/workspaces")
 KEYS_FILE = os.path.join(WS, "connectors", "servicekeys.json")

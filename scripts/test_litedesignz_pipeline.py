@@ -104,5 +104,21 @@ for _v in _cols[_xs[0]:_xs[-1] + 1]:
     _run = 0 if _v else _run + 1; _best = max(_best, _run)
 ok(_best >= 0.2 * _f.size, "script headline word gap is visible: %d px at size %d (old setting gave 1 px)" % (_best, _f.size))
 
+# ---- 2026-12-22 advice cards: US Letter 2-up sheet geometry, crop marks, fill-in lines, inventory type ----
+from PIL import Image as _Im
+_card = _Im.new("RGB", (1500, 2100), (20, 60, 160))
+_pg = G.letter_2up(_card)
+_px = _pg.load()
+ok(_pg.size == (3300, 2550), "US Letter landscape page is exactly 11 x 8.5 in at 300 DPI")
+ok(_px[112, 225] == (20, 60, 160) and _px[1611, 2324] == (20, 60, 160) and _px[1687, 225] == (20, 60, 160) and _px[1650, 1200] == (255, 255, 255),
+   "two full-size 5 x 7 cards with a 1/4 in gap between them")
+ok(max(_px[112, 190]) < 200 and max(_px[75, 225]) < 200, "corner crop marks are printed outside the card")
+ok(min(_px[1650, 225]) > 240 and max(_px[1612, 190]) < 200, "no crop mark runs into the gap between the two cards (only vertical marks there)")
+_c = G.render_card_garden({"script": "Words of Wisdom", "line": "Advice for the retiree", "style": "numbered"}, {}, (1050, 1470), seed=1)
+ok(_c.info.get("writing_lines", 0) >= 4, "a card leaves room for 4+ writing lines (%s)" % _c.info.get("writing_lines"))
+ok(I.classify("Retirement Advice Cards Printable + Table Sign", I.TYPES, None) == "advice-cards"
+   and I.classify("Graduation Party Sign Bundle, Class of 2027", I.TYPES, None) == "printable-signs",
+   "inventory knows advice-card listings (so the shop never makes the same set twice) and still knows sign bundles")
+
 print("RESULT:", "PASS" if not fails else "FAIL (%d)" % len(fails))
 sys.exit(1 if fails else 0)

@@ -49,7 +49,12 @@
       "quinceanera signs | quinceanera sign printable",
       "wedding sign bundle | wedding sign bundle printable",
       "memorial service signs | celebration of life sign",
-      "birthday party signs | birthday party sign bundle"
+      "birthday party signs | birthday party sign bundle",
+      "graduation advice cards | graduation advice cards printable",
+      "retirement advice cards | retirement advice cards",
+      "baby shower advice cards | baby shower advice cards printable",
+      "bridal shower advice cards | bridal shower advice cards",
+      "wedding advice cards | wedding advice cards printable"
     ]
   },
   "templates": {
@@ -69,6 +74,26 @@
       "taxonomy_id": 1334,
       "price_floor": 6.0,
       "price_ceiling": 15.0
+    },
+    "advice-cards": {
+      "builder": "garden-cards",
+      "note": "Fill-in advice/wishes cards + a matching 8x10 table sign (2026-12-22). Category 1350 (Party Games) = what 25 of the top 50 'retirement advice cards' listings use (probed 2026-12-22); market median $4-5.",
+      "sizes": [
+        "5x7",
+        "4x6",
+        "letter-2up"
+      ],
+      "signs_min": 2,
+      "signs_max": 4,
+      "script_max": 18,
+      "line_max": 34,
+      "sub_max": 36,
+      "sign_line_max": 48,
+      "slug_suffix": "advice-cards",
+      "example_spec": "businesses/litedesignz/examples/advice-cards.spec.json",
+      "taxonomy_id": 1350,
+      "price_floor": 3.0,
+      "price_ceiling": 9.0
     }
   },
   "agents": {
@@ -102,7 +127,7 @@
   },
   "publish_policy": {
     "mode": "approval_required",
-    "explain": "approval_required = the cycle stops at a checked listing packet and asks the owner. auto_within_policy is RESERVED: in this engine version it only REPORTS that a product would qualify (rules in auto_rules) — the engine never creates a draft, never publishes and never sets a price (owner rule 2026-12-22). Only the owner changes this field.",
+    "explain": "approval_required = the cycle stops at a checked listing packet and asks the owner. auto_within_policy is RESERVED: in this engine version it only REPORTS that a product would qualify (rules in auto_rules). The engine never creates a draft, publishes or sets a price on its own; only the owner's `business_operator.py approve ... --i-approve` command does (owner rule 2026-12-22). Only the owner changes this field.",
     "auto_rules": {
       "product_types": [
         "printable-signs"
@@ -136,7 +161,9 @@
     "bae",
     "lol",
     "ok",
-    "okay"
+    "okay",
+    "retiree",
+    "retirees"
   ],
   "learning": {
     "dir": "agent/business/litedesignz/knowledge"

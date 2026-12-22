@@ -26,6 +26,7 @@ OCCASIONS = [("quinceanera", r"quincea|quince|xv a"), ("sweet 16", r"sweet ?16|s
              ("birthday", r"birthday"), ("retirement", r"retire")]
 TYPES = [("custom-video", r"custom .*video|done for you|personali[sz]ed .*video"),
          ("slideshow-backgrounds", r"slideshow background|video background|backdrop"),
+         ("advice-cards", r"advice cards?|wish(es)? cards?|wisdom cards?"),   # 12-22, before signs: "...Advice Cards + Sign"
          ("printable-signs", r"sign bundle|party sign|welcome sign|printable sign"),
          ("invitation", r"invitation|invite"), ("program", r"program"), ("thank-you-card", r"thank you card"),
          ("slideshow-template", r"slideshow template")]

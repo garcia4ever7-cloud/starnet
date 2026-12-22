@@ -1,0 +1,53 @@
+{
+ "slug": "baby-shower-advice-cards",
+ "product_name": "Baby Shower Advice Cards",
+ "occasion": "Baby Shower",
+ "pill": "Baby Shower",
+ "colorway": {
+  "paper": [
+   251,
+   246,
+   239
+  ]
+ },
+ "panel_centers": [
+  0.61,
+  0.4,
+  0.52
+ ],
+ "ai_note": "The floral artwork was made with help from AI image tools and chosen and checked by LiteDesignz. All lettering and layout were set by LiteDesignz.",
+ "guide_overrides": {},
+ "guests_write": "advice and wishes for the new parents",
+ "signoff": "With love,",
+ "detail_caption": [
+  "Room to write",
+  "Typeset script and capitals on a cream panel framed by soft flowers, with ruled lines that take any pen. Printed at 300 DPI."
+ ],
+ "detail_alt": "A close look at the Words of Wisdom card: the script headline, the prompt ADVICE FOR THE NEW PARENTS in capitals and ruled writing lines on a cream panel framed by flowers.",
+ "signs": [
+  {
+   "id": "wisdom",
+   "script": "Words of Wisdom",
+   "line": "Advice for the new parents",
+   "style": "lines"
+  },
+  {
+   "id": "wishes",
+   "script": "Wishes for Baby",
+   "line": "My wish for you, little one",
+   "style": "lines"
+  },
+  {
+   "id": "firsts",
+   "script": "Little Firsts",
+   "line": "Things I hope baby will love",
+   "style": "numbered"
+  }
+ ],
+ "table_sign": {
+  "script": "Words of Wisdom",
+  "line": "Please leave a little advice",
+  "sub_italic": "for the parents-to-be"
+ },
+ "_note": "EXAMPLE ONLY (2026-12-22): the shape STORYWRITER copies for an advice-cards spec. Not a shop product."
+}
