@@ -148,6 +148,13 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
+### 2026-12-22 ~12:10 PST — owner's yes: 42b963df3 + d4fc9dcd9 pushed the safe way (station 7fc885868)
+- Cherry-picked (`-x`) in a worktree onto GitHub `feat/harness-backend-station-20261124` as local branch `safe-push-20261222e` →
+  **49c27b17a → 7fc885868** (new hashes 01610b43e, 7fc885868; fast-forward, no force; `git ls-remote` verified). Both applied cleanly.
+  Checks: 32afbe2b7 / e1488c0cd absent; gitleaks on the range "no leaks found"; no Drive ids / media; 7 of 8 touched files byte-equal to
+  local, handoff.md differs only by the one-line 043297ec7 push note (still local). Etsy tests 143/143 and grant check (exit 0) run from
+  the worktree. `~/starnet-next` unchanged (nothing to push). Still local only: 043297ec7 and this note.
+
 ### 2026-12-22 ~12:05 PST — owner's yes: custom-video listing 4634585355 UPDATED LIVE; AI choice = owner tap; today's work built into StarNet
 - **LIVE (owner: "yes to putting it all up on Etsy"):** `etsy_draft.py live-update 4634585355 <custom-video-themes-20261222/listing/spec.json>
   --owner-authorized`. Run 1 (11:51): personalization 3 questions POSTed + read back OK, then STOPPED at (c): the read-back compare saw
