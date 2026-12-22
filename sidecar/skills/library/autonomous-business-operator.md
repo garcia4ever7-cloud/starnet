@@ -16,6 +16,14 @@ Use this when the Commander says something like "find our next profitable produc
 2. **Watch:** the cycle writes `business/<business>/cycles/<id>/STATUS.md` in NIGHT4CHRIST's workspace — one line per stage, with attempts and findings. `business_operator.py status --business litedesignz` prints the newest one.
 3. **Resume after any interruption:** `business_operator.py resume --business litedesignz --cycle <id>` — finished stages are kept, the cycle continues at the first unfinished one. `business_operator.py auto --business litedesignz` does this by itself: it resumes an interrupted or blocked cycle, and starts a new one only when there is none (this is what the weekly schedule runs).
 
+## Product lines, batches, the owner's approval
+- Two templates today: `printable-signs` (5-8 garden signs in 4 sizes) and `advice-cards` (2-4 fill-in card designs in 5x7, 4x6 and
+  US Letter two-per-page + a matching 8x10 table sign). `cycle --type advice-cards` makes this cycle propose only that line.
+- `auto --count N` makes up to N products in one run, each a different pick; it stops early when a cycle needs a person.
+- Approval is ONE command the owner runs: `business_operator.py approve --business litedesignz --cycle <id> --i-approve
+  [--price X] [--publish]` (draft → verify → optional publish → read-back → outcome recorded). Never run it yourself, and never
+  type `--i-approve` for anyone: it exists so the owner's decision stays the owner's.
+
 ## What the crew does in a cycle
 - **inventory** (program): reads every listing in the shop; nothing the shop already sells can be proposed (occasion x product type).
 - **research — SCOUT:** real Etsy search data plus the business memory → 2-6 new candidates, each with quoted evidence and a price band.
@@ -31,6 +39,6 @@ Use this when the Commander says something like "find our next profitable produc
 - **The owner holds business authority.** No spending, no Etsy draft or listing change, no publishing, no price decision without the owner's explicit yes. The cycle ends at `awaiting_owner_approval`; the packet lists the exact commands the owner approves.
 - **A failed gate is not an error to hide.** It goes back to the agent that owns it with the exact findings; after the retry limit the cycle stops with `needs_person` and says why.
 - **Report the program's words.** When asked how the cycle went, quote STATUS.md and the gate files — never summarise a stage as passed that the program did not mark done.
-- **Performance:** `business_operator.py performance` snapshots live views and favourites into the business memory (ranked as views per day by product type and occasion); sales are not readable until the owner adds the Etsy transactions permission.
+- **Performance:** `business_operator.py performance` snapshots live views and favourites into the business memory (ranked as views per day by product type and occasion); sales totals per listing (orders, units, revenue — never buyer data) are added once the owner's Etsy login grants transactions_r (the next `etsy_draft.py login` asks for it).
 - **Report:** `business_operator.py digest` writes one screen for the owner (every cycle, what needs them, shop attention). After the owner publishes a cycle's product, `record-outcome --cycle <id> --listing <id>` links it, so the next cycles learn from its views.
 - **Corrections:** `resume --cycle <id> --from <stage> --feedback "text"` hands a person's correction to that stage. Only one cycle per business runs at a time; a cycle started while the station is down stops as `blocked` and burns no retries.
