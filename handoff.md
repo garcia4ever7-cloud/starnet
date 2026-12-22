@@ -241,7 +241,7 @@ See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session ha
 - **Spend:** Higgsfield 12 credits (owner: "use higgsfield for mockups"; quote 2/scene shown first): 5 themed scenes + 1
   replacement (the first quinceañera scene copied that pack's photo 9 courtyard too closely). Balance 58.09 -> 46.09.
   Everything else $0 (codex agent runs, local renders, free Drive/Openverse downloads).
-- **Commits (local):** f22ffd1e2, 1ca892689, bb6b8664d, 464c33d05, + this note; pushed the safe way (see the next lines).
+- **Commits:** local f22ffd1e2, 1ca892689, bb6b8664d, 464c33d05, faeb41c0a (+ the 05:30/05:35 notes 800d038f3, 856bd536f). **PUSHED (owner asked):** cherry-picked (-x) in a worktree onto GitHub `feat/harness-backend-station-20261124` as local branch `safe-push-20261222d` -> **4b93933b8 -> 49c27b17a** (fast-forward, `git ls-remote` verified); gitleaks 7 commits no leaks; 32afbe2b7/e1488c0cd and their files absent; no media files or Drive ids in the range. `~/starnet-next` unchanged (nothing to push). This push note itself is a local commit.
 - **OWNER ACTIONS:** (1) **before Mon 12-28 03:00 re-grant chain ebc4f07d** (NIGHT4CHRIST dossier changed; grant digest
   cb99ede2 -> 849bd40c): SCHEDULES -> chain row -> EDIT TASK -> change one word -> SAVE CHANGES -> "Keep allowing" -> desk code
   from `grep "Confirm at the desk" ~/.local/state/starnet/sidecar.log | tail -1`. (2) Watch the 6 samples; say yes/no to the theme
