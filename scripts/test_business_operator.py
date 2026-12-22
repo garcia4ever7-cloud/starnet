@@ -360,7 +360,8 @@ ok(any("table_sign: script is empty" in x for x in fb) and any("style must be" i
 ok(B.gate_concept(st_c, dict(ex, signs=ex["signs"][:1]), tc)[0].startswith("need 2-4 card designs"), "cards need 2-4 designs")
 ok("need 5-8 signs" in " ".join(B.gate_concept(st_c, {"signs": []}, prof["templates"]["printable-signs"])), "sign wording gate unchanged")
 facts = B.product_facts(tc, ex)
-ok("fill-in" in facts and "8 x 10" in facts and "two 5 x 7" in facts and "5 PDFs" in facts, "listing facts for cards come from the template")
+ok("fill-in" in facts and "8 x 10" in facts and "two copies" in facts and "5 PDFs" in facts, "listing facts for cards come from the template")
+ok("TWO COPIES" in B.BUILDER_TEXT["garden-cards"]["files_note"], "QC is told the US Letter file holds two copies of one design per page")
 st_f = {"profile": prof, "focus_type": "advice-cards", "id": "x", "dir": "/nonexistent"}
 _ifp = B.in_flight_picks; B.in_flight_picks = lambda st: {}
 fr = B.gate_research(st_f, {"candidates": [{"occasion": "zzz-test", "product_type": "printable-signs", "evidence": "e"},

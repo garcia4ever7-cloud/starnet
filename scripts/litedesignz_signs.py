@@ -754,10 +754,10 @@ def card_guide_rows(spec, sizes):
     n = len(spec["signs"])
     fm = " and ".join(z.replace("x", " × ") for z in sizes if z in CARD_SIZES)
     what = "%d fill-in card designs as %s inch PDFs (one card per page)%s, plus an 8 × 10 inch table sign. All 300 DPI." % (
-        n, fm, ", and a US Letter PDF with two 5 × 7 cards per page" if LETTER_2UP in sizes else "")
+        n, fm, ", and a US Letter PDF with one page per design, each holding two copies of that card" if LETTER_2UP in sizes else "")
     return [("What you have", what),
             ("At home", "Print the US Letter PDF on white cardstock, landscape, at Actual size (100%), then cut along the corner "
-                        "marks: each page gives two 5 × 7 cards. Matte cardstock takes pen best."),
+                        "marks: each page gives two copies of one 5 × 7 card. Matte cardstock takes pen best."),
             ("At a print shop", "Upload the 5 × 7 or 4 × 6 PDF to Staples, FedEx Office, Walgreens or a local shop for card prints. "
                                 "The table sign prints at 8 × 10 and fits a standard frame."),
             ("How many", "Each page is one card design: print as many copies as you have guests and mix the designs as you like."),
@@ -937,12 +937,16 @@ def build_garden_cards(spec_path, out, sizes, arts):
         path = os.path.join(out, "print", "%s-%s.pdf" % (slug, sz))
         os.makedirs(os.path.dirname(path), exist_ok=True)
         size = _pdf_inches(pages, path, iw, ih)
-        rep["pdfs"].append({"size": sz, "path": path, "bytes": size, "pages": len(pages), "expect_pages": len(cards), "px": list(px)})
+        lay = ("ONE PAGE PER CARD DESIGN, each page holding TWO COPIES of that design side by side with crop marks (print the pages of "
+               "the designs you want, as often as you need) — so pages = designs, by design" if sz == LETTER_2UP else "one card design per page")
+        rep["pdfs"].append({"size": sz, "path": path, "bytes": size, "pages": len(pages), "expect_pages": len(cards), "px": list(px),
+                            "layout": lay})
         print("pdf %s: %d pages %dx%d px, %.1f MB" % (sz, len(pages), px[0], px[1], size / 1e6))
     px = (8 * DPI, 10 * DPI)
     path = os.path.join(out, "print", "%s-table-sign-8x10.pdf" % slug)
     size = _pdf_inches([(jpeg_bytes(rend_sign(px), 88), px, [])], path, 8, 10)
-    rep["pdfs"].append({"size": "8x10", "path": path, "bytes": size, "pages": 1, "expect_pages": 1, "px": list(px), "role": "table-sign"})
+    rep["pdfs"].append({"size": "8x10", "path": path, "bytes": size, "pages": 1, "expect_pages": 1, "px": list(px), "role": "table-sign",
+                        "layout": "the matching table sign, one page"})
     use_wedding_type()
     rep["guide"] = print_guide(spec, out, sizes, title="How to print your cards", rows=card_guide_rows(spec, sizes))
     rep["listing"] = listing_images_cards(spec, rep, out, sizes, full[0], ts)

@@ -279,8 +279,10 @@ BUILDER_TEXT = {
     "garden-signs": {"noun": "signs", "files_note": "\"5 files\" = 4 size PDFs + 1 guide.",
                      "listing_images": ("01-cover", "02-all-signs", "03-detail", "04-sizes", "05-how-it-works")},
     "garden-cards": {"noun": "card designs and the table sign",
-                     "files_note": "\"5 files\" = the 5x7, 4x6 and US Letter (two cards per page) card PDFs + the 8x10 table-sign PDF "
-                                   "+ 1 guide. The cards are FILL-IN cards: blank ruled lines are intended (guests write by hand).",
+                     "files_note": "\"5 files\" = the 5x7, 4x6 and US Letter card PDFs + the 8x10 table-sign PDF + 1 guide. The US Letter "
+                                   "PDF has ONE PAGE PER DESIGN, each page holding TWO COPIES of that design (so its page count equals the "
+                                   "number of designs — intended; see each PDF's \"layout\" in qc-facts.json). The cards are FILL-IN cards: "
+                                   "blank ruled lines are intended (guests write by hand).",
                      "listing_images": ("01-cover", "02-all-designs", "03-detail", "04-formats", "05-how-it-works")},
 }
 
@@ -305,7 +307,7 @@ def product_facts(tmpl, spec):
         fm = " and ".join(z.replace("x", " x ") for z in tmpl["sizes"] if z != "letter-2up")
         return ("%d fill-in card designs (guests write by hand on printed ruled lines) as %s inch PDFs (one card per page)%s, plus a "
                 "matching 8 x 10 inch table sign, all 300 DPI, and a print guide (5 PDFs)" % (
-                    len(spec["signs"]), fm, ", a US Letter PDF with two 5 x 7 cards per page and crop marks"
+                    len(spec["signs"]), fm, ", a US Letter PDF with one page per design holding two copies of that 5 x 7 card, with crop marks"
                     if "letter-2up" in tmpl["sizes"] else ""))
     return "%d printable signs, sizes %s inches at 300 DPI, one PDF per size + a print guide (5 PDFs)" % (
         len(spec["signs"]), ", ".join(tmpl["sizes"]))
