@@ -30,8 +30,45 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
   cron-like empty environment; cycle products verified in the OUTBOX page (22 rows). Local backups: `/sdcard/Download/starnet-backups/20261222/`
   (git bundles of both repos + business state + the paid flower art, with SHA256SUMS). Ready-to-push branch `safe-push-20261222`
   (held commits excluded) — NOT pushed: owner's yes needed.
+- **10x upgrade (2026-12-22 night, PUSHED with the owner's "make things 10 times better then push"):** second product line
+  `advice-cards` (fill-in cards 5x7/4x6/US Letter two-copies-per-page + matching 8x10 table sign); `auto --count N` batches;
+  owner's ONE command `business_operator.py approve --business litedesignz --cycle <id> --i-approve [--price X] [--publish]`;
+  sales totals once the next Etsy login grants transactions_r; one review picture per waiting product in Download/.
+  THREE products now wait for the owner: retirement signs (20261221-160951, $9.04), quinceañera signs (20261221-182236, $9.99),
+  retirement ADVICE CARDS (20261221-194936, $4.99 — first product of the new line, made by the agents, QC PASS).
 - **Next session:** shop LOGO — brief `docs/handoffs/2026-12-21-next-session-shop-logo.md`. Other open items: owner ticks Etsy's AI
   box on 4645616402 if shown; next sign sets (Retirement / Bridal shower); weekly chain prompt could adopt the workflow (re-grant needed).
+
+### 2026-12-22 night — "make things 10 times better then push" (owner's request; $0, no restart, nothing sent to Etsy)
+- **What changed (commits a76a2af32, ab51fc442, e6f463592 + this handoff; live tree a7bd265bd):**
+  1. Second product line **advice-cards** — `litedesignz_signs.build_garden_cards`: 2-4 fill-in card designs (ruled or numbered
+     lines, sign-off line) on the three paid floral layers, panels sized from each layer's measured open space; PDFs 5x7 + 4x6 (one
+     card per page) + US Letter landscape (one page per design holding two copies, crop marks only on outer edges) + 8x10 table
+     sign + print guide = 5 files; 5 listing images. Etsy category 1350 (what 25 of the top 50 "retirement advice cards" use,
+     probed). Engine: every gate/reviewer prompt/listing fact comes from the template's builder; `--type advice-cards` focuses a
+     cycle; cards and signs of one occasion name each other only when the other is LIVE; inventory classifies advice-card listings.
+  2. `auto/cycle --count N` (wrapper `BO_COUNT=N`): N products per run, own folder each, stops at the first needs_person.
+  3. `approve` — the owner's one command: draft → verify → (publish) → read-back → outcome recorded. Refuses without
+     `--i-approve`; resumable (failed uploads → `etsy_draft.py resume`; a verified draft is published later with `--publish`);
+     never a second draft; `--price` refused once a draft exists. Output strings checked against etsy_draft.py's real prints.
+     NOT run live (it would touch Etsy) — tested with a mocked Etsy only.
+  4. Sales: `performance` adds per-listing orders/units/revenue from receipts (no buyer fields stored). Probed 12-22: receipts answer
+     403 "requires scope: transactions_r"; `etsy_draft.py` SCOPES now asks for it at the NEXT login (token refresh unaffected).
+  5. `REVIEW.jpg` per waiting product (title, price, the 5 listing images, the approve command) + Download copy (real workspace only);
+     made for all three waiting products. Print guide shrinks to fit; contact sheet keeps each page's shape.
+- **Proof run:** cycle `20261221-194936` (`cycle --type advice-cards`): SCOUT 4 candidates → HARVEST retirement advice cards $4.99 →
+  STORYWRITER 4 designs (Good Advice, Best Wishes, Fresh Ideas [numbered], More Joy) + table sign "Share a Thought" → DESIGNER PASS →
+  QC_EDITOR FAIL once: it expected two DIFFERENT designs per US Letter page — the facts never said "two copies of one design", so
+  they now do (qc-facts layout line, QC note, listing facts, guide) → resumed from create → DESIGNER PASS, QC PASS, listing PASS,
+  packet, Outbox 11 entries. 8 runs, $0. Title "Retirement Advice & Wishes Cards Printable Set, 4 Designs".
+- **Tests:** engine 69/69, pipeline 22/22. Station: class-loadouts 2656 OK, prefix-lanes 21635 OK, skill-market-tools OK;
+  `prefix-lanes.e2e` red on this phone ("sidecar became healthy but did not serve a boot token" — Android local-peer token
+  refusal at boot, before any skill text is read; environmental, not from this change).
+- **Open / owner:** approve or reject the 3 waiting products (pictures in Download/); `etsy_draft.py login` once to grant
+  transactions_r; crontab line (optionally `BO_COUNT=2`); sidecar restart so agents load the updated operator skill.
+- **Next 3 steps:** (1) owner reviews the 3 pictures and runs `approve` for the yeses; (2) after the first sales scope login, run
+  `performance` and check the receipts shape against the defensive reader (first real answer not yet seen); (3) next lines:
+  matching advice cards for graduation (pairs with live listing 4645616402) via `auto --type advice-cards`.
 
 ### 2026-12-22 evening — dependability checkpoint (no push, no restart, no spend)
 - **Found and fixed (each with a test):** (1) the test suite copied a FAKE digest over the owner's `Download/litedesignz-operator-digest.md`
