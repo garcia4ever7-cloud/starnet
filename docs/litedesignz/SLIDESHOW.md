@@ -1,4 +1,4 @@
-# LiteDesignz "Garden of Memories" slideshow team — record (2026-11-30, photo styles added 2026-12-01)
+# LiteDesignz "Garden of Memories" slideshow team — record (2026-11-30, photo styles 2026-12-01, six themes v8 2026-12-22)
 
 The memorial slideshow video builder for LiteDesignz. Everything lives in DESIGNER's StarNet workspace
 (`W = ~/.local/share/StarNet/workspaces`, so `W/webdesigner/...`). Nothing has gone to Etsy; nothing was spent building it.
@@ -52,6 +52,29 @@ The memorial slideshow video builder for LiteDesignz. Everything lives in DESIGN
   both styles (checked: the two test reports' schedules match exactly).
 - Customer orders: the skill's starter prompt says "Style: original" or "Style: soft-edge"; no style named → original, and
   the delivery report says so.
+
+## v8 THEMES (2026-12-22, owner's request) — one builder, six shop themes; memorial unchanged
+- `gom_build.py` v8 `--theme memorial|wedding|quinceanera|sweet16|engagement|graduation` (`slideshow/themes/themes.json`): each
+  theme = that pack's own backgrounds (memorial `slideshow/bgs/00-56` 4K; the five packs `slideshow/themes/<t>/bgs/00-58`,
+  1920x1080, downloaded from the owner's link-shared Drive folders "LiteDesignz <Theme> Garden Backgrounds (59)") + a text style
+  in `themes/<t>/style.json` matched to the pack's listing look (wedding/quinceañera/sweet 16: Playfair, cocoa/berry/plum ink,
+  caramel/fuchsia/rose script; engagement/graduation: Cormorant, olive/navy ink, gold script). Contrast: ink >= 7:1 on its glow,
+  script >= 3.3:1 (memorial's approved gold = 3.30). `NBG` = file count - 1; gap-free numbering checked; report adds `theme`,
+  `background_count`, `all_backgrounds_used`.
+- **Memorial proven unchanged:** v7 vs v8 (no flag) vs v8 `--theme memorial`, 640x360, same 3 photos + text + captions + music,
+  and whole-soft + original style: identical file sha256, 9000/9000 frames, audio, report (except tool/time/new keys).
+- **Layouts:** `theme_setup.py` (00 = the most open right half; 01-58 Drive order) + `theme_layout.py` (edge from a column busy
+  profile, calibrated on memorial's by-eye values: mean error 0.055, so every sheet was checked by eye — all photo boxes clear of
+  the left column; as on memorial, a full-size square photo can touch the bottom-right flowers).
+- `gom_music_fit.py --theme` (planned length from that theme's plan; same song for every theme); `verify_gom.py` v6 (count from the
+  report, lookup by file name, theme glow, lenient LAYOUT); `gom_order.py init|proof|render --owner-approved` (one order, same
+  tools, short agent runs); `gom_sample_cut.py` (samples only). Agent doc: `SLIDESHOW-THEMES.md`.
+- **Tests:** wedding 360p end-to-end verify pass (59/59 backgrounds, 55 clean garden scenes, text exact, 5:01.440 = fitted song).
+  1080p samples per theme: `Download/litedesignz-video-samples/themes/<theme>-sample.mp4` + `-stills.jpg` (full videos in
+  `W/webdesigner/slideshow/samples/themes/<theme>/out/`). Sample photos: CC0/public-domain via Openverse (PROVENANCE.md per
+  theme, no identifiable faces); memorial reuses the fictional AI "Ricardo Alvarez" set.
+- Known look (unchanged, owner-approved on memorial): the title-card glow behind script names renders as a faint grey shadow
+  (PIL paste on a transparent layer); a true cream glow is a one-line change — owner's call, since memorial is locked.
 
 ## LOCKED STANDARD (2026-12-08)
 Owner approved order1 v5 ("It came out perfect. I loved everything about it"). v5 + soft-edge is the standard for every

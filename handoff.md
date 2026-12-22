@@ -145,6 +145,20 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
+### 2026-12-22 ~08:00 PST — IN PROGRESS: custom slideshow videos in ANY theme (owner-approved plan; interim note, updated below when done)
+- **Done + committed locally (f22ffd1e2, 1ca892689):** gom_build v8 `--theme` (memorial byte-identical to v7, proven), 5 packs
+  downloaded from the owner's link-shared Drive (59 x 1920x1080 each, `W/webdesigner/slideshow/themes/<t>/`), per-theme style +
+  LAYOUT (checked by eye), music fit `--theme`, verify_gom v6, gom_order.py, etsy_draft.py personalize/live-update (+ replace-assets
+  never-0-files fix; 142/142 offline tests), StarNet: DESIGNER + NIGHT4CHRIST custom skills, DESIGNER/PUBLISHER/NIGHT4CHRIST
+  dossier block (rev 6364, CONSISTENT), SLIDESHOW-THEMES.md synced doc.
+- **OWNER ACTION (before Mon 12-28 03:00):** NIGHT4CHRIST's dossier changed (owner chose "both"), so chain ebc4f07d's grant
+  fingerprint moved cb99ede2 -> 849bd40c. Re-grant: SCHEDULES -> chain row -> EDIT TASK -> change one word -> SAVE CHANGES ->
+  "Keep allowing" -> desk code from `grep "Confirm at the desk" ~/.local/state/starnet/sidecar.log | tail -1`.
+- **Running when this note was written:** 1080p theme samples (memorial done: verify PASS, Download/litedesignz-video-samples/
+  themes/memorial-sample.mp4); Higgsfield mockups made (10 credits, owner: "use higgsfield for mockups"); listing package next.
+- If this block is the newest one, the session stopped early: resume with the sample chains
+  (`W/webdesigner/slideshow/samples/themes/_tools/run_chain.sh`), then `scripts/litedesignz_custom_video_listing.py PLAN.json`.
+
 ### 2026-12-22 ~05:35 PST — owner's yes: the 02:00 handoff note e257d7ac1 pushed the same safe way (station 4b93933b8)
 - Cherry-picked (`-x`) in a worktree onto GitHub's station branch as `safe-push-20261222c` → `feat/harness-backend-station-20261124`
   **9439353ca → 4b93933b8** (fast-forward, no force, `git ls-remote` verified). One expected handoff.md conflict, resolved to local

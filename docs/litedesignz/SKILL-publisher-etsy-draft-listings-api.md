@@ -45,3 +45,9 @@ file tools cannot reach them). You make a **DRAFT only**; publishing is the owne
 - `not signed in to Etsy` / `token refresh failed`: owner-only (Claude Code runs `etsy_draft.py login`). Stop and report.
 - `HTTP 400`: fix the field Etsy names, run once more. `HTTP 401/403`: stop and report.
 - Read-only status any time: `python3 -I ~/starnet/scripts/etsy_draft.py status`.
+
+## Live listings (2026-12-22) — owner only
+- `personalize`, `update --owner-authorized` and `live-update --owner-authorized` change a LIVE listing. Never run them yourself.
+  You may prepare the spec (including a `personalization` list: a "pick one" menu is a dropdown question — download listings
+  cannot have variations) and run `live-update ID SPEC --owner-authorized --dry-run` to show the owner the planned calls.
+- Custom slideshow orders in any of the 6 themes: see litedesignz/SLIDESHOW-THEMES.md; your part is the delivery note.
