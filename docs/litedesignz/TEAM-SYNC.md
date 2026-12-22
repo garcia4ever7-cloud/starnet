@@ -8,7 +8,7 @@ One team, four helpers, one shop. Read this before any LiteDesignz work. Live li
 | Helper | Does | Never does |
 |---|---|---|
 | **Claude Duet** (owner's browser assistant) | Makes and edits listings in the browser on etsy.com, writes shop text, makes Higgsfield mockups and device scenes (with the owner) | Publish (owner's tap) |
-| **Claude Code** (this phone, `~/starnet`) | Builds and repairs tools and StarNet, renders customer slideshow videos (`garden-of-memories-slideshow` skill), makes API drafts with `scripts/etsy_draft.py` when asked, keeps the docs | Publish, spend, touch keys or payments |
+| **Claude Code** (this phone, `~/starnet`) | Builds and repairs tools and StarNet, renders customer slideshow videos in any of the 6 themes (`garden-of-memories-slideshow` skill), makes API drafts with `scripts/etsy_draft.py` when asked, keeps the docs | Publish, spend, touch keys or payments |
 | **StarNet** (agents on the phone) | Research (SCOUT, HARVEST), design briefs and Higgsfield prompt packs (DESIGNER), rule checks (QC_EDITOR), listing packets and API drafts (PUBLISHER), weekly report (NIGHT4CHRIST) | Publish, spend outside caps, generate Higgsfield images (credits need the owner's yes per job) |
 | **Higgsfield** (owner's account) | Real-photo garden backgrounds, mockups, device scenes; the owner's favourited items are the approved set | Used only by Duet or the owner, or by Claude Code with the owner's yes per job |
 | **Owner** | Taps Publish, approves money, prices, Higgsfield jobs and any new product line | — |
@@ -139,6 +139,17 @@ StarNet skill "Etsy draft listings (API)"). Check any listing read-only: `python
   when the shop sells one (sign bundles = $8.99, listing 4645616402), otherwise HARVEST's number rounded to the nearest .99 inside the
   template band. REPORT.md shows HARVEST's number and the rule. `approve` refuses a packet price the rule disagrees with until the
   owner passes `--price` explicitly.
+
+## Custom slideshow orders in ANY theme (2026-12-22) — read `SLIDESHOW-THEMES.md`
+- The custom video (4634585355) can be made in all six themes: Memorial, Wedding, Quinceañera, Sweet 16, Engagement,
+  Graduation. Each theme uses that pack's own 59 backgrounds and a text style matched to the pack; memorial looks exactly
+  as approved. Builder `gom_build.py` v8 `--theme`; one order = `gom_order.py init` → `proof` → the owner's yes →
+  `render --owner-approved` (independent check `verify_gom.py` v6 included). Song: gom-music-nostalgic-long, automatic.
+- Who: NIGHT4CHRIST collects the order (skill "Route a LiteDesignz slideshow order") → DESIGNER builds it (skill
+  "LiteDesignz slideshow order (any theme)") → PUBLISHER writes the delivery note → the owner delivers. Claude Code repairs
+  and can also run the same three commands. Nothing goes to Etsy or the customer from StarNet.
+- The listing update (Theme dropdown via Etsy personalization, new photos per theme) is PREPARED, not live — the owner
+  says yes after the samples (`Download/litedesignz-video-samples/themes/`).
 
 ## Next work
 1. Owner: add Anthropic credit (or choose a model plan), re-grant the chain.
