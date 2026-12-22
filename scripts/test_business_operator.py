@@ -449,5 +449,58 @@ with tempfile.TemporaryDirectory() as tP:
     finally:
         B.W = _ow; B.etsy = _etsy2
 
+# ---- 2026-12-22 price rule: the live price of the same product type, else the nearest .99 inside the band ----
+with tempfile.TemporaryDirectory() as tQ:
+    _ow = B.W; B.W = tQ; _ra = B.run_agent; _etsy3 = B.etsy
+    try:
+        os.makedirs(os.path.join(tQ, "agent/etsy-shop"))
+        invp = os.path.join(tQ, prof["inventory"]["file"])
+        def inv_(rows): json.dump({"listings": rows}, open(invp, "w"))
+        inv_([{"listing_id": 4645616402, "state": "active", "type": "printable-signs", "price": 8.99, "occasion": "graduation"},
+              {"listing_id": 2, "state": "draft", "type": "printable-signs", "price": 12.99},
+              {"listing_id": 3, "state": "active", "type": "slideshow-backgrounds", "price": 39.99}])
+        pr, whyq = B.price_rule(prof, "printable-signs", 9.04)
+        ok(pr == 8.99 and "4645616402" in whyq, "price rule: a sign bundle matches the LIVE sign bundle ($9.04 -> $8.99; drafts and other types ignored)")
+        ok(B.price_rule(prof, "printable-signs", 9.99)[0] == 8.99, "...whatever HARVEST said ($9.99 -> $8.99): one price ladder per product type")
+        rnd = {x: B.price_rule(prof, "advice-cards", x)[0] for x in (4.99, 5.04, 5.6, 5.49, 3.2, 2.5, 9.6)}
+        ok(rnd == {4.99: 4.99, 5.04: 4.99, 5.6: 5.99, 5.49: 5.99, 3.2: 3.99, 2.5: 3.99, 9.6: 8.99},
+           "no live listing of the type: nearest .99 (halfway goes up), kept inside the band $3-$9: %s" % rnd)
+        inv_([{"listing_id": 1, "state": "active", "type": "printable-signs", "price": 8.99},
+              {"listing_id": 2, "state": "active", "type": "printable-signs", "price": 12.99},
+              {"listing_id": 3, "state": "active", "type": "printable-signs", "price": 12.99}])
+        p_most = B.price_rule(prof, "printable-signs", 9.0)[0]
+        inv_([{"listing_id": 1, "state": "active", "type": "printable-signs", "price": 8.99},
+              {"listing_id": 2, "state": "active", "type": "printable-signs", "price": 12.99}])
+        ok(p_most == 12.99 and B.price_rule(prof, "printable-signs", 9.0)[0] == 8.99, "several live prices: the most common wins, a tie takes the lower")
+        inv_([{"listing_id": 4645616402, "state": "active", "type": "printable-signs", "price": 8.99}])
+        # the strategy stage applies it and keeps HARVEST's number for the report
+        cidQ = "20261222-160000"; dQ = B.cycle_dir("litedesignz", cidQ); os.makedirs(os.path.join(dQ, "out"))
+        json.dump({"candidates": [{"occasion": "retirement", "product_type": "printable-signs", "evidence": "e", "price_band": [5, 16.8]}]},
+                  open(os.path.join(dQ, "out", "research.json"), "w"))
+        open(os.path.join(dQ, "knowledge.md"), "w").write("k")
+        def fake_agent(state, stage, agent, prompt, inputs, out_name):
+            data = {"pick": {"occasion": "retirement", "product_type": "printable-signs", "recommended_price": 9.04, "reasons": ["median"]}}
+            B.write_atomic(os.path.join(state["dir"], "out", out_name), json.dumps(data)); return data, ""
+        B.run_agent = fake_agent
+        fQ, sumQ = B.st_strategy({"profile": prof, "dir": dQ, "id": cidQ, "stages": {}})
+        pkQ = json.load(open(os.path.join(dQ, "out", "strategy.json")))["pick"]
+        ok(fQ == [] and pkQ["recommended_price"] == 8.99 and pkQ["harvest_price"] == 9.04 and "HARVEST $9.04" in sumQ and "live" in pkQ["price_rule"],
+           "strategy stage: HARVEST $9.04 becomes $8.99 by rule; HARVEST's number and the reason are kept")
+        # approve never lists silently at a price the rule disagrees with
+        spQ = os.path.join(tQ, "spec.json"); json.dump({"title": "T", "price": "9.04"}, open(spQ, "w"))
+        json.dump({"id": cidQ, "status": "awaiting_owner_approval", "stages": {}, "business": "litedesignz"}, open(os.path.join(dQ, "state.json"), "w"))
+        json.dump({"etsy_spec": spQ, "product": {"product_type": "printable-signs"}}, open(os.path.join(dQ, "APPROVAL-PACKET.json"), "w"))
+        callsQ = []
+        B.etsy = lambda args, timeout=900: (callsQ.append(args[0]), (0, "Draft created: listing 1 (state=draft)") if args[0] == "draft" else (0, "VERIFY: PASS"))[1]
+        try:
+            B.approve(prof, cidQ, i_approve=True); ok(False, "approve at a price the rule disagrees with must refuse")
+        except SystemExit as e:
+            ok("$9.04" in str(e) and "$8.99" in str(e) and "--price" in str(e) and callsQ == [],
+               "approve refuses a packet price the rule disagrees with ($9.04 vs $8.99) until the owner picks one; nothing sent")
+        rQ = B.approve(prof, cidQ, i_approve=True, price="9.04")
+        ok(rQ["ok"] and callsQ == ["draft", "verify"], "an explicit --price is the owner's decision and goes through")
+    finally:
+        B.W = _ow; B.run_agent = _ra; B.etsy = _etsy3
+
 print("RESULT:", "PASS" if not fails else "FAIL (%d)" % len(fails))
 sys.exit(1 if fails else 0)

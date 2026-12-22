@@ -137,8 +137,31 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
   caramel #8B633E (4.9:1); needs a rebuild + the owner's yes to replace the live listing's assets.
 - Next: owner picks the icon (A or C) + banner; the Etsy logo method is still unresearched (token has no shops_w) — see the logo brief.
 
-## CURRENT STATE (updated 2026-12-21 — re-check live before acting; read-only checks listed under "Verify")
+## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
+
+### 2026-12-22 ~02:25 PST — owner restarted StarNet + added the weekly cron line; .99 price rule built (no publish, no push, no Etsy login)
+- **Restart verified (read-only):** sidecar **5541** (launcher 5501), cwd `~/starnet-next`, started ~02:14:40, health ok, `.spend-pending` 0,
+  ARMED (`.production-arm.json`, unchanged since 2026-11-21). Its environment has no CLAUDE* variables; its LD_PRELOAD is Termux's own
+  `libtermux-exec-ld-preload.so` (normal for a launch from the owner's tab — not Claude's shim). `/api/production/status` needs the
+  token, so the armed state was read from the file.
+- **Operator skill:** the boot (02:14) came after the skill file's last write (12-21 19:50), and the station's own loader parses it
+  with the 12-22 section (76 library skills) — so the catalog holds the new text [Likely: the in-memory catalog was not read; that
+  needs the token]. **No agent lists `autonomous-business-operator` in its skills[] (0 of 10)**, so it is in no agent's prompt yet.
+  Adding it to an agent is an agent change (for NIGHT4CHRIST it revokes the chain grant). Seen in the log: the aux-governor
+  deferred scout/skill-review aux runs (token ceiling 201080/200000 in 24 h).
+- **Weekly cron:** line present (crontab line 9, absolute paths, log `business-operator.cron.out`); crond running; first fire
+  **Wednesday 2026-12-23 04:10** — not yet observed.
+- **Price rule built** (`price_rule` in `business_operator.py`): the live price of the same product type when the shop sells one,
+  else the nearest .99 (halfway up) inside the template band; applied in the strategy stage (HARVEST's number + the reason kept in
+  strategy.json and REPORT.md); HARVEST's prompt now names the rule; `approve` refuses a packet price the rule disagrees with until
+  `--price` is given. Engine tests **76/76** (7 new). Preview on the waiting packets (not changed): retirement signs $9.04 → **$8.99**,
+  quinceañera signs $9.99 → **$8.99** (same live ladder as graduation, all 7-sign bundles), advice cards $4.99 stays. So approving
+  the two sign bundles now needs `--price 8.99` (rule) or the old price, explicitly.
+- **Git:** local commits only (this block + the price rule); GitHub unchanged (station f0f2d514c, phone-port a7bd265bd).
+- **Next 3 steps:** (1) owner approves the yeses — `approve --business litedesignz --cycle 20261221-160951 --i-approve --price 8.99`
+  (add `--publish` to go live), same for 20261221-182236 / 20261221-194936; (2) check `business-operator.log` after the Wednesday
+  04:10 run; (3) decide whether NIGHT4CHRIST (or another agent) should carry the operator skill (needs a chain re-grant for NIGHT4CHRIST).
 
 ### 2026-12-21 late afternoon PST — PUBLISHED (owner's explicit authorisation): listing 4645616402 is ACTIVE
 - Live: https://www.etsy.com/listing/4645616402/graduation-party-sign-bundle-class-of — Graduation Party Sign Bundle v2 (garden florals), $8.99.

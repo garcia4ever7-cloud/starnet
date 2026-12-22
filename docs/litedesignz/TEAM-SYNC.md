@@ -128,6 +128,10 @@ StarNet skill "Etsy draft listings (API)"). Check any listing read-only: `python
   (publish) → read-back → outcome recorded; agents and Claude never run it on their own. (4) Sales learning: per-listing order and
   revenue totals (never buyer names or addresses) start flowing into the business memory after the owner's next `etsy_draft.py login`
   (it now asks for transactions_r; until then the operator says so).
+- **Price rule (owner, 12-22):** HARVEST recommends, then code sets the final recommendation: the LIVE price of the same product type
+  when the shop sells one (sign bundles = $8.99, listing 4645616402), otherwise HARVEST's number rounded to the nearest .99 inside the
+  template band. REPORT.md shows HARVEST's number and the rule. `approve` refuses a packet price the rule disagrees with until the
+  owner passes `--price` explicitly.
 
 ## Next work
 1. Owner: add Anthropic credit (or choose a model plan), re-grant the chain.

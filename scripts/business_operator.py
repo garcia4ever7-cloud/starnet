@@ -446,13 +446,54 @@ def st_research(state):
     return f, "%d candidates: %s" % (len(data.get("candidates", [])), ", ".join(c.get("occasion", "?") for c in data.get("candidates", [])))
 
 
+def price_rule(prof, typ, raw):
+    """The final price RECOMMENDATION, by rule (owner, 2026-12-22): when the shop has a LIVE listing of the same product type, its
+    price (the shop's own ladder: sign bundles $8.99); otherwise HARVEST's number rounded to the nearest .99 and kept inside the
+    template band. 12-22: HARVEST copied a market median ($9.04) although its prompt asked for x.49/x.99 — so this is code, not a
+    request. The owner still decides at approval. Returns (price, reason)."""
+    import math
+    from collections import Counter
+    t = prof["templates"].get(typ, {})
+    lo, hi = float(t.get("price_floor", 0.2)), float(t.get("price_ceiling", 1000))
+    try:
+        inv = json.load(open(os.path.join(W, prof["inventory"]["file"])))["listings"]
+    except (OSError, ValueError, KeyError):
+        inv = []
+    live = []
+    for i in inv:
+        try:
+            if i.get("state") == "active" and str(i.get("type", "")).lower() == typ:
+                live.append((round(float(i["price"]), 2), str(i.get("listing_id"))))
+        except (TypeError, ValueError, KeyError):
+            continue
+    if live:
+        cnt = Counter(pz for pz, _ in live)
+        top = max(cnt.values())
+        p = min(pz for pz, c in cnt.items() if c == top)          # the most common live price; a tie takes the lower
+        ids = [lid for pz, lid in live if pz == p]
+        note = "" if lo <= p <= hi else " (outside the template band %.2f-%.2f: the shop's own price wins)" % (lo, hi)
+        return p, "matches the shop's live %s price $%.2f (listing %s)%s" % (typ, p, ", ".join(ids[:3]), note)
+    raw = float(raw)
+    base = math.floor(raw + 1e-9)
+    lower, upper = base - 0.01, base + 0.99
+    p = upper if abs(upper - raw) <= abs(raw - lower) + 1e-9 else lower    # nearest .99; exactly halfway goes up
+    if p < lo:
+        p = math.floor(lo) + 0.99 if math.floor(lo) + 0.99 >= lo else math.floor(lo) + 1.99
+    if p > hi:
+        p = math.floor(hi) + 0.99 if math.floor(hi) + 0.99 <= hi else math.floor(hi) - 0.01
+    p = round(p, 2)
+    return p, ("no live %s listing yet: $%.2f rounded to the nearest .99 inside the band %.2f-%.2f" % (typ, raw, lo, hi)
+               if abs(p - raw) > 0.004 else "no live %s listing yet: $%.2f already ends in .99" % (typ, raw))
+
+
 def st_strategy(state):
     prof = state["profile"]
     inputs = [os.path.join(state["dir"], "out", "research.json"), os.path.join(state["dir"], "knowledge.md")]
     prompt = ("Role: product strategy for %s (you are HARVEST). Read SCOUT's research.json and knowledge.md. Choose ONE candidate with "
               "the strongest commercial case (demand, competition, fit with the live shop, a collection it completes, effort). Recommend "
               "a price inside the template band %s and inside SCOUT's price_band, at a conventional Etsy price point (x.49 or x.99) — "
-              "it is a RECOMMENDATION for the owner, not a decision. Use knowledge.md: which product types and occasions already earn "
+              "it is a RECOMMENDATION for the owner, not a decision (the engine then applies the shop's price rule: the live price of the "
+              "same product type when the shop sells one, otherwise your price rounded to the nearest .99 in the band). Use knowledge.md: which product types and occasions already earn "
               "views in this shop, and how earlier cycles' products performed. "
               "JSON shape: {\"pick\": {\"occasion\", \"product_type\", \"recommended_price\", \"reasons\": [..], \"positioning\"}, "
               "\"runner_up\": {\"occasion\", \"why_not\"}}.") % (
@@ -465,7 +506,13 @@ def st_strategy(state):
     research = json.load(open(os.path.join(state["dir"], "out", "research.json")))
     f = gate_strategy(state, data, research)
     p = data.get("pick", {})
-    return f, "%s / %s at a recommended $%s" % (p.get("occasion"), p.get("product_type"), p.get("recommended_price"))
+    if f:
+        return f, "%s / %s at a recommended $%s" % (p.get("occasion"), p.get("product_type"), p.get("recommended_price"))
+    raw = float(p["recommended_price"])
+    price, why_p = price_rule(prof, str(p["product_type"]).lower(), raw)
+    p["harvest_price"], p["recommended_price"], p["price_rule"] = raw, price, why_p
+    write_atomic(os.path.join(state["dir"], "out", "strategy.json"), json.dumps(data, indent=1, ensure_ascii=False))
+    return f, "%s / %s at a recommended $%.2f (HARVEST $%.2f; %s)" % (p.get("occasion"), p.get("product_type"), price, raw, why_p)
 
 
 def st_concept(state):
@@ -850,7 +897,9 @@ def write_report(state, packet):
     runs = [r for v in state["stages"].values() for r in v.get("runs", [])]
     L = ["# %s — cycle %s" % (state["profile"]["display_name"], state["id"]), "",
          "**Product:** %s (%s / %s)" % (spec.get("product_name"), strat.get("pick", {}).get("occasion"), strat.get("pick", {}).get("product_type")),
-         "**Recommended price (owner decides):** $%s" % strat.get("pick", {}).get("recommended_price"),
+         "**Recommended price (owner decides):** $%s" % strat.get("pick", {}).get("recommended_price") + (
+             " — HARVEST said $%s; price rule: %s" % (strat["pick"]["harvest_price"], strat["pick"].get("price_rule"))
+             if strat.get("pick", {}).get("harvest_price") is not None else ""),
          "**Why:** " + "; ".join(strat.get("pick", {}).get("reasons", [])[:4]), "",
          ("**Card designs:** " if spec.get("table_sign") else "**Signs:** ") + ", ".join("%s (%s)" % (x.get("script"), x.get("line"))
                                                                                          for x in spec.get("signs", []))
@@ -1074,6 +1123,16 @@ def approve(prof, cid, price=None, publish=False, i_approve=False):
     packet = json.load(open(os.path.join(d, "APPROVAL-PACKET.json")))
     spec_path = packet["etsy_spec"]
     lid = str(st["listing_id"]) if status != "awaiting_owner_approval" and st.get("listing_id") else None
+    if price is None and lid is None:          # 12-22 price rule: never list silently at a price the rule disagrees with
+        try:
+            typ = str(packet["product"]["product_type"]).lower()
+            have = float(json.load(open(spec_path))["price"])
+            want, why_p = price_rule(prof, typ, have)
+        except (OSError, ValueError, KeyError, TypeError):
+            want = None
+        if want is not None and abs(want - have) > 0.004:
+            sys.exit("the packet says $%.2f but the price rule says $%.2f (%s). Choose explicitly: add --price %.2f (rule) or "
+                     "--price %.2f (keep) — nothing sent" % (have, want, why_p, want, have))
     if price is not None:
         if lid:
             sys.exit("cycle %s already has draft %s: change its price in Etsy (a new price here would not reach that draft)" % (cid, lid))
