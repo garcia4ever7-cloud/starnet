@@ -327,19 +327,26 @@ def listing_images(spec, proofs, out, sizes, render=None):
         c.paste((110, 95, 85), (0, 0), sh.filter(ImageFilter.GaussianBlur(shadow)))
         c.paste(im.resize((wid, hgt), Image.LANCZOS), (x, y))
         return wid
-    # 01 cover: three signs fanned on a blush ground
+    # 01 cover: three signs side by side, NONE overlapping (2026-12-22: DESIGNER review — a fanned cover hid each sign's wording)
     c = Image.new("RGB", (cw, ch), (243, 233, 228)); d = ImageDraw.Draw(c)
-    order = [1, 0, 5] if n >= 6 else list(range(min(3, n)))
-    hgt = 1180
-    xs = [210, 820, 1430]
+    order = [k for k in range(min(3, n))]          # one sign per art layout (layouts rotate every 3 signs) — no repeated cover
+    # size the cards FROM the width so they can never overlap (12-22: 3 x 930 px in 2400 px gave a negative gap and seams)
+    gap = 90; wid = (cw - 4 * gap) // 3; hgt = round(wid * 4 / 3)
+    top = 130 + max(0, (ch - 190 - 130 - hgt) // 2)
     for k, idx in enumerate(order):
-        sign_card(c, ims[idx], xs[k], 300 if k != 1 else 220, hgt if k != 1 else 1300)
+        sign_card(c, ims[idx], gap + k * (wid + gap), top, hgt, shadow=22)
     band = Image.new("RGB", (cw, 190), B.IVORY); c.paste(band, (0, ch - 190)); d = ImageDraw.Draw(c)
     B.center_text(d, cw / 2, ch - 160, name, B.font("display", 78), B.CHARCOAL)
-    B.center_text(d, cw / 2, 40, "%d PRINTABLE SIGNS  ·  %s" % (n, "  ·  ".join(s.replace("x", "×") for s in sizes)),
+    B.center_text(d, cw / 2, 60, "%d PRINTABLE SIGNS  ·  %s" % (n, "  ·  ".join(s.replace("x", "×") for s in sizes)),
                   B.font("label", 44), B.TAUPE, 6)
+    if n > len(order):   # honest cover: say there is more than the three previews (QC + DESIGNER 12-22)
+        more = "+ %d MORE SIGN%s IN THE SET" % (n - len(order), "" if n - len(order) == 1 else "S")
+        mf = B.font("label", 36); mw = B.text_w(d, more, mf, 5)
+        my = top + hgt + max(30, (ch - 190 - (top + hgt) - 60) // 2)
+        d.rounded_rectangle([cw / 2 - mw / 2 - 34, my - 12, cw / 2 + mw / 2 + 34, my + 52], radius=32, fill=(139, 99, 62))
+        B.center_text(d, cw / 2, my, more, mf, (255, 255, 255), 5)
     res.append((B.save_jpeg(c, os.path.join(L, "01-cover.jpg")),
-                "Three printable %s signs in ivory and gold — %s — fanned out on a soft blush background." % (
+                spec.get("cover_alt") or "Three printable %s signs side by side — %s — on a soft blush background." % (
                     spec["occasion"].lower(), ", ".join(spec["signs"][i]["script"] for i in order))))
     # 02 all signs
     c = B.new_canvas(); d = ImageDraw.Draw(c)
@@ -350,7 +357,10 @@ def listing_images(spec, proofs, out, sizes, render=None):
     hgt = int((ch - 290 - (rows_ - 1) * 50) / rows_)
     wid = round(hgt * 3 / 4); gapx = (cw - cols * wid) / (cols + 1)
     for i, im in enumerate(ims):
-        x = int(gapx + (i % cols) * (wid + gapx)); y = 250 + (i // cols) * (hgt + 50)
+        row, col = divmod(i, cols)
+        in_row = min(cols, n - row * cols)                      # a short last row is centred, not left-aligned (QC 12-22)
+        row_gap = (cw - in_row * wid) / (in_row + 1) if in_row < cols else gapx
+        x = int(row_gap + col * (wid + row_gap)); y = 250 + row * (hgt + 50)
         sign_card(c, im, x, y, hgt, shadow=16)
     res.append((B.save_jpeg(c, os.path.join(L, "02-all-signs.jpg")),
                 "All %d signs in the bundle side by side: %s." % (n, ", ".join(s["script"] for s in spec["signs"]))))
@@ -363,16 +373,24 @@ def listing_images(spec, proofs, out, sizes, render=None):
     inner = a[int(0.08 * a.shape[0]):int(0.92 * a.shape[0]), int(0.08 * a.shape[1]):int(0.92 * a.shape[1])]
     rows = np.where((np.abs(inner - np.median(inner)) > 25).sum(1) > 3)[0]
     top = int(0.08 * a.shape[0]) + (int(rows[0]) if len(rows) else 0)
-    cy0 = max(0, top - 60); cx0 = (big.width - 1000) // 2
-    if spec.get("detail_center") is not None:            # garden style: crop on the lettering panel, not the first flowers
-        cy0 = int(float(spec["detail_center"]) * big.height) - 390
-    crop = big.crop((cx0, cy0, cx0 + 1000, cy0 + 600)).resize((900, 540), Image.LANCZOS)   # wreath only, above the script
+    cw0, chh = 1000, 600
+    cy0 = max(0, top - 60); cx0 = (big.width - cw0) // 2
+    dc = spec.get("detail_center", (spec.get("panel_centers") or [None])[0])   # default: the first layout's panel centre
+    if dc is not None:                                   # garden style: the WHOLE lettering panel with room around it (QC 12-22)
+        cw0, chh = 1350, 810                             # 5:3 like the frame; a 2000 px page's panel is ~720-780 px tall
+        cx0 = (big.width - cw0) // 2
+        cy0 = min(max(0, int(float(dc) * big.height) - chh // 2), big.height - chh)
+    crop = big.crop((cx0, cy0, cx0 + cw0, cy0 + chh)).resize((900, 540), Image.LANCZOS)
     d.rectangle([1420 - 12, 380 - 12, 2320 + 12, 920 + 12], fill=B.WHITE)
     c.paste(crop, (1420, 380))
     cap = spec.get("detail_caption", ["Drawn laurel and metallic-look gold", "Every leaf, line and letter is drawn in the "
                                      "LiteDesignz style and printed at 300 DPI so it stays crisp from 8 × 10 up to 18 × 24."])
-    B.center_text(d, 1870, 1080, cap[0], B.font("display", 54), B.CHARCOAL)
-    B.paragraph(d, 1440, 1180, cap[1], B.font("serif", 40), B.TAUPE, 860, align="c")
+    # fit the caption headline to its 860 px column (12-22 QC: a longer product-specific caption ran off the right edge)
+    tsize = 54
+    while tsize > 30 and d.textlength(cap[0], font=B.font("display", tsize)) > 860:
+        tsize -= 2
+    yb = B.paragraph(d, 1440, 1060, cap[0], B.font("display", tsize), B.CHARCOAL, 860, leading=1.25, align="c")
+    B.paragraph(d, 1440, yb + 30, cap[1], B.font("serif", 40), B.TAUPE, 860, align="c")
     res.append((B.save_jpeg(c, os.path.join(L, "03-detail.jpg")),
                 spec.get("detail_alt", "A close look at the %s sign: a drawn laurel wreath and lettering in a metallic-look gold on ivory." %
                 spec["signs"][0]["script"])))
@@ -460,6 +478,39 @@ def _art_layer(path, size):
     return B.fit_cover(art, size) if art.size != size else art
 
 
+SCRIPT_GAP = 0.28   # word gap in script headlines, as a fraction of the font size (12-22: Great Vibes' own space is so narrow
+                    # that the "d" swash met the "W" and DESIGNER read "Kind Words" as one word; rewording cannot fix typesetting)
+
+
+def _script_measure(d, text, f):
+    """Each word's ink box; total width = sum of ink widths + one SCRIPT_GAP between words (gap measured ink-to-ink)."""
+    words = text.split() or [text]
+    boxes = [d.textbbox((0, 0), w, font=f) for w in words]
+    gap = f.size * SCRIPT_GAP
+    total = sum(b[2] - b[0] for b in boxes) + gap * (len(words) - 1)
+    return words, boxes, gap, total, min(b[1] for b in boxes), max(b[3] for b in boxes)
+
+
+def _fit_script(d, text, max_w, start):
+    size = start
+    while size > 16:
+        f = gfont("script", size)
+        if _script_measure(d, text, f)[3] <= max_w:
+            return f
+        size = int(size * 0.95)
+    return gfont("script", size)
+
+
+def _draw_script(d, cx, y_top, text, f, fill):
+    """Set a script headline word by word, centred on cx, its ink top at y_top. Returns the ink height."""
+    words, boxes, gap, total, top, bottom = _script_measure(d, text, f)
+    x = cx - total / 2
+    for w, b in zip(words, boxes):
+        d.text((x - b[0], y_top - top), w, font=f, fill=fill)
+        x += (b[2] - b[0]) + gap
+    return bottom - top
+
+
 def render_sign_garden(sign, spec, size_px, seed=0, art_path=None, watermark=None):
     w, h = size_px
     u = w / 100.0
@@ -486,17 +537,17 @@ def render_sign_garden(sign, spec, size_px, seed=0, art_path=None, watermark=Non
         lines = min(([" ".join(ws[:k]), " ".join(ws[k:])] for k in range(1, len(ws))),
                     key=lambda pr: (max(B.text_w(d, x, lsf, track) for x in pr) > inner,
                                     abs(B.text_w(d, pr[0], lsf, track) - B.text_w(d, pr[1], lsf, track))))
-    sf = _fit(d, "script", sign["script"], inner, int(21 * u))
-    sb = d.textbbox((0, 0), sign["script"], font=sf)
-    script_h = sb[3] - sb[1]
+    sf = _fit_script(d, sign["script"], inner, int(21 * u))
+    _w, _b, _g, _t, s_top, s_bot = _script_measure(d, sign["script"], sf)
+    script_h = s_bot - s_top
     pill_txt = (spec.get("pill") or spec.get("year_line") or "").upper()
     pf = gfont("sans", 2.4 * u); ptrack = int(0.6 * u)
     sub = sign.get("sub_italic", spec.get("sub_italic", ""))
-    subf = gfont("serif-italic", 5.0 * u)
+    subf = _fit(d, "serif-italic", sub, inner, int(5.0 * u)) if sub else gfont("serif-italic", 5.0 * u)   # never wider than the panel (DESIGNER 12-22: "Well Deserved" ran into the flowers)
     parts_h = (3.6 * u + 3.4 * u if pill_txt else 0) + script_h + 3.2 * u + len(lines) * 2.9 * u * 1.7 \
-        + (2.8 * u + 5.0 * u * 1.2 if sub else 0)
+        + (2.8 * u + subf.size * 1.2 if sub else 0)
     # the panel fits its content (no empty lower half) and is centred where this sign's art leaves room
-    ph = int(max(parts_h + 16 * u, h * 0.36))   # a sign-sized panel even for short wording
+    ph = int(max(parts_h + 20 * u, h * 0.36))   # a sign-sized panel even for short wording; 10u breathing room top and bottom
     centre = float(sign.get("panel_center", spec.get("panel_center", 0.5)))
     px0 = (w - pw) // 2
     py0 = int(min(max(centre * h - ph / 2, 6 * u), h - ph - 6 * u))
@@ -504,7 +555,7 @@ def render_sign_garden(sign, spec, size_px, seed=0, art_path=None, watermark=Non
     ImageDraw.Draw(sh).rounded_rectangle([px0, py0 + int(1.2 * u), px0 + pw, py0 + ph + int(1.2 * u)], radius=int(3 * u), fill=60)
     canvas.paste((150, 125, 105), (0, 0), sh.filter(ImageFilter.GaussianBlur(2.5 * u)))
     panel = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(panel).rounded_rectangle([px0, py0, px0 + pw, py0 + ph], radius=int(3 * u), fill=(252, 248, 242, 234))
+    ImageDraw.Draw(panel).rounded_rectangle([px0, py0, px0 + pw, py0 + ph], radius=int(3 * u), fill=(252, 248, 242, 255))   # fully opaque: at 98% DESIGNER still saw leaves ghost through (12-22)
     canvas.alpha_composite(panel)
     d = ImageDraw.Draw(canvas)
     d.rounded_rectangle([px0 + int(1.4 * u), py0 + int(1.4 * u), px0 + pw - int(1.4 * u), py0 + ph - int(1.4 * u)],
@@ -515,7 +566,7 @@ def render_sign_garden(sign, spec, size_px, seed=0, art_path=None, watermark=Non
         d.rounded_rectangle([cx - tw_ / 2 - 2.8 * u, y - 1.0 * u, cx + tw_ / 2 + 2.8 * u, y + 3.7 * u], radius=int(2.4 * u), fill=CARAMEL)
         B.center_text(d, cx, y - 0.05 * u, pill_txt, pf, (255, 255, 255), ptrack)
         y += 3.6 * u + 3.4 * u
-    d.text((cx, y - sb[1]), sign["script"], font=sf, fill=COCOA, anchor="ma")
+    _draw_script(d, cx, y, sign["script"], sf, COCOA)
     y += script_h + 3.2 * u
     for ln in lines:
         B.center_text(d, cx, y, ln, lsf, TAUPE2, track)

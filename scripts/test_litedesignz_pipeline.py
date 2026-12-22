@@ -83,12 +83,26 @@ with tempfile.TemporaryDirectory() as t:
                and y > im.height * .09)
     ok(im.height * .12 < top < im.height * .45, "sign content is optically centred, not top-heavy (first ink at %d of %d)" % (top, im.height))
     ok(len(rep["listing"]) == 5 and all(x["alt_text"] for x in rep["listing"]), "5 listing images, each with alt text")
+    _cov = Image.open(os.path.join(t, "listing", "01-cover.jpg")).convert("RGB")
+    _wid = (2400 - 4 * 90) // 3; _gx = 90 + _wid + 45                      # centre of the gap between card 1 and card 2
+    _strip = [_cov.getpixel((_gx, y)) for y in range(400, 1200, 20)]
+    ok(all(abs(px[0] - 243) < 14 and abs(px[1] - 233) < 14 and abs(px[2] - 228) < 14 for px in _strip),
+       "cover cards never overlap: the gap between them is plain background")
 ok(I.classify("Sweet 16 Slideshow Backgrounds, 59 Floral", I.OCCASIONS, "") == "sweet 16" and
    I.classify("Custom Memorial Slideshow Video, Funeral Tribute", I.TYPES, "") == "custom-video" and
    I.classify("Graduation Party Sign Bundle", I.TYPES, "") == "printable-signs", "inventory classifies occasion and type")
 L = [(1, "active", "Graduation Slideshow Backgrounds, 59 Floral Garden Video Templates, Light Pastel")]
 ok(ED.duplicate_of("GRADUATION slideshow backgrounds; 59 floral garden video templates, light pastel", L) and
    not ED.duplicate_of("Graduation Party Sign Bundle, Class of 2027", L), "Etsy title guard: reworded copy caught, new product passes")
+
+# ---- 2026-12-22: script headlines keep a visible word gap ("Kind Words" read as "KindWords" with the font's own space) ----
+import numpy as _np
+_im = Image.new("RGB", (1200, 330), "white"); _d = ImageDraw.Draw(_im)
+_f = G._fit_script(_d, "Kind Words", 1200 * 0.70 * 0.87, 252); G._draw_script(_d, 600, 30, "Kind Words", _f, (0, 0, 0))
+_cols = (_np.asarray(_im.convert("L")) < 128).any(axis=0); _xs = _np.where(_cols)[0]; _run = _best = 0
+for _v in _cols[_xs[0]:_xs[-1] + 1]:
+    _run = 0 if _v else _run + 1; _best = max(_best, _run)
+ok(_best >= 0.2 * _f.size, "script headline word gap is visible: %d px at size %d (old setting gave 1 px)" % (_best, _f.size))
 
 print("RESULT:", "PASS" if not fails else "FAIL (%d)" % len(fails))
 sys.exit(1 if fails else 0)

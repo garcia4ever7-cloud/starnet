@@ -101,6 +101,24 @@ StarNet skill "Etsy draft listings (API)"). Check any listing read-only: `python
   new occasion), Bridal shower signs ($11, pairs with the wedding pack), Sweet 16 / Quinceañera signs (pair with live packs).
   Each is one new spec for `litedesignz_signs.py`.
 
+## Autonomous business operator (2026-12-22) — one command runs a whole cycle
+- `python3 -I ~/starnet/scripts/business_operator.py cycle --business litedesignz` — code holds the plan, state and gates; agents
+  do the judgement: inventory → SCOUT research → HARVEST strategy → STORYWRITER spec → template build → DESIGNER review → code + QC_EDITOR
+  QC → COPYWRITER listing (+ house rules, duplicate check) → decision (APPROVAL-PACKET.json, stops) → learn (business memory).
+- Watch: `W/agent/business/litedesignz/cycles/<id>/STATUS.md` (+ gates/, out/, log.txt). Resume: `resume --cycle <id> [--from <stage>]`.
+- A failed gate goes back to the agent that owns it with exact findings; layout faults stop for a person; after the retry limit the cycle
+  stops with `needs_person`. Business memory every SCOUT/HARVEST reads first: `W/agent/business/litedesignz/knowledge/knowledge.md`
+  (past cycles + live views/favourites; `business_operator.py performance` refreshes it).
+- Authority: the cycle never spends, never touches Etsy, never decides a price. It ends at `awaiting_owner_approval`, with
+  `REPORT.md` + `APPROVAL-PACKET.json` in the cycle folder and the product registered in the Central Outbox (visible at once).
+- Owner loop: `business_operator.py digest` (also `Download/litedesignz-operator-digest.md`); after publishing a cycle's product,
+  `record-outcome --cycle <id> --listing <id>` so its views feed the next decisions. `resume ... --feedback "text"` hands a person's
+  correction to the stage it resumes from. Weekly run: `scripts/business_operator_scheduled.sh` (crontab line is the owner's to add).
+- Safety: one cycle per business at a time (lock); a down station or unsettled spend receipts stop the cycle as `blocked`
+  without burning retries; a stage killed mid-run is detected and re-run on resume.
+- Profile (brand, templates, agents, publish policy): `~/starnet/businesses/litedesignz/profile.json`. Skill text: library skill
+  `autonomous-business-operator` (loads at the next sidecar restart).
+
 ## Next work
 1. Owner: add Anthropic credit (or choose a model plan), re-grant the chain.
 2. Duet: alt text on all 5 listings; memorial pack to 5+ photos and memorial-only text; custom video download as PDF.
