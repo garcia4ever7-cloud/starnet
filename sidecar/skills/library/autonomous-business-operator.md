@@ -14,7 +14,7 @@ Use this when the Commander says something like "find our next profitable produc
 ## Start, watch, resume
 1. **Start:** `python3 -I ~/starnet/scripts/business_operator.py cycle --business litedesignz` (shell). Each business has a profile at `~/starnet/businesses/<business>/profile.json`: brand, inventory source, product templates, which agent does which stage, and the publish policy.
 2. **Watch:** the cycle writes `business/<business>/cycles/<id>/STATUS.md` in NIGHT4CHRIST's workspace — one line per stage, with attempts and findings. `business_operator.py status --business litedesignz` prints the newest one.
-3. **Resume after any interruption:** `business_operator.py resume --business litedesignz --cycle <id>` — finished stages are kept, the cycle continues at the first unfinished one.
+3. **Resume after any interruption:** `business_operator.py resume --business litedesignz --cycle <id>` — finished stages are kept, the cycle continues at the first unfinished one. `business_operator.py auto --business litedesignz` does this by itself: it resumes an interrupted or blocked cycle, and starts a new one only when there is none (this is what the weekly schedule runs).
 
 ## What the crew does in a cycle
 - **inventory** (program): reads every listing in the shop; nothing the shop already sells can be proposed (occasion x product type).
