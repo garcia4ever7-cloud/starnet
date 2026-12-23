@@ -182,6 +182,10 @@ See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session ha
 - Later (~08:20): the owner's takeover prompt saved as `research/takeover-prompt-my-business-dossier.md` (not run; it names
   MY-BUSINESS research/bible/JESUS-IS-GOD-PRIMARY-SOURCE-RESEARCH.md as the source of truth). The ChatGPT share link could not be
   read (754-byte preview, no messages): waits for an export zip, pasted text or screenshots. LIVE-STREAM now past 656fb9f.
+- Later (~08:45, owner: "do what you think is best"): Bible research started in **MY-BUSINESS research/bible (main b365a05)**.
+  John 1:18: P66 (200–225, INTF) verified as μονογενης θεος; SBLGNT, WH, Tregelles and NA28 print θεός, RP/KJV have υἱός;
+  confidence moderate. The INTF API (ntvmr.uni-muenster.de) refused connections after 6 quick requests: retry slowly. Next:
+  P75/01/03 and the other witnesses, then John 1:1c. Pushed from a scratch clone (`git -c credential.helper=store`).
 - Next 3 steps: (1) owner: transcripts, screen recordings or a yes to the Gemini route, to fill the GodLogic arguments; (2) GPU host:
   test the guard and the 45-word cap with sample questions; (3) the research brief when the owner says go.
 
