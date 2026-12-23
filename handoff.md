@@ -164,6 +164,9 @@ See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session ha
 - The John 1:18 finding is **not yet in the knight memory** (LIVE-STREAM `07-LLM/knight-memory/`, master 2a3ea5c).
 - **Waiting on the owner:** a Gemini API key (for the proposed `watch-gemini` skill) and the ChatGPT chat's text (export zip,
   pasted text or screenshots).
+- **Later (~09:20, owner):** one master prompt drafted, merging both repos: `/sdcard/Download/MASTER-PROMPT-jesus-is-god-bible-research.md`
+  (outside every repo; nothing pushed, renamed or reconfigured). Read first: the owner's new files from 08:43, LIVE-STREAM 3b34c94
+  (`research/connected-bible-agent-handoff.md`) and MY-BUSINESS c93d653 (`research/bible/00-connected-bible-research-protocol.md`).
 - Repos at this save-point: LIVE-STREAM 2a3ea5c, MY-BUSINESS b365a05; on the station branch, the copy of this note is the tip
   (held 32afbe2b7 and e1488c0cd never pushed; feat/harness-backend itself not pushed).
 
