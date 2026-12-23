@@ -182,8 +182,12 @@ See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session ha
 - **NOT verified:** a real install + render in a cloud session (x86_64 only). The first cloud session runs the checklist in
   LIVE-STREAM `.claude/skills/livestream-blender/references/setup.md` and commits `.claude/blender/VERIFIED.md`.
 - **Next 3 steps:** (1) open a cloud session on LIVE-STREAM; it auto-installs Blender — run the setup checklist; (2) run the next fight
-  or Santa shot through the livestream-blender loop (camera_frame per shot camera, step-1 impact windows, embers/snow/bloom); (3) owner
-  decision: GitHub Actions as an unattended render runner for long renders (uses Actions minutes, so the owner's yes first).
+  or Santa shot through the livestream-blender loop (camera_frame per shot camera, step-1 impact windows, embers/snow/bloom); (3) GitHub
+  Actions render runner: **NOT built, not recommended for now** (owner 12-23: "only build this if you recommend"). Reasons: private-repo
+  runners are 2 vCPU vs ~4 in cloud sessions; Free plan = 2,000 min/month, too little for long or final CPU renders; the runner image has no
+  ffmpeg; the phone's deploy key cannot read Actions results (private API needs a token) and may not be allowed to push workflow files
+  (unverified); the cloud Blender setup is itself still unverified. Revisit only if a verified cloud session cannot finish a needed render;
+  for finals the real step up is a GPU (paid, owner's call).
   Optional owner tap: add `download.blender.org` to the cloud environment's Allowed domains to get the official build instead of bpy.
 
 ### 2026-12-22 ~12:10 PST — owner's yes: 42b963df3 + d4fc9dcd9 pushed the safe way (station 7fc885868)
