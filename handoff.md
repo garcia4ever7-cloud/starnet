@@ -179,6 +179,9 @@ See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session ha
   8 h/day). Existing GitHub skills either need google-genai (pydantic-core is not on this phone) or browser cookies (rejected).
   Proposed: a new stdlib-only skill beside `watch`. **Waits for the owner's yes and a Gemini key the owner saves; nothing installed.**
 - Open TODOs: the list at the top of the folder's README.
+- Later (~08:20): the owner's takeover prompt saved as `research/takeover-prompt-my-business-dossier.md` (not run; it names
+  MY-BUSINESS research/bible/JESUS-IS-GOD-PRIMARY-SOURCE-RESEARCH.md as the source of truth). The ChatGPT share link could not be
+  read (754-byte preview, no messages): waits for an export zip, pasted text or screenshots. LIVE-STREAM now past 656fb9f.
 - Next 3 steps: (1) owner: transcripts, screen recordings or a yes to the Gemini route, to fill the GodLogic arguments; (2) GPU host:
   test the guard and the 45-word cap with sample questions; (3) the research brief when the owner says go.
 
