@@ -48,11 +48,11 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 - **2026-12-22 (later): custom slideshow videos in ANY theme** — builder v8 `--theme`, six 1080p samples (verify PASS) in
   `Download/litedesignz-video-samples/themes/`, listing 4634585355 update PREPARED (Theme dropdown, 9 new photos, PDF) — apply only on
   the owner's yes; **owner re-grants chain ebc4f07d before Mon 12-28 03:00.** Details: CURRENT STATE, first block.
-- **2026-12-23: LIVE-STREAM Blender skills** — 17 EL4CTEO skills + `livestream-blender` entry skill + automatic Blender 5.3.1 in
-  cloud sessions (SessionStart hook, bpy-from-PyPI fallback), LIVE-STREAM master e533001. Claude Duet: the owner uploaded
-  `Download/livestream-blender-plugin.zip` at claude.ai/plugins 12-23 02:45 → plugin "LIVE-STREAM Blender", 9 skills, listed in Duet
-  as `livestream-blender:*`. Not yet run in a real cloud session: first session runs the checklist. Details: CURRENT STATE, first
-  three blocks.
+- **2026-12-23: LIVE-STREAM Blender skills** — 17 EL4CTEO skills + `livestream-blender` entry skill + `blender-to-ai-video`
+  (grey-clay blocking → Seedance on Higgsfield) + automatic Blender 5.3.1 in cloud sessions, LIVE-STREAM master 8c4acb4.
+  Claude Duet: plugin "LIVE-STREAM Blender" 1.0.0 (9 skills) uploaded 12-23 02:45, listed in Duet as `livestream-blender:*`;
+  **1.1.0 (10 skills) waits in `Download/livestream-blender-plugin.zip` for the owner's re-upload.** Not yet run in a real
+  cloud session. Details: CURRENT STATE, first blocks.
 - **Next session:** shop LOGO — brief `docs/handoffs/2026-12-21-next-session-shop-logo.md`. Other open items: owner ticks Etsy's AI
   box on 4645616402 if shown; next sign sets (Retirement / Bridal shower); weekly chain prompt could adopt the workflow (re-grant needed).
 
@@ -153,15 +153,27 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
-### 2026-12-23 ~03:45 PST — IN PROGRESS: new skill `blender-to-ai-video` (owner's request; nothing committed or pushed yet)
-- Draft, uncommitted, in the scratchpad clone of LIVE-STREAM (`scratchpad/work/LIVE-STREAM` of session 5e78a327): new
-  `.claude/skills/blender-to-ai-video/SKILL.md` (clay blocking → Seedance on Higgsfield, from the owner's notes on
-  youtu.be/b5RI-tdtyE0); `build_plugin.py` 1.1.0 (includes it; vendored files told apart by the VENDORED.sha256 folders,
-  not the `blender-` prefix); pointer rows in livestream-blender SKILL.md, AGENTS.md, VENDORED.md; setup.md records the 02:45 upload.
-- YouTube refused yt-dlp on the phone ("Sign in to confirm you're not a bot"), so /learn and /watch could not fetch; not
-  bypassed. The owner is sending the transcript. Then: refine the skill → tests → rebuild the ZIP → commit + push LIVE-STREAM.
-- Higgsfield (free `models_explore` read): `seedance_2_5` omni_reference takes ≤10 video, ≤30 image, ≤10 audio references,
-  4-30 s, 480p = draft (finalize with `draft_job_id`); default `auto` = Seedance 2.6 (720p and up).
+### 2026-12-23 ~04:00 PST — DONE: new skill `blender-to-ai-video` + plugin 1.1.0 ZIP (owner's request; LIVE-STREAM pushed; $0)
+- **LIVE-STREAM e533001 → 8c4acb4** (fast-forward, `git ls-remote` verified): `.claude/skills/blender-to-ai-video/SKILL.md`
+  (scene as a story, the grey-clay blocking prompt, music in the .blend, blocking review + fixes by frame number (frame 505
+  example), Claude checking its own renders, exact vs simple geometry, clay clip as Seedance video reference + character
+  sheets/tags, the no-blocking comparison, redo only bad sections with 480p drafts, wonky poses copied, the 4 traps, costs
+  ($126 Claude usage, 42,000 Artlist credits); the desktop MCP setup kept as optional) + `references/source-transcript.txt`
+  (the owner's paste in 11 parts, chapters 1-11, spellings fixed). Adapted to Higgsfield, the knight forms (`first` and
+  `ashen` share one shape: never in one clip) and the demon beast. Also `build_plugin.py` 1.1.0 (10 skills; vendored check
+  by the VENDORED.sha256 folders, not the `blender-` prefix), pointer rows (livestream-blender SKILL.md, AGENTS.md,
+  VENDORED.md), setup.md records the 02:45 upload, CHANGELOG entry.
+- **Download:** `livestream-blender-plugin.zip` replaced by 1.1.0 (206,685 B, sha256 0d8c57ca…, built from 8c4acb4) + updated
+  HOW-TO. **Owner: upload it once more** (same steps); it should update the existing plugin [Likely: the garden plugin shows
+  version 0003 under one plugin id].
+- **Tested (phone):** shim 24/24, installer 22/22, two builds byte-identical, `claude plugin validate --strict` passed, 61 skill
+  files byte-identical to the repo, a tampered vendored file still stops the build, check_links the same 30, gitleaks clean
+  (files, diff, commit), phone_push patterns 0. **Not verified:** the re-upload; the method end to end (cloud render + credits).
+- YouTube refused yt-dlp on the phone ("Sign in to confirm you're not a bot"): /learn and /watch could not fetch; not bypassed.
+  Higgsfield was read only (`models_explore`: `seedance_2_5` omni_reference ≤10 video / ≤30 image / ≤10 audio refs, 4-30 s,
+  480p = draft finalized by `draft_job_id`; default `auto` = Seedance 2.6). No credits spent.
+- **Next 3 steps:** (1) owner re-uploads the ZIP; (2) first real use: a video-team thread blocks one knight-vs-demon shot in
+  clay with music, Duet writes the prompt, Higgsfield quote → owner decides; (3) the cloud-session Blender checklist (VERIFIED.md).
 
 ### 2026-12-23 ~02:50 PST — Duet plugin UPLOADED and listed in Duet (owner's check); this job's commits pushed (owner's request; $0)
 - **Upload (owner, 02:45 PST):** `livestream-blender-plugin.zip` (sha256 18bcc81a…, built from LIVE-STREAM 6df9758) uploaded at
