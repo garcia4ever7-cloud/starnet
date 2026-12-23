@@ -8,8 +8,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## 2026-12-23: LIVE-STREAM Blender skills — start at `handoff.md` CURRENT STATE (12-23 block)
-- LIVE-STREAM master f9ed6b1: 17 EL4CTEO/blender-skills (MIT, unmodified) + `livestream-blender` entry skill + cloud-only SessionStart
+## 2026-12-23: LIVE-STREAM Blender skills — start at `handoff.md` CURRENT STATE (12-23 blocks)
+- Claude Duet: plugin "LIVE-STREAM Blender" (9 skills; ZIP from LIVE-STREAM `.claude/skills/livestream-blender/scripts/build_plugin.py`)
+  uploaded by the owner 12-23 02:45; Duet lists the skills as `livestream-blender:*`. After a skill change: rebuild the ZIP, upload again.
+- LIVE-STREAM master e533001: 17 EL4CTEO/blender-skills (MIT, unmodified) + `livestream-blender` entry skill + cloud-only SessionStart
   hook that installs Blender 5.3.1 (bpy from PyPI fallback). Push from a separate clone, fast-forward; never inside the synced copy.
   Not yet run in a real cloud session: the first one runs `.claude/skills/livestream-blender/references/setup.md` checklist there.
 

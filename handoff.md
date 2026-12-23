@@ -49,9 +49,10 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
   `Download/litedesignz-video-samples/themes/`, listing 4634585355 update PREPARED (Theme dropdown, 9 new photos, PDF) — apply only on
   the owner's yes; **owner re-grants chain ebc4f07d before Mon 12-28 03:00.** Details: CURRENT STATE, first block.
 - **2026-12-23: LIVE-STREAM Blender skills** — 17 EL4CTEO skills + `livestream-blender` entry skill + automatic Blender 5.3.1 in
-  cloud sessions (SessionStart hook, bpy-from-PyPI fallback), LIVE-STREAM master 6df9758. For Claude Duet: upload
-  `Download/livestream-blender-plugin.zip` once at claude.ai/plugins (owner's one step). Not yet run in a real cloud session: first
-  session runs the checklist. Details: CURRENT STATE, first two blocks.
+  cloud sessions (SessionStart hook, bpy-from-PyPI fallback), LIVE-STREAM master e533001. Claude Duet: the owner uploaded
+  `Download/livestream-blender-plugin.zip` at claude.ai/plugins 12-23 02:45 → plugin "LIVE-STREAM Blender", 9 skills, listed in Duet
+  as `livestream-blender:*`. Not yet run in a real cloud session: first session runs the checklist. Details: CURRENT STATE, first
+  three blocks.
 - **Next session:** shop LOGO — brief `docs/handoffs/2026-12-21-next-session-shop-logo.md`. Other open items: owner ticks Etsy's AI
   box on 4645616402 if shown; next sign sets (Retirement / Bridal shower); weekly chain prompt could adopt the workflow (re-grant needed).
 
@@ -152,6 +153,25 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
+### 2026-12-23 ~02:50 PST — Duet plugin UPLOADED and listed in Duet (owner's check); this job's commits pushed (owner's request; $0)
+- **Upload (owner, 02:45 PST):** `livestream-blender-plugin.zip` (sha256 18bcc81a…, built from LIVE-STREAM 6df9758) uploaded at
+  claude.ai/plugins. claude.ai shows the plugin "LIVE-STREAM Blender" with 9 skills, and Duet's skill list shows them as
+  `livestream-blender:*`. Checked by the owner in claude.ai and in Duet; Claude Code here cannot see the account (no browser connected).
+- **LIVE-STREAM 6df9758 → e533001** (fast-forward, `git ls-remote` verified): a CHANGELOG entry recording the upload. No skill file
+  changed, so the uploaded plugin still matches master. The skill's `references/setup.md` still lists "the ZIP upload itself" as not
+  verified; left on purpose so the upload stays identical to the repo, to be corrected with the next skill change + re-upload. Scans:
+  gitleaks no leaks, phone_push key patterns 0 hits; check_links the same 30 pre-existing entries.
+- **~/starnet push (owner's request):** `feat/harness-backend` itself is NOT pushed: its upstream range (`origin/feat/harness-backend-20261122`,
+  ahead 100) contains the held 32afbe2b7 and e1488c0cd. This job's handoff commits (c2a707920, 40fd1aeb4, 20a9e7f84 + this one) go up
+  the established safe way after this note is committed: cherry-picked (`-x`) onto GitHub `feat/harness-backend-station-20261124` as
+  local branch `safe-push-20261223`, built with `git merge-tree` + `commit-tree` (no worktree; the station tree is 3.3 GB). Result and
+  hashes: the next note (local).
+- **Still not verified:** Duet USING the skills in a real task (listed is not used); a real Blender install + render in a cloud session.
+- **Next 3 steps:** (1) Duet's next video-team thread runs the setup checklist and commits `.claude/skills/livestream-blender/VERIFIED.md`;
+  (2) first real Duet test: ask Duet to plan one knight-fight shot and check that it opens `livestream-blender:livestream-blender` and
+  hands the build to a Claude Code cloud session on LIVE-STREAM; (3) with the next skill change: fix setup.md's upload line, rebuild the
+  ZIP (`build_plugin.py`) and upload it again. Optional owner taps: `download.blender.org` on the cloud allowlist; `rm ~/.local/bin/claude`.
+
 ### 2026-12-23 ~00:40 PST — Blender skills reach Claude Duet (owner: "make sure all skills reach him"; LIVE-STREAM master 6df9758; $0)
 - **Research [Certain, Anthropic help center + product page]:** Duet uses the skills/plugins of the owner's claude.ai account (no
   separate Duet setting); one plugin ZIP can bundle many skills (claude.ai/plugins → Add → Upload plugin); Duet can start Claude Code
@@ -166,13 +186,13 @@ See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session ha
   `livestream-blender-plugin-HOW-TO-UPLOAD.txt`. One step: Chrome → claude.ai/plugins → Add → Upload plugin → pick the ZIP.
 - **Tested (phone):** shim 24/24, installer/hook 22/22, jobctl 28/28, routing pass, check_links = the same 30 pre-existing, unpacked ZIP
   passes `claude plugin validate` (also --strict; only a directory-listing icon warning), 59 skill files byte-identical to the repo,
-  gitleaks clean (changes, ZIP contents, commit). **Not verified:** the upload, Duet using the skills, Blender inside Duet's own computer
+  gitleaks clean (changes, ZIP contents, commit). **Not verified:** ~~the upload~~ (done 02:45, block above), Duet using the skills, Blender inside Duet's own computer
   (claude.ai sandbox Python/network undocumented → SKILL.md hands building to a cloud session), the first real cloud-session install.
 - **Side finding (not touched):** `~/.local/bin/claude` → `~/.local/share/claude/versions/2.1.352` (Dec 17; raw aarch64 binary Android
   can't run) although `DISABLE_AUTOUPDATER=1`. Sessions run the patched 2.1.331 (`$PREFIX/bin/claude`), so nothing is broken in practice;
   anything resolving `claude` via PATH would fail. Fix per CLAUDE.md: `rm ~/.local/bin/claude` (owner's call); 2.1.352 = an available
   upgrade (STATION_FIELD_NOTES §12 procedure).
-- **Next 3 steps:** (1) owner uploads the ZIP (one step); (2) Duet's next video-team thread runs the setup checklist and commits
+- **Next 3 steps:** (1) ~~owner uploads the ZIP (one step)~~ DONE 02:45; (2) Duet's next video-team thread runs the setup checklist and commits
   `.claude/skills/livestream-blender/VERIFIED.md`; (3) after skill changes in the repo: rebuild the ZIP and upload it again.
 
 ### 2026-12-23 ~00:10 PST — LIVE-STREAM: Blender skills + automatic Blender 5.3.1 in cloud sessions (owner's request; pushed to LIVE-STREAM master f9ed6b1; $0)
