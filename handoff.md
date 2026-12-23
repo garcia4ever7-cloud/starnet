@@ -175,6 +175,14 @@ See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session ha
 - **Next 3 steps:** (1) owner re-uploads the ZIP; (2) first real use: a video-team thread blocks one knight-vs-demon shot in
   clay with music, Duet writes the prompt, Higgsfield quote → owner decides; (3) the cloud-session Blender checklist (VERIFIED.md).
 
+### 2026-12-23 ~02:56 PST — owner's request: this job's handoff commits pushed the safe way (station 60f206012)
+- Copied with `-x` messages onto GitHub `feat/harness-backend-station-20261124` as local branch `safe-push-20261223`: c2a707920 → 1b6d1f48d,
+  40fd1aeb4 → 79cb4fcdd, 20a9e7f84 → 25842d27e, bbf3bdded → 60f206012 (**8d956a096 → 60f206012**, fast-forward, no force; `git ls-remote`
+  verified). All applied cleanly (`git merge-tree --write-tree --merge-base` + `commit-tree`, no 3.3 GB worktree); handoff.md and CLAUDE.md
+  byte-identical to local. Checks: 32afbe2b7 / e1488c0cd not in the pushed history; only handoff.md + CLAUDE.md changed; gitleaks on the
+  range "no leaks found"; no private email or key patterns. `feat/harness-backend` itself NOT pushed (held commits in its range).
+  `~/starnet-next` untouched (nothing to push). Still local only: this note.
+
 ### 2026-12-23 ~02:50 PST — Duet plugin UPLOADED and listed in Duet (owner's check); this job's commits pushed (owner's request; $0)
 - **Upload (owner, 02:45 PST):** `livestream-blender-plugin.zip` (sha256 18bcc81a…, built from LIVE-STREAM 6df9758) uploaded at
   claude.ai/plugins. claude.ai shows the plugin "LIVE-STREAM Blender" with 9 skills, and Duet's skill list shows them as
