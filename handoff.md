@@ -153,6 +153,16 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
+### 2026-12-23 ~03:45 PST — IN PROGRESS: new skill `blender-to-ai-video` (owner's request; nothing committed or pushed yet)
+- Draft, uncommitted, in the scratchpad clone of LIVE-STREAM (`scratchpad/work/LIVE-STREAM` of session 5e78a327): new
+  `.claude/skills/blender-to-ai-video/SKILL.md` (clay blocking → Seedance on Higgsfield, from the owner's notes on
+  youtu.be/b5RI-tdtyE0); `build_plugin.py` 1.1.0 (includes it; vendored files told apart by the VENDORED.sha256 folders,
+  not the `blender-` prefix); pointer rows in livestream-blender SKILL.md, AGENTS.md, VENDORED.md; setup.md records the 02:45 upload.
+- YouTube refused yt-dlp on the phone ("Sign in to confirm you're not a bot"), so /learn and /watch could not fetch; not
+  bypassed. The owner is sending the transcript. Then: refine the skill → tests → rebuild the ZIP → commit + push LIVE-STREAM.
+- Higgsfield (free `models_explore` read): `seedance_2_5` omni_reference takes ≤10 video, ≤30 image, ≤10 audio references,
+  4-30 s, 480p = draft (finalize with `draft_job_id`); default `auto` = Seedance 2.6 (720p and up).
+
 ### 2026-12-23 ~02:50 PST — Duet plugin UPLOADED and listed in Duet (owner's check); this job's commits pushed (owner's request; $0)
 - **Upload (owner, 02:45 PST):** `livestream-blender-plugin.zip` (sha256 18bcc81a…, built from LIVE-STREAM 6df9758) uploaded at
   claude.ai/plugins. claude.ai shows the plugin "LIVE-STREAM Blender" with 9 skills, and Duet's skill list shows them as
