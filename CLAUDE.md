@@ -15,6 +15,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - LIVE-STREAM master 8c4acb4: 17 EL4CTEO/blender-skills (MIT, unmodified) + `livestream-blender` entry skill + cloud-only SessionStart
   hook that installs Blender 5.3.1 (bpy from PyPI fallback). Push from a separate clone, fast-forward; never inside the synced copy.
   Not yet run in a real cloud session: the first one runs `.claude/skills/livestream-blender/references/setup.md` checklist there.
+- Knight memory (12-23, LIVE-STREAM 656fb9f): `07-LLM/knight-memory/` (its README opens with "Where we left off"); loader OFF until
+  go-live; KJV only from `kjv/whole-bible.txt`; check with `_tools/check_knight_memory.py`. Gemini video route waits for the owner's yes.
 
 ## 2026-12-22: Custom slideshow videos in ANY shop theme — start at `handoff.md` CURRENT STATE ("DONE: custom slideshow videos")
 - `gom_build.py` v8 `--theme memorial|wedding|quinceanera|sweet16|engagement|graduation` (memorial byte-identical to v7); one order =

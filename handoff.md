@@ -53,6 +53,10 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
   Claude Duet: plugin "LIVE-STREAM Blender" 1.0.0 (9 skills) uploaded 12-23 02:45, listed in Duet as `livestream-blender:*`;
   **1.1.0 (10 skills) waits in `Download/livestream-blender-plugin.zip` for the owner's re-upload.** Not yet run in a real
   cloud session. Details: CURRENT STATE, first blocks.
+- **2026-12-23: LIVE-STREAM knight memory** — `07-LLM/knight-memory/` (phone copy `/sdcard/Download/LIVE-STREAM-synced/07-LLM/
+  knight-memory/`): the knight's memory for the Bible-teaching stream (owner's core rule first, whole KJV exact, 24 objections,
+  GodLogic notes + 39-video list, the owner's research brief). Loader OFF until go-live. LIVE-STREAM master 656fb9f. Its
+  README opens with "Where we left off". Gemini video-watching route: researched, waits for the owner's yes (nothing installed).
 - **Next session:** shop LOGO — brief `docs/handoffs/2026-12-21-next-session-shop-logo.md`. Other open items: owner ticks Etsy's AI
   box on 4645616402 if shown; next sign sets (Retirement / Bridal shower); weekly chain prompt could adopt the workflow (re-grant needed).
 
@@ -152,6 +156,31 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
+
+### 2026-12-23 ~08:00 PST — DONE: the knight's live-stream memory (owner's request; LIVE-STREAM pushed; $0; starnet not pushed)
+- **LIVE-STREAM f5e014d → 3e8166a → 656fb9f** (fast-forward, `git ls-remote` verified; the phone's synced copy pulled 656fb9f).
+  Folder `07-LLM/knight-memory/`. `/sdcard/Download/LIVE-STREAM` is the stale 12-16 original and is not synced; the live phone
+  copy is `/sdcard/Download/LIVE-STREAM-synced`.
+- Added beside the story thread's (Claude Duet's) files, none of which changed: persona.md + theme.md (the owner's core rule first,
+  in the owner's words), objections-qa.md (24 questions), kjv/whole-bible.txt (66 books, 31,102 verses, from open-bibles
+  eng-kjv.osis.xml) + 6 subject files + SOURCE.md + variants-gutenberg-10.txt (191 verses), godlogic/videos/ (39 files; main
+  arguments TODO), stories/, research/ (the owner's brief on the identity of Jesus Christ + its record; not started),
+  index.json, README.md ("Where we left off / how to continue" first).
+- Loader `07-LLM/knight_memory.py`, wired into live_brain.py, **OFF** (`brain.knight_memory.enabled` false). The base persona now
+  names the owner's knight of The Knight's Watch, not "Sir Verdant".
+- Tested: check_knight_memory pass (also against the source file), test_knight_memory 24/24, test_live 26/26, test_jobctl 28/28,
+  validate_config + routing_check pass, check_links the same 31 entries as master, gitleaks no leaks, phone_push rules 0 hits.
+- Found: Project Gutenberg #10 has typos, modern spellings, "My LORD" at John 20:28 and 135 verses carried into unnumbered
+  paragraphs, so the KJV source is open-bibles (Gutenberg kept as the cross-check). YouTube: watch pages load, captions are
+  token-gated (0 bytes), then "unusual traffic"; godlogicapologetics.com and podbean are Cloudflare bot checks. None bypassed.
+- Not verified: the loader with the real model; whether the safety guard (block_controversial) blocks Bible/Islam talk; the 45-word
+  reply cap against quotes. All need the GPU host.
+- Video skill research (owner's request, read-only): the best route is Gemini's own YouTube-URL input (public videos; free tier
+  8 h/day). Existing GitHub skills either need google-genai (pydantic-core is not on this phone) or browser cookies (rejected).
+  Proposed: a new stdlib-only skill beside `watch`. **Waits for the owner's yes and a Gemini key the owner saves; nothing installed.**
+- Open TODOs: the list at the top of the folder's README.
+- Next 3 steps: (1) owner: transcripts, screen recordings or a yes to the Gemini route, to fill the GodLogic arguments; (2) GPU host:
+  test the guard and the 45-word cap with sample questions; (3) the research brief when the owner says go.
 
 ### 2026-12-23 ~04:00 PST — DONE: new skill `blender-to-ai-video` + plugin 1.1.0 ZIP (owner's request; LIVE-STREAM pushed; $0)
 - **LIVE-STREAM e533001 → 8c4acb4** (fast-forward, `git ls-remote` verified): `.claude/skills/blender-to-ai-video/SKILL.md`
