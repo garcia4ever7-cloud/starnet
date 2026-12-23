@@ -163,9 +163,18 @@ See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session ha
   NTVMR API **one request every few seconds** (it refused connections after 6 quick ones), then John 1:1c (θεὸς ἦν ὁ λόγος).
 - The John 1:18 finding is **not yet in the knight memory** (LIVE-STREAM `07-LLM/knight-memory/`, master 2a3ea5c).
 - **Gemini API key (owner, Dec 23, 09:48 PT):** now in `~/.config/starnet/env` as `GEMINI_API_KEY` (typed with read -s; mode 600;
-  never printed, logged or committed). **Heads-up:** the file now has **two** `GEMINI_API_KEY` lines with different values. The
-  running sidecar (31368) still uses the old one; the next StarNet start will switch StarNet to the new (last) line unless the owner
-  renames one of them. The `watch-gemini` skill is still not built (it needs the owner's yes).
+  never printed, logged or committed). **Switched (owner's yes, ~10:10):** the old line is commented out with a dated note, leaving
+  one active `GEMINI_API_KEY`, the new key (backup `~/.config/starnet/env.bak-20261223-gemini`, mode 600; it holds every station
+  key, so delete it with the old line once the new key is confirmed).
+  - Verified: the launchers, `business_operator_scheduled.sh` and `yt-transcript.sh` load the file with `set -a; . env`; a
+    launcher-style load now gives the new key (compared by hash). The sidecar's gemini provider reads `GEMINI_API_KEY` first
+    (`providers/registry.js`); no other code parses that variable. Both keys list the same 75 models, including
+    gemini-flash-lite-latest and gemini-3-flash-preview (free list call, no spend). The 4 gemini-pinned routines are disabled.
+  - **At the next StarNet start** (none done; owner's yes needed): the sidecar's Gemini provider uses the new key. Until then the
+    running sidecar 31368 keeps the old one. Scripts that load the env per run (yt-transcript.sh) use the new key now.
+    Not verifiable without spending: the new project's quota and billing tier.
+  - Rollback: restore the backup (or swap which line is commented), then restart with the owner's yes.
+  - The `watch-gemini` skill is still not built (it needs the owner's yes).
 - **Waiting on the owner:** the ChatGPT chat's text (export zip, pasted text or screenshots).
 - **Later (~09:20, owner):** one master prompt drafted, merging both repos: `/sdcard/Download/MASTER-PROMPT-jesus-is-god-bible-research.md`
   (outside every repo; nothing pushed, renamed or reconfigured). Read first: the owner's new files from 08:43, LIVE-STREAM 3b34c94
