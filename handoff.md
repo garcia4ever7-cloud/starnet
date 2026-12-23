@@ -162,8 +162,11 @@ See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session ha
   INTF). Next: read P75, Sinaiticus (01, every hand), Vaticanus (03) and the other 5 (02, 04, 019/L, 032/W, 038/Θ) from the INTF
   NTVMR API **one request every few seconds** (it refused connections after 6 quick ones), then John 1:1c (θεὸς ἦν ὁ λόγος).
 - The John 1:18 finding is **not yet in the knight memory** (LIVE-STREAM `07-LLM/knight-memory/`, master 2a3ea5c).
-- **Waiting on the owner:** a Gemini API key (for the proposed `watch-gemini` skill) and the ChatGPT chat's text (export zip,
-  pasted text or screenshots).
+- **Gemini API key (owner, Dec 23, 09:48 PT):** now in `~/.config/starnet/env` as `GEMINI_API_KEY` (typed with read -s; mode 600;
+  never printed, logged or committed). **Heads-up:** the file now has **two** `GEMINI_API_KEY` lines with different values. The
+  running sidecar (31368) still uses the old one; the next StarNet start will switch StarNet to the new (last) line unless the owner
+  renames one of them. The `watch-gemini` skill is still not built (it needs the owner's yes).
+- **Waiting on the owner:** the ChatGPT chat's text (export zip, pasted text or screenshots).
 - **Later (~09:20, owner):** one master prompt drafted, merging both repos: `/sdcard/Download/MASTER-PROMPT-jesus-is-god-bible-research.md`
   (outside every repo; nothing pushed, renamed or reconfigured). Read first: the owner's new files from 08:43, LIVE-STREAM 3b34c94
   (`research/connected-bible-agent-handoff.md`) and MY-BUSINESS c93d653 (`research/bible/00-connected-bible-research-protocol.md`).
