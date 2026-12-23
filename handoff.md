@@ -157,6 +157,16 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
+### WHERE WE LEFT OFF — 2026-12-23 ~09:00 PST (save-point; the owner paused)
+- **Bible research** (MY-BUSINESS `research/bible/`, main b365a05): John 1:18 is done with **P66 only** (μονογενης θεος, 200–225 per
+  INTF). Next: read P75, Sinaiticus (01, every hand), Vaticanus (03) and the other 5 (02, 04, 019/L, 032/W, 038/Θ) from the INTF
+  NTVMR API **one request every few seconds** (it refused connections after 6 quick ones), then John 1:1c (θεὸς ἦν ὁ λόγος).
+- The John 1:18 finding is **not yet in the knight memory** (LIVE-STREAM `07-LLM/knight-memory/`, master 2a3ea5c).
+- **Waiting on the owner:** a Gemini API key (for the proposed `watch-gemini` skill) and the ChatGPT chat's text (export zip,
+  pasted text or screenshots).
+- Repos at this save-point: LIVE-STREAM 2a3ea5c, MY-BUSINESS b365a05; on the station branch, the copy of this note is the tip
+  (held 32afbe2b7 and e1488c0cd never pushed; feat/harness-backend itself not pushed).
+
 ### 2026-12-23 ~08:00 PST — DONE: the knight's live-stream memory (owner's request; LIVE-STREAM pushed; $0; starnet not pushed)
 - **LIVE-STREAM f5e014d → 3e8166a → 656fb9f** (fast-forward, `git ls-remote` verified; the phone's synced copy pulled 656fb9f).
   Folder `07-LLM/knight-memory/`. `/sdcard/Download/LIVE-STREAM` is the stale 12-16 original and is not synced; the live phone
