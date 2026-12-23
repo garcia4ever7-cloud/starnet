@@ -8,6 +8,11 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## 2026-12-23: LIVE-STREAM Blender skills — start at `handoff.md` CURRENT STATE (12-23 block)
+- LIVE-STREAM master f9ed6b1: 17 EL4CTEO/blender-skills (MIT, unmodified) + `livestream-blender` entry skill + cloud-only SessionStart
+  hook that installs Blender 5.3.1 (bpy from PyPI fallback). Push from a separate clone, fast-forward; never inside the synced copy.
+  Not yet run in a real cloud session: the first one runs `.claude/skills/livestream-blender/references/setup.md` checklist there.
+
 ## 2026-12-22: Custom slideshow videos in ANY shop theme — start at `handoff.md` CURRENT STATE ("DONE: custom slideshow videos")
 - `gom_build.py` v8 `--theme memorial|wedding|quinceanera|sweet16|engagement|graduation` (memorial byte-identical to v7); one order =
   `gom_order.py init -> proof -> owner yes -> render --owner-approved`; agent doc `docs/litedesignz/SLIDESHOW-THEMES.md`; StarNet skills

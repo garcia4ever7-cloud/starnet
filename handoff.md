@@ -48,6 +48,9 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 - **2026-12-22 (later): custom slideshow videos in ANY theme** — builder v8 `--theme`, six 1080p samples (verify PASS) in
   `Download/litedesignz-video-samples/themes/`, listing 4634585355 update PREPARED (Theme dropdown, 9 new photos, PDF) — apply only on
   the owner's yes; **owner re-grants chain ebc4f07d before Mon 12-28 03:00.** Details: CURRENT STATE, first block.
+- **2026-12-23: LIVE-STREAM Blender skills** — 17 EL4CTEO skills + `livestream-blender` entry skill + automatic Blender 5.3.1 in
+  cloud sessions (SessionStart hook, bpy-from-PyPI fallback), pushed to LIVE-STREAM master f9ed6b1. Not yet run in a real cloud
+  session: first session runs the checklist. Details: CURRENT STATE, first block.
 - **Next session:** shop LOGO — brief `docs/handoffs/2026-12-21-next-session-shop-logo.md`. Other open items: owner ticks Etsy's AI
   box on 4645616402 if shown; next sign sets (Retirement / Bridal shower); weekly chain prompt could adopt the workflow (re-grant needed).
 
@@ -147,6 +150,41 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
+
+### 2026-12-23 ~00:10 PST — LIVE-STREAM: Blender skills + automatic Blender 5.3.1 in cloud sessions (owner's request; pushed to LIVE-STREAM master f9ed6b1; $0)
+- **Session start (sync rule, read live):** `~/starnet` feat/harness-backend @df9d17458; sidecar 31368 (launcher 30971, cwd
+  `~/starnet-next`), health ok, ARMED (file unchanged), `.spend-pending` 0. No restart, nothing in StarNet changed.
+- **Phone check [Certain]:** no `blender`, no proot/proot-distro, no Blender MCP in any Claude config. Only
+  `~/downloads/blender-5.3.0-linux-x64 (1).tar.xz` (x86_64; sha256 = official `dacb8264…`): cannot run on this aarch64 phone,
+  and LIVE-STREAM's rule is that the phone never runs Blender.
+- **Our Blender version:** cloud sessions pip-install `bpy` (5.3 since 12-17, [Likely] 5.3.1; one 12-17 note used bpy 4.2);
+  the repo's saved .blend files are 5.3 format. EL4CTEO needs 5.2 LTS or 5.3 → compatible, **no upgrade asked or made**. The new
+  setup pins 5.3.1 (same series; official sha256 pinned).
+- **Installed in LIVE-STREAM** (separate clone in the scratchpad, never inside the pull-only synced copy; master 502d785 →
+  **f9ed6b1**, fast-forward, verified with `git ls-remote`): 17 of 28 **EL4CTEO/blender-skills** (MIT, 7.1k stars, v2.1.2 commit
+  04fbfe6) in `.claude/skills/`, unmodified, `VENDORED.md` + `VENDORED.sha256`. Skipped: 11 game-asset skills; **arjun988/blender-skills
+  entirely** (every step via a live Blender over MCP; its camera/VFX/combat text files are 16-120-line generic checklists); Blender Lab's
+  official MCP, ahujasid/mcp-for-blender and Qwen's plugin (all need a running Blender with an add-on).
+- **Built:** `.claude/skills/livestream-blender/` (entry skill: setup, repo rules, shot loop, skill map, + references fight-craft,
+  render-budget, review-recipes, setup) and `.claude/settings.json` SessionStart hook → `.claude/blender/session_start.sh` (cloud only,
+  `CLAUDE_CODE_REMOTE=true`; silent elsewhere) → `ensure_blender.sh`: existing Blender ≥ 5.2, else the official build if
+  download.blender.org answers (not on the default cloud allowlist), else bpy 5.3.1 from PyPI + `blender_shim.py` (Blender's CLI on the
+  bpy module); refuses any download whose sha256 differs; real 32 px Cycles smoke render before "ready"; `~/.local/bin/blender` +
+  `BLENDER_EXE`. Also: AGENTS.md route row + guardrail 5 corrected (Blender scripts did run, in cloud sessions); CHANGELOG entry;
+  `_tools/check_links.py` accepts root-relative paths in `.claude/` docs (still checked).
+- **Tested (phone):** shim 24/24 (stand-in bpy, incl. the real EL4CTEO runner → shim → env_report.py round trip; caught + fixed a
+  runpy argv[0] bug), installer/hook 22/22 (fake tools: phone guard, reuse 5.3.1, ignore 4.2, tampered wheel REFUSED, lock, all hook
+  branches), LIVE-STREAM test_jobctl 28/28, routing_check pass, check_links = the same 30 pre-existing broken entries as master (0 new),
+  ffmpeg review recipes run on a committed preview, gitleaks clean (files + commit), phone_push key patterns 0 hits.
+- **After the push [Certain]:** a fresh clone of GitHub master f9ed6b1 → 99/99 vendored files match `VENDORED.sha256`, settings.json
+  valid, shim 24/24 and installer/hook 22/22 again. The phone copy pulled it by itself at 00:10:02 (sync log: `updated 502d785 ->
+  f9ed6b1`); `.claude/` is there and its 5 untracked phone-builder files are untouched.
+- **NOT verified:** a real install + render in a cloud session (x86_64 only). The first cloud session runs the checklist in
+  LIVE-STREAM `.claude/skills/livestream-blender/references/setup.md` and commits `.claude/blender/VERIFIED.md`.
+- **Next 3 steps:** (1) open a cloud session on LIVE-STREAM; it auto-installs Blender — run the setup checklist; (2) run the next fight
+  or Santa shot through the livestream-blender loop (camera_frame per shot camera, step-1 impact windows, embers/snow/bloom); (3) owner
+  decision: GitHub Actions as an unattended render runner for long renders (uses Actions minutes, so the owner's yes first).
+  Optional owner tap: add `download.blender.org` to the cloud environment's Allowed domains to get the official build instead of bpy.
 
 ### 2026-12-22 ~12:10 PST — owner's yes: 42b963df3 + d4fc9dcd9 pushed the safe way (station 7fc885868)
 - Cherry-picked (`-x`) in a worktree onto GitHub `feat/harness-backend-station-20261124` as local branch `safe-push-20261222e` →
