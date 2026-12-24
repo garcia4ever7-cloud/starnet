@@ -978,6 +978,12 @@ See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session ha
    collector missed shell outputs (`docs/LITEDESIGNZ.md`, helpers `register-set.sh` / `verify-set.mjs`).
 3. LiteDesignz products: wait for the owner's choice (slideshows vs downloads); default style = Garden of Memories.
 
+### Knight memory (LIVE-STREAM repo, 07-LLM/knight-memory/) — expanded 2026-12-24
+- Built 7 new research notes under `research/`, all `load: no` in index.json: jesus-deity-evidence.md, trinity-evidence.md, islam-quran-jesus.md, atheism-skepticism.md, original-languages.md, translations-comparison.md, jehovah-witnesses-unitarians.md. Plus quran-surah2-primary.md (verified Qur'an primary source from al-quran.cloud API: Surah 2:41/75/85/136 and Surah 3:3/50 quoted word-for-word).
+- All KJV quotations verified word-for-word against kjv/whole-bible.txt; `_tools/check_knight_memory.py` passes (exit 0). Opponent arguments presented as categories NOT yet quoted from original sources (Watchtower/NWT, Unitarian, Muslim scholar, atheist/skeptic sources all unfetched). Original-language word studies and translations comparison are planned, not sourced.
+- Nothing committed, pushed, or changed on master. Working tree has staged change to research/1-john-5-7.md (TR expansion) + 8 untracked new files. No StarNet, Etsy, or production files touched.
+- Next session: retrieve opponents' original publications (Qur'an.com surahs 5/6/7/10/61, UUA beliefs, JW/Unitarian sources), complete original-language word studies, fetch planned Bible translations, research early Christian writings.
+
 ### Verify (read-only, free)
 `curl -s -m4 127.0.0.1:8787/api/health`; `GET /api/production/status`; `GET /api/cron` (chain enabled, grant, cap 5);
 `GET /api/outbox?agent=agent` (198 rows on 11-28; 59 LiteDesignz images); `GET /api/deliverables?agent=agent` (304 total on 11-28; 59 LiteDesignz images); roster models from
