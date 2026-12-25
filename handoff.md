@@ -157,6 +157,36 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
+### 2026-12-25 ~04:40 PST — KNIGHT LIVE-STREAM: deep research + phone build (owner's mission; $0; nothing pushed/streamed; no restart)
+- **Report:** `docs/live-stream/KNIGHT-LIVE-SETUP-RESEARCH.md` (copy `/sdcard/Download/KNIGHT-LIVE-SETUP-RESEARCH.md`):
+  ranked top 5, architecture, StarNet plan, costs, first 3 steps. Verdict: keep LIVE-STREAM, graft parts from AITuber OnAir
+  (comment triage, viewer bonds), Lumi_Nox (SQLite viewer memory), ARTI (sentence-safe caps, thanks-once); no GPU host needed
+  for a masked knight. "Kira" and "LiveVTuber Stage" do not exist; MoltStream is Kick-only, stale since 04-10.
+- **Installed on the phone (all in `~/knight-live/`, outside every repo):** `pkg` python-onnxruntime + espeak (5 new packages,
+  0 upgraded); venv `.venv` with kokoro-onnx (2 Android fixes in the venv: phonemizer dlinfo → /proc/self/maps, speed dtype);
+  Kokoro-82M int8 + voices; whisper.cpp + base.en (checker); llama.cpp `llama-server` + Qwen3Guard-Gen-0.6B Q8 + Qwen3-1.7B Q4
+  (stand-in only). `knight_voice_server.py` = OpenAI-style voice on :8880. **All servers STOPPED** at the end (RAM back to 4.1 GB).
+- **Verified [ran it]:** HW encode 720p30 8.6× real time (`h264_mediacodec`); Kokoro 3× real time idle, every word right by
+  whisper; LIVE-STREAM `09-VOICE/tts.py --backend kokoro` works unchanged against the phone voice; full mock rehearsal on the
+  phone (148 s 720p, Super Chats first, guard block, picture + sound checked) → `~/knight-live/out/rehearsal-phone.ts`, MP4 in
+  Download (`knight-rehearsal-phone-20261225-before-fixes.mp4`).
+- **Found (fix before go-live):** guard labels Quran-vs-Jesus questions *Controversial* → default `block_controversial: true`
+  silences the show's topic (owner: set false; Unsafe stays blocked); reply guard on llama.cpp needs `--no-prefill-assistant`;
+  45-word cap broke John 1:14; a lone `</think>` was spoken aloud; references read as numbers; YouTube `list` polling ≈ 2.8 h/day
+  of free quota (build `streamList`); Android gives Termux 4 cores (mask 0x33) at ~1.4 GHz; a 1.7B on-phone brain answered in
+  Dutch → the brain must be a cloud model (Haiku 5.5 ≈ $0.03/h, Sonnet 5.5 ≈ $0.62/h, owner's choice).
+- **Code (LIVE-STREAM, NOT pushed):** scratch clone `~/knight-live/LIVE-STREAM-work`, local branch `phone-dataplane-20261225`,
+  commit `d1d1218` (voice server, MediaCodec, sentence-safe cap, `</think>` strip, KJV quote verifier, rehearsal patience, brain
+  timeout, 5 new tests). Its `origin` now points at GitHub (not the synced folder). The synced folder was not touched.
+- **Tests (scratch clone):** test_live 31/0, test_knight_memory 23/0, test_jobctl 28/0, routing_check, validate_config,
+  check_knight_memory pass; check_links 57 broken — same before and after (pre-existing).
+- **Mistake, no damage:** three `pkill -f`/pattern kills matched their own shell (exit 144); only my own test processes and
+  shells died. Use exact PIDs (`ps -eo pid,args | grep "[n]ame"`, then `kill <pid>` in a separate command).
+- **Next 3 steps:** (1) owner: yes/no to push `phone-dataplane-20261225` (a branch, not master) + decide `block_controversial`
+  and the phone-data-plane rule; (2) owner: brain route — `STARNET_API_KEY` in env + restart (StarNet `/v1`, report §7–8 step 2)
+  or a direct-API key for per-reply speed; pick the model; (3) owner: YouTube Data API key + unlisted test broadcast → report
+  §8 step 3 (real chat → file, nothing streamed).
+
 ### WHERE WE LEFT OFF — 2026-12-23 ~09:00 PST (save-point; the owner paused)
 - **Bible research** (MY-BUSINESS `research/bible/`, main b365a05): John 1:18 is done with **P66 only** (μονογενης θεος, 200–225 per
   INTF). Next: read P75, Sinaiticus (01, every hand), Vaticanus (03) and the other 5 (02, 04, 019/L, 032/W, 038/Θ) from the INTF
