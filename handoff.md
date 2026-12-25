@@ -157,6 +157,30 @@ Repo `~/starnet` is PUBLIC on GitHub — push only with the owner's yes for that
 ## CURRENT STATE (updated 2026-12-22 ~02:25 PST — re-check live before acting; read-only checks listed under "Verify")
 See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session handoff.
 
+### 2026-12-25 ~05:30 PST — KNIGHT v2 ("make 100 times better", owner): deeper research + 9 show features ($0; nothing pushed/streamed; no restart)
+- **Report v2:** `docs/live-stream/KNIGHT-LIVE-SETUP-RESEARCH.md` (§0 final verdict; copy in Download) + NEW
+  `docs/live-stream/STARNET-KNIGHT-ROUTINES.md` (show prep, post-show learning loop, health, clip requests — designs only).
+- **Research (primary sources):** YouTube monetization page — "Generic or Repetitive Content", "AI Personas Related to Sensitive
+  Topics" (health/legal/finance/politics; religion not listed), live streams included; AI disclosure only for realistic
+  content. Free key-less probe: REST `liveChat/messages/stream` exists and answers a JSON array. Landscape: Neuro-sama is the
+  only AI VTuber near 1M (285 listed); AI Jesus Twitch precedent; Japan/China/Korea scanned (no better open runtime).
+- **Built (LIVE-STREAM scratch clone, branch `phone-dataplane-20261225`, v2 commit on top of d1d1218, NOT pushed):**
+  instant pre-verified answers (`07-LLM/knight_answers.py` + phone embedder `embedder.py`, MiniLM int8 in `~/knight-live/models/minilm`;
+  held-out 24/34 right, 0 wrong); quiet-time segments (`show_director.py`); viewer memory (`viewer_memory.py`, counts/dates only);
+  triage (duplicates, 3-strike trolls, stated objections count); graceful model outage; sentence-by-sentence voice;
+  streamList chat reader (`--stream`, mock-tested only); StarNet bearer (`llm.api_key_env`); eval harness (`eval_knight.py` +
+  held-out set); service manager `05-PLAYOUT/phone_services.sh` (PID files, no pkill, RAM guard); compositor scales the glow once.
+- **Tests:** test_knight_show 34/0 (new), test_live 31/0, test_knight_memory 23/0, test_jobctl 28/0.
+- **Rehearsal 2** (no model on purpose): see report §4b. Phone bottleneck = compositing (~3 cores), not encoding.
+- **Commit:** LIVE-STREAM scratch clone `~/knight-live/LIVE-STREAM-work` branch `phone-dataplane-20261225` = `8d71e8e` (v2) on `d1d1218` (v1),
+  secret scan clean, **NOT pushed**. Compose fix measured: 7.08 s sentence 9.4 s → 4.1 s, frames bit-identical (PSNR inf).
+- **Rehearsal 2 MP4:** `Download/knight-rehearsal2-phone-20261225.mp4` (127.5 s): Daniel #1, Grace thanked (model down), Tom #17,
+  troll blocked, Ben #1, Ana duplicate skipped, Aisha waits, segment queued; transcript clean, refs spoken "chapter … verse …".
+- **Servers: all STOPPED** at the end (`05-PLAYOUT/phone_services.sh status all` → stopped; RAM back to ~3.1 GB free).
+- **Next 3 steps:** (1) owner: push yes/no + `block_controversial: false`; (2) owner: brain route (StarNet `/v1` key + restart)
+  then `07-LLM/eval_knight.py --model` on 2–3 models (cents) and pick by score; (3) owner: YouTube API key + unlisted test →
+  real-chat rehearsal to a file (`chat.method: stream`).
+
 ### 2026-12-25 ~04:40 PST — KNIGHT LIVE-STREAM: deep research + phone build (owner's mission; $0; nothing pushed/streamed; no restart)
 - **Report:** `docs/live-stream/KNIGHT-LIVE-SETUP-RESEARCH.md` (copy `/sdcard/Download/KNIGHT-LIVE-SETUP-RESEARCH.md`):
   ranked top 5, architecture, StarNet plan, costs, first 3 steps. Verdict: keep LIVE-STREAM, graft parts from AITuber OnAir
