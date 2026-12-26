@@ -268,6 +268,19 @@ See `docs/handoffs/2026-12-21-starnet-handoff.md` for the full Dec 21 session ha
 - Next 3 steps: (1) owner: transcripts, screen recordings or a yes to the Gemini route, to fill the GodLogic arguments; (2) GPU host:
   test the guard and the 45-word cap with sample questions; (3) the research brief when the owner says go.
 
+### 2026-12-27 — knight-memory improvement cycle (LIVE-STREAM pushed master e360260, fast-forward 2516c02→e360260)
+- **Repo:** LIVE-STREAM master `e360260` (branch `master`, `git ls-remote` verified); both checks pass:
+  `python3 _tools/check_knight_memory.py` exit 0; `python3 00-CONTROL/tests/test_knight_memory.py` 24/24.
+- **Committed `e360260` (1 file, all `load: no`, loader stays off, nothing outside knight-memory):**
+  - `research/README.md`: recorded spot-checks done this cycle, all correct — Qur'an 5:72-75, 4:157-158, 19:35 vs Pickthall 1930
+    (api.alquran.cloud/en.pickthall); Nicaea 325 creed ("very God of very God", "begotten not made", "one substance with the
+    Father") vs newadvent.org/fathers/3801.htm; Rashi on Isaiah 53:3 vs sefaria.org/api/texts/Rashi_on_Isaiah.53.3. No wrong facts
+    found. Unitarian source still open; Colwell/Harner (JSTOR blocked), Maimonides Kings 11:4 censored passage, Epicurus/Lactantius,
+    Mackie, Ehrman, and Muslim debaters remain TODO.
+- **Spot-checks:** all quotes verified correct; no changes needed to research files. Working tree clean after commit.
+- **starnet not pushed** (this cycle's go-ahead covered LIVE-STREAM only). `feat/harness-backend-station-20261124` untouched;
+  held commits 32afbe2b7 / e1488c0cd still never pushed. `~/starnet-next` untouched.
+
 ### 2026-12-23 ~04:00 PST — DONE: new skill `blender-to-ai-video` + plugin 1.1.0 ZIP (owner's request; LIVE-STREAM pushed; $0)
 - **LIVE-STREAM e533001 → 8c4acb4** (fast-forward, `git ls-remote` verified): `.claude/skills/blender-to-ai-video/SKILL.md`
   (scene as a story, the grey-clay blocking prompt, music in the .blend, blocking review + fixes by frame number (frame 505
